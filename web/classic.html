@@ -10786,6 +10786,37 @@ meridianForm.onsubmit=async e=>{
  }
 };
 
+
+ if (window.parent !== window && window.parent.location.origin===location.origin) {
+   // Keep the original editor and IndexedDB project lifecycle in charge.
+   window.workshop={
+     projectId:()=>activeProjectId,
+     snapshot(){
+       if(busy||projectOpening||previewState) throw Error('请先完成当前检查或退出预览');
+       if(dirty || (!game && formReady)){
+         if(!saveForm()) throw Error('请先补齐游戏数据中标出的字段');
+       }
+       if(!game)return null;
+       return {model:copy(game),id:activeProjectId};
+     },
+     async copyProject(model){
+       if(busy||projectOpening||previewState)throw Error('请先完成当前检查或退出预览');
+       ConnectedCore.compile(model);
+       if(activeProjectId && await persistProject()===false)throw Error('原项目未保存，请先导出备份');
+       install(copy(model));
+       if(await persistProject()!==true)throw Error('副本未保存，请检查浏览器存储');
+       return activeProjectId;
+     },
+     scale(model,params){
+       const next=copy(model);
+       for(const [key,factor] of Object.entries(params)){
+         next.economy[key]=ConnectedCore.number(ConnectedCore.rules.q(model.economy[key]).mul(ConnectedCore.rules.q(String(factor)))).toFixed(6);
+       }
+       return next;
+     },
+     open(id){return openProject(id)}
+   };
+ }
  document.body.classList.add('connected-active');show('empty');
 })();
 

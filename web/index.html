@@ -3,12 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>BalanceLab · 数值实验室</title>
+    <title>BalanceLab · 数值工坊</title>
     <link rel="stylesheet" href="/style.css" />
     <script defer src="/charts.js"></script>
     <script defer src="/app.js"></script>
   </head>
-  <body>
+  <body class="editing">
+    <iframe id="studio" title="数值工坊" src="/classic.html"></iframe>
     <header>
       <div>
         <strong
@@ -16,12 +17,12 @@
             <path d="M1 22 10 4h6L7 22zm9 0L19 4h6l-9 18zm9 0 5-10 5 10z" /></svg
           >BalanceLab</strong
         ><select aria-label="实验记录" id="history"></select
-        ><span class="space"></span><a target="_blank" href="/classic.html">经典数值工坊 ↗</a
+        ><span class="space"></span><button id="back">返回数值工坊</button
         ><button id="tasks">任务记录</button>
       </div>
     </header>
     <main>
-      <section id="title"></section>
+      <section id="title"></section><section id="summary"></section>
       <nav id="tabs"></nav>
       <article id="view"></article>
     </main>
