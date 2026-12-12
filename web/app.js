@@ -1231,7 +1231,15 @@ async function guide(source, metrics) {
       }
       if (!Object.keys(d.ranges).length || Object.keys(d.ranges).length > 12)
         return fail('请选择 1 到 12 项参数');
-      if (el('limit').value) d.maxChanges = el('limit').valueAsNumber;
+      if (el('limit').value) {
+        d.maxChanges = el('limit').valueAsNumber;
+        if (
+          !Number.isInteger(d.maxChanges) ||
+          d.maxChanges < 1 ||
+          d.maxChanges > Object.keys(d.ranges).length
+        )
+          return fail('最多修改项数须在 1 和勾选项数之间');
+      }
       if (el('peak').value) d.constraints.peak = [0, el('peak').valueAsNumber];
       if (el('boss').value) d.bossEvery = el('boss').valueAsNumber;
       for (const prefix of ['rate', 'boss']) {
@@ -1266,6 +1274,7 @@ async function guide(source, metrics) {
 async function tuneCurrent() {
   const source = workspace().snapshot();
   if (!source) throw Error('请先选择一个项目');
+  if (source.model.format !== 'idle-connected-game-v2') throw Error('先在游戏数据中把旧配置转换为五通道');
   await guide(source, workspace().baseline(source.model));
 }
 let showSolution;
@@ -1298,6 +1307,19 @@ function connectStudio() {
  #connected #labOutput summary{cursor:pointer;color:var(--accent);padding:12px 0}
  #connected #labOutput table{width:100%;white-space:nowrap}
  #connected #labOutput button{min-height:44px}
+ #connected #labOutput .bar{margin-bottom:20px}
+ #connected #labOutput>p{max-width:75ch;line-height:1.75}
+ #connected #labOutput .choices{margin-bottom:18px}
+ @media(max-width:600px){
+   #connected #labOutput .choices table{display:block;min-width:0;white-space:normal}
+   #connected #labOutput .choices thead{display:none}
+   #connected #labOutput .choices tbody{display:block}
+   #connected #labOutput .choices tr{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+   #connected #labOutput .choices td{display:block;padding:5px 0;border:none;text-align:left}
+   #connected #labOutput .choices td:first-child{grid-column:1 / 3;grid-row:1;font-weight:600}
+   #connected #labOutput .choices td:last-child{grid-column:3;grid-row:1}
+   #connected #labOutput .choices td[data-label]::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted)}
+ }
  @media(max-width:600px){#connected #labModes{gap:0}#connected #labModes button{padding:0 8px;font-size:14px}}
  #connected #labDemo{color:var(--accent);font-weight:600}
  #connected .cg-top .connected-nav{gap:16px}
@@ -1382,7 +1404,7 @@ function connectStudio() {
     const result = await get('/local/' + key + '.json'),
       c = result.config;
     if (c.projectId) localStorage.setItem('lab-result:' + c.projectId, key);
-    if (workspace().projectId() !== c.projectId) return load(key);
+    if (workspace().projectId() !== c.projectId) return notice('调优完成，可回原项目的深度分析查看');
     if (!workspace().matches(c.model)) {
       notice('项目已变化，结果已归档至深度分析');
       return;
@@ -1411,12 +1433,31 @@ function connectStudio() {
           ]),
         ),
     );
+    if (Object.keys(c.constraints).length)
+      output.insertAdjacentHTML(
+        'beforeend',
+        '<h3>约束复测 · 新种子均值</h3>' +
+          table(
+            ['指标', '要求', '原始', '方案'],
+            Object.entries(c.constraints).map(([k, bounds]) => [
+              label(k),
+              bounds.map(fmt).join(' – '),
+              ...result.checks.unseen.map((t) => fmt(t.metrics[k])),
+            ]),
+          ),
+      );
     const candidates = result.trials.filter((t) => t.valid);
     const distance = (t) => Object.values(t.params).reduce((s, v) => s + Math.abs(v - 1), 0);
     const alternatives = new Map();
     for (const [title, score] of [
-      ['综合推荐', (t) => t.score],
-      ['改动最小', distance],
+      [
+        (result.baseline.valid && result.chosen.score >= result.baseline.score) ||
+        !result.checks.unseen[1].valid
+          ? '搜索最优'
+          : '综合推荐',
+        (t) => t.score,
+      ],
+      ['倍率改动最小', distance],
       ['最慢关最短', (t) => t.metrics.peak],
       ['结余最接近目标', (t) => Math.abs(t.metrics.wallet - c.objectives.wallet[0])],
     ]) {
@@ -1438,6 +1479,11 @@ function connectStudio() {
           ]),
         ),
     );
+    const choices = output.lastElementChild;
+    choices.classList.add('choices');
+    for (const tr of choices.querySelectorAll('tbody tr')) {
+      for (const i of [1, 2, 3]) tr.cells[i].dataset.label = choices.querySelectorAll('th')[i].textContent;
+    }
     output.querySelectorAll('[data-verify]').forEach(
       (btn) =>
         (btn.onclick = async () => {
@@ -1456,7 +1502,7 @@ function connectStudio() {
         }),
     );
     button(output, 'labDetail', '查看深度分析与导出报告', () => load(key));
-    modes.scrollIntoView({ block: 'start' });
+    studio.contentWindow.scrollTo(0, 0);
   };
   el('brand').onclick = () => {
     returnToEditor();

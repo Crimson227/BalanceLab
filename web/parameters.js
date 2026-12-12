@@ -10,6 +10,9 @@ const workshopParams = (() => {
     poison: '毒素',
     armor: '护甲',
     critChance: '暴击率',
+    critAvoid: '抗暴率',
+    critBonusReduction: '暴伤减免',
+    leechResist: '吸血抗性',
     critBonus: '暴击加成',
     regen: '回复',
     leech: '吸血',
@@ -32,7 +35,8 @@ const workshopParams = (() => {
     const entries = new Map();
     function add(id, title, object, keys) {
       const values = keys.map((k) => object[k]);
-      if (values.some((v) => !Number.isFinite(Number(v))) || !values.some((v) => Number(v) > 0)) return;
+      if (values.some((v) => v === null || !Number.isFinite(Number(v))) || !values.some((v) => Number(v) > 0))
+        return;
       entries.set(id, { title, object, keys, values });
     }
     for (const [k, title] of Object.entries({
@@ -48,11 +52,20 @@ const workshopParams = (() => {
       ['enemy', '敌人', g.world.enemy],
       ['step', '每关增加', g.world.steps],
     ]) {
-      if (!obj) continue;
+      if (!obj || !g.types) continue;
       if (prefix !== 'step' && g.types.physical)
         add(prefix + '_physical', who + '物攻', obj, ['physicalMin', 'physicalMax']);
       for (const [key, title] of Object.entries(fields)) {
         if (Object.keys(g.types).some((t) => key.startsWith(t) && !g.types[t])) continue;
+        if (key.startsWith('crit') && !g.mechanisms.critical) continue;
+        if (key.startsWith('block') && !g.mechanisms.block) continue;
+        if (key.startsWith('leech') && !g.mechanisms.leech) continue;
+        if (key === 'regen' && !g.mechanisms.regen) continue;
+        if (['armor', 'flatPen', 'percentPen'].includes(key) && !g.mechanisms.armor) continue;
+        if (!key.startsWith('crit') && !key.startsWith('block') && !key.startsWith('leech')) {
+          if (key.endsWith('Bonus') && !g.mechanisms.bonuses) continue;
+          if (/Resist|Reduction/.test(key) && !g.mechanisms.resistance) continue;
+        }
         add(prefix + '_' + key, who + title, obj, [key]);
       }
     }

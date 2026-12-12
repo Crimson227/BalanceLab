@@ -32,6 +32,7 @@ const { chromium } = require('playwright-core'),
     await shot('solutions');
     await p.setViewportSize({ width: 390, height: 844 });
     await shot('mobile-solutions');
+    assert(await editor.locator('#labModes').evaluate((e) => e.getBoundingClientRect().top >= 0));
     assert(
       await editor
         .locator('body')
