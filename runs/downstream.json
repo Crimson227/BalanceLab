@@ -1,0 +1,1087 @@
+{
+  "params": {
+    "hp16": 0.9076361149282834,
+    "hp28": 0.9498414248522178,
+    "hp40": 0.9999504022905317,
+    "idle1": 1.1801521979859209,
+    "idle2": 1.1801521979859209,
+    "idle3": 1.1801521979859209,
+    "idle4": 1.1801521979859209,
+    "idle5": 1.1801521979859209,
+    "idle6": 1.1801521979859209,
+    "idle7": 1.1801521979859209,
+    "idle8": 1.1801521979859209,
+    "idle9": 1.1801521979859209,
+    "idle10": 1.1801521979859209,
+    "idle11": 1.1801521979859209,
+    "idle12": 1.1801521979859209,
+    "idle13": 1.1801521979859209,
+    "idle14": 1.1801521979859209,
+    "idle15": 1.1801521979859209,
+    "idle16": 1.1801521979859209,
+    "idle17": 1.1801521979859209,
+    "idle18": 1.1801521979859209,
+    "idle19": 1.1801521979859209,
+    "idle20": 1.1801521979859209,
+    "idle21": 1.1801521979859209,
+    "idle22": 1.1801521979859209,
+    "idle23": 1.1801521979859209,
+    "idle24": 1.1801521979859209,
+    "idle25": 1.1801521979859209,
+    "idle26": 1.1801521979859209,
+    "idle27": 1.1801521979859209,
+    "idle28": 1.1801521979859209,
+    "idle29": 1.1801521979859209,
+    "idle30": 1.1801521979859209,
+    "idle31": 1.1801521979859209,
+    "idle32": 1.1801521979859209,
+    "idle33": 1.1801521979859209,
+    "idle34": 1.1801521979859209,
+    "idle35": 1.1801521979859209,
+    "idle36": 1.1801521979859209,
+    "idle37": 1.1801521979859209,
+    "idle38": 1.1801521979859209,
+    "idle39": 1.1801521979859209,
+    "idle40": 1.1801521979859209,
+    "reward1": 1.015781360448355,
+    "reward2": 1.015781360448355,
+    "reward3": 1.015781360448355,
+    "reward4": 1.015781360448355,
+    "reward5": 1.015781360448355,
+    "reward6": 1.015781360448355,
+    "reward7": 1.015781360448355,
+    "reward8": 1.015781360448355,
+    "reward9": 1.015781360448355,
+    "reward10": 1.015781360448355,
+    "reward11": 1.015781360448355,
+    "reward12": 1.015781360448355,
+    "reward13": 1.015781360448355,
+    "reward14": 1.015781360448355,
+    "reward15": 1.015781360448355,
+    "reward16": 1.015781360448355,
+    "reward17": 1.015781360448355,
+    "reward18": 1.015781360448355,
+    "reward19": 1.015781360448355,
+    "reward20": 1.015781360448355,
+    "reward21": 1.015781360448355,
+    "reward22": 1.015781360448355,
+    "reward23": 1.015781360448355,
+    "reward24": 1.015781360448355,
+    "reward25": 1.015781360448355,
+    "reward26": 1.015781360448355,
+    "reward27": 1.015781360448355,
+    "reward28": 1.015781360448355,
+    "reward29": 1.015781360448355,
+    "reward30": 1.015781360448355,
+    "reward31": 1.015781360448355,
+    "reward32": 1.015781360448355,
+    "reward33": 1.015781360448355,
+    "reward34": 1.015781360448355,
+    "reward35": 1.015781360448355,
+    "reward36": 1.015781360448355,
+    "reward37": 1.015781360448355,
+    "reward38": 1.015781360448355,
+    "reward39": 1.015781360448355,
+    "reward40": 1.015781360448355
+  },
+  "pairs": [
+    {
+      "seed": 20001,
+      "policy": "balanced",
+      "before": {
+        "total": 5307.18,
+        "prefix": 591.272,
+        "tail": 4715.908,
+        "rank": 170,
+        "wallet": 23064761,
+        "peak": 113
+      },
+      "after": {
+        "total": 5271.145,
+        "prefix": 555.237,
+        "tail": 4715.908,
+        "rank": 170,
+        "wallet": 23064758,
+        "peak": 113
+      }
+    },
+    {
+      "seed": 20002,
+      "policy": "balanced",
+      "before": {
+        "total": 5352.405,
+        "prefix": 592.847,
+        "tail": 4759.558,
+        "rank": 170,
+        "wallet": 25219773,
+        "peak": 113
+      },
+      "after": {
+        "total": 5316.465,
+        "prefix": 556.907,
+        "tail": 4759.558,
+        "rank": 170,
+        "wallet": 25219770,
+        "peak": 113
+      }
+    },
+    {
+      "seed": 20003,
+      "policy": "balanced",
+      "before": {
+        "total": 5320.675,
+        "prefix": 588.447,
+        "tail": 4732.228,
+        "rank": 170,
+        "wallet": 23567877,
+        "peak": 113.47
+      },
+      "after": {
+        "total": 5283.92,
+        "prefix": 551.692,
+        "tail": 4732.228,
+        "rank": 170,
+        "wallet": 23567874,
+        "peak": 113.47
+      }
+    },
+    {
+      "seed": 20004,
+      "policy": "balanced",
+      "before": {
+        "total": 5355.375,
+        "prefix": 590.547,
+        "tail": 4764.8279999999995,
+        "rank": 170,
+        "wallet": 25166616,
+        "peak": 113.47
+      },
+      "after": {
+        "total": 5317.805,
+        "prefix": 552.977,
+        "tail": 4764.828,
+        "rank": 170,
+        "wallet": 25166613,
+        "peak": 113.47
+      }
+    },
+    {
+      "seed": 20005,
+      "policy": "balanced",
+      "before": {
+        "total": 5342.52,
+        "prefix": 589.602,
+        "tail": 4752.918000000001,
+        "rank": 170,
+        "wallet": 23056414,
+        "peak": 113
+      },
+      "after": {
+        "total": 5305.67,
+        "prefix": 552.752,
+        "tail": 4752.918,
+        "rank": 170,
+        "wallet": 23056411,
+        "peak": 113
+      }
+    },
+    {
+      "seed": 20006,
+      "policy": "balanced",
+      "before": {
+        "total": 5336.515,
+        "prefix": 590.457,
+        "tail": 4746.058,
+        "rank": 170,
+        "wallet": 23055474,
+        "peak": 113.47
+      },
+      "after": {
+        "total": 5299.665,
+        "prefix": 553.607,
+        "tail": 4746.058,
+        "rank": 170,
+        "wallet": 23055471,
+        "peak": 113.47
+      }
+    },
+    {
+      "seed": 20007,
+      "policy": "balanced",
+      "before": {
+        "total": 5316.02,
+        "prefix": 590.832,
+        "tail": 4725.188,
+        "rank": 170,
+        "wallet": 22878507,
+        "peak": 113.47
+      },
+      "after": {
+        "total": 5279.455,
+        "prefix": 554.267,
+        "tail": 4725.188,
+        "rank": 170,
+        "wallet": 22878504,
+        "peak": 113.47
+      }
+    },
+    {
+      "seed": 20008,
+      "policy": "balanced",
+      "before": {
+        "total": 5303.585,
+        "prefix": 590.987,
+        "tail": 4712.598,
+        "rank": 170,
+        "wallet": 23380574,
+        "peak": 113.47
+      },
+      "after": {
+        "total": 5266.015,
+        "prefix": 553.417,
+        "tail": 4712.598,
+        "rank": 170,
+        "wallet": 23380571,
+        "peak": 113.47
+      }
+    },
+    {
+      "seed": 20009,
+      "policy": "balanced",
+      "before": {
+        "total": 5339.28,
+        "prefix": 591.752,
+        "tail": 4747.528,
+        "rank": 170,
+        "wallet": 23057409,
+        "peak": 113
+      },
+      "after": {
+        "total": 5301.085,
+        "prefix": 553.557,
+        "tail": 4747.528,
+        "rank": 170,
+        "wallet": 23057406,
+        "peak": 113
+      }
+    },
+    {
+      "seed": 20010,
+      "policy": "balanced",
+      "before": {
+        "total": 5323.665,
+        "prefix": 589.107,
+        "tail": 4734.558,
+        "rank": 170,
+        "wallet": 23066209,
+        "peak": 113
+      },
+      "after": {
+        "total": 5286.19,
+        "prefix": 551.632,
+        "tail": 4734.558,
+        "rank": 170,
+        "wallet": 23066206,
+        "peak": 113
+      }
+    },
+    {
+      "seed": 20011,
+      "policy": "balanced",
+      "before": {
+        "total": 5302.905,
+        "prefix": 591.517,
+        "tail": 4711.388,
+        "rank": 170,
+        "wallet": 23064333,
+        "peak": 113
+      },
+      "after": {
+        "total": 5266.245,
+        "prefix": 554.857,
+        "tail": 4711.388,
+        "rank": 170,
+        "wallet": 23064330,
+        "peak": 113
+      }
+    },
+    {
+      "seed": 20012,
+      "policy": "balanced",
+      "before": {
+        "total": 5329.275,
+        "prefix": 590.547,
+        "tail": 4738.727999999999,
+        "rank": 170,
+        "wallet": 23056004,
+        "peak": 113.47
+      },
+      "after": {
+        "total": 5292.71,
+        "prefix": 553.982,
+        "tail": 4738.728,
+        "rank": 170,
+        "wallet": 23056001,
+        "peak": 113.47
+      }
+    },
+    {
+      "seed": 20013,
+      "policy": "balanced",
+      "before": {
+        "total": 5344.93,
+        "prefix": 590.552,
+        "tail": 4754.378000000001,
+        "rank": 170,
+        "wallet": 23065378,
+        "peak": 113
+      },
+      "after": {
+        "total": 5309.805,
+        "prefix": 555.427,
+        "tail": 4754.378000000001,
+        "rank": 170,
+        "wallet": 23065375,
+        "peak": 113
+      }
+    },
+    {
+      "seed": 20014,
+      "policy": "balanced",
+      "before": {
+        "total": 5326.12,
+        "prefix": 590.552,
+        "tail": 4735.568,
+        "rank": 170,
+        "wallet": 22877104,
+        "peak": 113
+      },
+      "after": {
+        "total": 5289.27,
+        "prefix": 553.702,
+        "tail": 4735.568,
+        "rank": 170,
+        "wallet": 22877101,
+        "peak": 113
+      }
+    },
+    {
+      "seed": 20015,
+      "policy": "balanced",
+      "before": {
+        "total": 5325.62,
+        "prefix": 591.932,
+        "tail": 4733.688,
+        "rank": 169,
+        "wallet": 48276845,
+        "peak": 108.04
+      },
+      "after": {
+        "total": 5288.05,
+        "prefix": 554.362,
+        "tail": 4733.688,
+        "rank": 169,
+        "wallet": 48276842,
+        "peak": 108.04
+      }
+    },
+    {
+      "seed": 20016,
+      "policy": "balanced",
+      "before": {
+        "total": 5345.2,
+        "prefix": 590.642,
+        "tail": 4754.558,
+        "rank": 170,
+        "wallet": 23057452,
+        "peak": 113.47
+      },
+      "after": {
+        "total": 5309.165,
+        "prefix": 554.607,
+        "tail": 4754.558,
+        "rank": 170,
+        "wallet": 23057449,
+        "peak": 113.47
+      }
+    },
+    {
+      "seed": 20001,
+      "policy": "output",
+      "before": {
+        "total": 4735.406,
+        "prefix": 581.342,
+        "tail": 4154.064,
+        "rank": 171,
+        "wallet": 28159684,
+        "peak": 126.39
+      },
+      "after": {
+        "total": 4696.315,
+        "prefix": 549.827,
+        "tail": 4146.487999999999,
+        "rank": 171,
+        "wallet": 28153627,
+        "peak": 126.39
+      }
+    },
+    {
+      "seed": 20002,
+      "policy": "output",
+      "before": {
+        "total": 4740.478,
+        "prefix": 581.722,
+        "tail": 4158.756,
+        "rank": 171,
+        "wallet": 28160796,
+        "peak": 126.39
+      },
+      "after": {
+        "total": 4713.123,
+        "prefix": 550.927,
+        "tail": 4162.196,
+        "rank": 171,
+        "wallet": 28161407,
+        "peak": 126.39
+      }
+    },
+    {
+      "seed": 20003,
+      "policy": "output",
+      "before": {
+        "total": 4714.503,
+        "prefix": 578.707,
+        "tail": 4135.795999999999,
+        "rank": 171,
+        "wallet": 26586726,
+        "peak": 106.82
+      },
+      "after": {
+        "total": 4687.338,
+        "prefix": 548.102,
+        "tail": 4139.236,
+        "rank": 171,
+        "wallet": 26587337,
+        "peak": 106.82
+      }
+    },
+    {
+      "seed": 20004,
+      "policy": "output",
+      "before": {
+        "total": 4671.601,
+        "prefix": 579.237,
+        "tail": 4092.3639999999996,
+        "rank": 171,
+        "wallet": 28116472,
+        "peak": 116.62
+      },
+      "after": {
+        "total": 4609,
+        "prefix": 547.722,
+        "tail": 4061.2780000000002,
+        "rank": 171,
+        "wallet": 28116289,
+        "peak": 121.62
+      }
+    },
+    {
+      "seed": 20005,
+      "policy": "output",
+      "before": {
+        "total": 4700.796,
+        "prefix": 577.322,
+        "tail": 4123.474,
+        "rank": 171,
+        "wallet": 28022732,
+        "peak": 116.62
+      },
+      "after": {
+        "total": 4613.555,
+        "prefix": 545.807,
+        "tail": 4067.7480000000005,
+        "rank": 171,
+        "wallet": 28029710,
+        "peak": 121.62
+      }
+    },
+    {
+      "seed": 20006,
+      "policy": "output",
+      "before": {
+        "total": 4741.436,
+        "prefix": 578.272,
+        "tail": 4163.164,
+        "rank": 171,
+        "wallet": 28155555,
+        "peak": 126.39
+      },
+      "after": {
+        "total": 4670.46,
+        "prefix": 546.662,
+        "tail": 4123.798,
+        "rank": 171,
+        "wallet": 28155604,
+        "peak": 126.39
+      }
+    },
+    {
+      "seed": 20007,
+      "policy": "output",
+      "before": {
+        "total": 4707.031,
+        "prefix": 580.717,
+        "tail": 4126.314,
+        "rank": 171,
+        "wallet": 26586709,
+        "peak": 116.62
+      },
+      "after": {
+        "total": 4640.08,
+        "prefix": 550.112,
+        "tail": 4089.968,
+        "rank": 171,
+        "wallet": 26587254,
+        "peak": 121.62
+      }
+    },
+    {
+      "seed": 20008,
+      "policy": "output",
+      "before": {
+        "total": 4733.956,
+        "prefix": 579.672,
+        "tail": 4154.284,
+        "rank": 171,
+        "wallet": 28159539,
+        "peak": 126.39
+      },
+      "after": {
+        "total": 4665.675,
+        "prefix": 548.877,
+        "tail": 4116.798000000001,
+        "rank": 171,
+        "wallet": 28159588,
+        "peak": 126.39
+      }
+    },
+    {
+      "seed": 20009,
+      "policy": "output",
+      "before": {
+        "total": 4718.091,
+        "prefix": 581.287,
+        "tail": 4136.804,
+        "rank": 171,
+        "wallet": 28156977,
+        "peak": 126.39
+      },
+      "after": {
+        "total": 4651.64,
+        "prefix": 549.772,
+        "tail": 4101.868,
+        "rank": 171,
+        "wallet": 28161519,
+        "peak": 126.39
+      }
+    },
+    {
+      "seed": 20010,
+      "policy": "output",
+      "before": {
+        "total": 4736.936,
+        "prefix": 577.892,
+        "tail": 4159.044,
+        "rank": 171,
+        "wallet": 28293500,
+        "peak": 121.39
+      },
+      "after": {
+        "total": 4667.67,
+        "prefix": 547.002,
+        "tail": 4120.668,
+        "rank": 171,
+        "wallet": 28294156,
+        "peak": 121.62
+      }
+    },
+    {
+      "seed": 20011,
+      "policy": "output",
+      "before": {
+        "total": 4716.528,
+        "prefix": 578.422,
+        "tail": 4138.106,
+        "rank": 171,
+        "wallet": 28294699,
+        "peak": 121.39
+      },
+      "after": {
+        "total": 4687.888,
+        "prefix": 546.812,
+        "tail": 4141.076,
+        "rank": 171,
+        "wallet": 28295234,
+        "peak": 121.39
+      }
+    },
+    {
+      "seed": 20012,
+      "policy": "output",
+      "before": {
+        "total": 4719.071,
+        "prefix": 579.767,
+        "tail": 4139.304,
+        "rank": 171,
+        "wallet": 28307343,
+        "peak": 121.39
+      },
+      "after": {
+        "total": 4649.13,
+        "prefix": 548.252,
+        "tail": 4100.878000000001,
+        "rank": 171,
+        "wallet": 28307392,
+        "peak": 121.62
+      }
+    },
+    {
+      "seed": 20013,
+      "policy": "output",
+      "before": {
+        "total": 4735.871,
+        "prefix": 579.237,
+        "tail": 4156.634,
+        "rank": 171,
+        "wallet": 28159539,
+        "peak": 126.39
+      },
+      "after": {
+        "total": 4668.375,
+        "prefix": 550.167,
+        "tail": 4118.208,
+        "rank": 171,
+        "wallet": 28159588,
+        "peak": 126.39
+      }
+    },
+    {
+      "seed": 20014,
+      "policy": "output",
+      "before": {
+        "total": 4745.796,
+        "prefix": 579.522,
+        "tail": 4166.274,
+        "rank": 171,
+        "wallet": 28295236,
+        "peak": 121.39
+      },
+      "after": {
+        "total": 4680.8,
+        "prefix": 548.632,
+        "tail": 4132.168000000001,
+        "rank": 171,
+        "wallet": 28294600,
+        "peak": 121.62
+      }
+    },
+    {
+      "seed": 20015,
+      "policy": "output",
+      "before": {
+        "total": 4740.633,
+        "prefix": 579.087,
+        "tail": 4161.546,
+        "rank": 171,
+        "wallet": 28154170,
+        "peak": 126.39
+      },
+      "after": {
+        "total": 4698.073,
+        "prefix": 548.387,
+        "tail": 4149.686000000001,
+        "rank": 171,
+        "wallet": 28161573,
+        "peak": 126.39
+      }
+    },
+    {
+      "seed": 20016,
+      "policy": "output",
+      "before": {
+        "total": 4730.521,
+        "prefix": 576.547,
+        "tail": 4153.974,
+        "rank": 171,
+        "wallet": 28155059,
+        "peak": 126.39
+      },
+      "after": {
+        "total": 4665.165,
+        "prefix": 545.657,
+        "tail": 4119.508,
+        "rank": 171,
+        "wallet": 28155604,
+        "peak": 126.39
+      }
+    },
+    {
+      "seed": 20001,
+      "policy": "defense",
+      "before": {
+        "total": 6959.765,
+        "prefix": 759.857,
+        "tail": 6199.908,
+        "rank": 167,
+        "wallet": 33295934,
+        "peak": 119.65
+      },
+      "after": {
+        "total": 6911.945,
+        "prefix": 711.097,
+        "tail": 6200.848,
+        "rank": 167,
+        "wallet": 33295920,
+        "peak": 119.65
+      }
+    },
+    {
+      "seed": 20002,
+      "policy": "defense",
+      "before": {
+        "total": 6988.416,
+        "prefix": 764.598,
+        "tail": 6223.818,
+        "rank": 167,
+        "wallet": 33305395,
+        "peak": 119.65
+      },
+      "after": {
+        "total": 6939.586,
+        "prefix": 715.768,
+        "tail": 6223.818,
+        "rank": 167,
+        "wallet": 33305386,
+        "peak": 119.65
+      }
+    },
+    {
+      "seed": 20003,
+      "policy": "defense",
+      "before": {
+        "total": 6961.746,
+        "prefix": 765.033,
+        "tail": 6196.713,
+        "rank": 167,
+        "wallet": 33295945,
+        "peak": 119.65
+      },
+      "after": {
+        "total": 6913.731,
+        "prefix": 717.018,
+        "tail": 6196.713,
+        "rank": 167,
+        "wallet": 33295936,
+        "peak": 119.65
+      }
+    },
+    {
+      "seed": 20004,
+      "policy": "defense",
+      "before": {
+        "total": 6977.125,
+        "prefix": 762.547,
+        "tail": 6214.5779999999995,
+        "rank": 167,
+        "wallet": 33370167,
+        "peak": 119.65
+      },
+      "after": {
+        "total": 6927.77,
+        "prefix": 712.252,
+        "tail": 6215.518,
+        "rank": 167,
+        "wallet": 33370153,
+        "peak": 119.65
+      }
+    },
+    {
+      "seed": 20005,
+      "policy": "defense",
+      "before": {
+        "total": 6990.871,
+        "prefix": 767.043,
+        "tail": 6223.828,
+        "rank": 167,
+        "wallet": 33292121,
+        "peak": 119.65
+      },
+      "after": {
+        "total": 6943.861,
+        "prefix": 720.033,
+        "tail": 6223.8279999999995,
+        "rank": 167,
+        "wallet": 33292112,
+        "peak": 119.65
+      }
+    },
+    {
+      "seed": 20006,
+      "policy": "defense",
+      "before": {
+        "total": 6957.061,
+        "prefix": 765.223,
+        "tail": 6191.838,
+        "rank": 167,
+        "wallet": 33056940,
+        "peak": 125.91
+      },
+      "after": {
+        "total": 6908.231,
+        "prefix": 716.393,
+        "tail": 6191.838,
+        "rank": 167,
+        "wallet": 33056931,
+        "peak": 125.91
+      }
+    },
+    {
+      "seed": 20007,
+      "policy": "defense",
+      "before": {
+        "total": 6983.94,
+        "prefix": 763.307,
+        "tail": 6220.633,
+        "rank": 167,
+        "wallet": 33292110,
+        "peak": 119.65
+      },
+      "after": {
+        "total": 6933.925,
+        "prefix": 712.822,
+        "tail": 6221.103,
+        "rank": 167,
+        "wallet": 33292096,
+        "peak": 119.65
+      }
+    },
+    {
+      "seed": 20008,
+      "policy": "defense",
+      "before": {
+        "total": 6976.595,
+        "prefix": 761.202,
+        "tail": 6215.393,
+        "rank": 167,
+        "wallet": 33305384,
+        "peak": 119.65
+      },
+      "after": {
+        "total": 6925.14,
+        "prefix": 709.277,
+        "tail": 6215.863,
+        "rank": 167,
+        "wallet": 33305370,
+        "peak": 119.65
+      }
+    },
+    {
+      "seed": 20009,
+      "policy": "defense",
+      "before": {
+        "total": 7008.416,
+        "prefix": 765.793,
+        "tail": 6242.6230000000005,
+        "rank": 167,
+        "wallet": 33302929,
+        "peak": 119.65
+      },
+      "after": {
+        "total": 6961.216,
+        "prefix": 718.593,
+        "tail": 6242.6230000000005,
+        "rank": 167,
+        "wallet": 33302920,
+        "peak": 119.65
+      }
+    },
+    {
+      "seed": 20010,
+      "policy": "defense",
+      "before": {
+        "total": 6965.295,
+        "prefix": 757.752,
+        "tail": 6207.543,
+        "rank": 167,
+        "wallet": 33297292,
+        "peak": 119.65
+      },
+      "after": {
+        "total": 6914.56,
+        "prefix": 706.547,
+        "tail": 6208.013000000001,
+        "rank": 167,
+        "wallet": 33297278,
+        "peak": 119.65
+      }
+    },
+    {
+      "seed": 20011,
+      "policy": "defense",
+      "before": {
+        "total": 6965.971,
+        "prefix": 764.123,
+        "tail": 6201.848,
+        "rank": 167,
+        "wallet": 33295945,
+        "peak": 119.65
+      },
+      "after": {
+        "total": 6917.956,
+        "prefix": 716.108,
+        "tail": 6201.848,
+        "rank": 167,
+        "wallet": 33295936,
+        "peak": 119.65
+      }
+    },
+    {
+      "seed": 20012,
+      "policy": "defense",
+      "before": {
+        "total": 6923.365,
+        "prefix": 760.197,
+        "tail": 6163.168,
+        "rank": 167,
+        "wallet": 34041610,
+        "peak": 119.65
+      },
+      "after": {
+        "total": 6873.82,
+        "prefix": 709.712,
+        "tail": 6164.108,
+        "rank": 167,
+        "wallet": 34041596,
+        "peak": 119.65
+      }
+    },
+    {
+      "seed": 20013,
+      "policy": "defense",
+      "before": {
+        "total": 6970.311,
+        "prefix": 763.403,
+        "tail": 6206.907999999999,
+        "rank": 167,
+        "wallet": 33576343,
+        "peak": 125.44
+      },
+      "after": {
+        "total": 6923.301,
+        "prefix": 716.393,
+        "tail": 6206.908,
+        "rank": 167,
+        "wallet": 33576334,
+        "peak": 125.44
+      }
+    },
+    {
+      "seed": 20014,
+      "policy": "defense",
+      "before": {
+        "total": 6979.826,
+        "prefix": 762.398,
+        "tail": 6217.428,
+        "rank": 167,
+        "wallet": 33369456,
+        "peak": 125.44
+      },
+      "after": {
+        "total": 6932.531,
+        "prefix": 715.103,
+        "tail": 6217.428,
+        "rank": 167,
+        "wallet": 33369447,
+        "peak": 125.44
+      }
+    },
+    {
+      "seed": 20015,
+      "policy": "defense",
+      "before": {
+        "total": 6938.945,
+        "prefix": 763.307,
+        "tail": 6175.638,
+        "rank": 167,
+        "wallet": 34115121,
+        "peak": 125.44
+      },
+      "after": {
+        "total": 6889.12,
+        "prefix": 713.012,
+        "tail": 6176.108,
+        "rank": 167,
+        "wallet": 34115107,
+        "peak": 125.44
+      }
+    },
+    {
+      "seed": 20016,
+      "policy": "defense",
+      "before": {
+        "total": 6990.51,
+        "prefix": 757.752,
+        "tail": 6232.758,
+        "rank": 167,
+        "wallet": 33378895,
+        "peak": 125.44
+      },
+      "after": {
+        "total": 6940.245,
+        "prefix": 706.547,
+        "tail": 6233.698,
+        "rank": 167,
+        "wallet": 33378881,
+        "peak": 125.44
+      }
+    }
+  ],
+  "summary": {
+    "prefix": {
+      "mean": -38.98968750000001,
+      "low": -51.924999999999955,
+      "high": -29.069999999999936,
+      "positive": 0
+    },
+    "tail": {
+      "mean": -8.80608333333322,
+      "low": -55.72599999999966,
+      "high": 3.4400000000005093,
+      "positive": 14
+    },
+    "total": {
+      "mean": -47.79577083333326,
+      "low": -87.24099999999999,
+      "high": -27.164999999999964,
+      "positive": 0
+    },
+    "rank": {
+      "mean": 0,
+      "low": 0,
+      "high": 0,
+      "positive": 0
+    },
+    "wallet": {
+      "mean": 323.2083333333333,
+      "low": -6057,
+      "high": 7403,
+      "positive": 13
+    },
+    "peak": {
+      "mean": 0.32687500000000025,
+      "low": 0,
+      "high": 5.0,
+      "positive": 6
+    }
+  }
+}

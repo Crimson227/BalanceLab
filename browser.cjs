@@ -1,49 +1,68 @@
-const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs');
-(async()=>{
- const browser=await chromium.launch({headless:true});
- try{
- const p=await browser.newPage({viewport:{width:1440,height:960},reducedMotion:'reduce'});
- p.setDefaultTimeout(12000);
- const errors=[];
- p.on('pageerror',e=>errors.push(e.message));
- const click=s=>p.locator(s).click();
- const shot=async name=>{
-   await p.evaluate(()=>document.fonts.ready);
-   await p.screenshot({path:'docs/'+name+'.png',animations:'disabled'});
- };
- await p.goto('http://127.0.0.1:8765/');
- await p.waitForSelector('#points svg');
- await shot('overview');
- await p.selectOption('#field','wallet');
- await p.selectOption('#field','rank');
- for(const [i,sel] of ['#replay','#sensitivity svg','#view table','#view table','#hv svg'].entries()){
-   await click('nav button:nth-child('+(i+2)+')');
-   await p.waitForSelector('nav button:nth-child('+(i+2)+').active');
-   await p.waitForSelector(sel);
-   if(i===0)await shot('frontier');
-   if(i===1)await p.selectOption('#metric','rank');
- }
- await p.selectOption('#history','snake');
- await p.waitForSelector('h1:has-text("深渊游蛇")');
- await p.setViewportSize({width:390,height:844});
- await shot('mobile');
- assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- await click('#edit');
- await p.setInputFiles('#file','source/connected-core/冰霜手算案例.json');
- await p.waitForFunction(()=>document.querySelector('#f-n').value==='2');
- await p.fill('#f-budget','0');
- await click('#run');
- await p.waitForSelector('#error:not(:empty)');
- await p.fill('#f-budget','4');
- await click('#run');
- await p.waitForSelector('h1:has-text("经典工坊")');
- await click('#export');
- const download=p.waitForEvent('download');await click('#json');
- const report=JSON.parse(fs.readFileSync(await (await download).path(),'utf8'));
- assert.equal(report.trials.length,4);assert.equal(report.baseline.metrics.clock,5);
- await p.goto('http://127.0.0.1:8765/classic.html');
- assert(await p.evaluate(()=>typeof XLSX==='object'));
- assert.deepEqual(errors,[]);
- console.log('All views, mobile, import, validation, execution, export and Classic passed');
- }finally{await browser.close()}
-})().catch(e=>{console.error(e);process.exitCode=1});
+const { chromium } = require('playwright-core'),
+  assert = require('node:assert/strict'),
+  fs = require('node:fs');
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const p = await browser.newPage({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce' });
+    p.setDefaultTimeout(12000);
+    const errors = [];
+    p.on('pageerror', (e) => errors.push(e.message));
+    const click = (s) => p.locator(s).click();
+    const shot = async (name) => {
+      await p.evaluate(() => document.fonts.ready);
+      await p.screenshot({ path: 'docs/' + name + '.png', animations: 'disabled' });
+    };
+    await p.goto('http://127.0.0.1:8765/');
+    await p.waitForSelector('#points svg');
+    await shot('overview');
+    await p.selectOption('#field', 'wallet');
+    await p.selectOption('#field', 'rank');
+    for (const [i, sel] of [
+      '#replay',
+      '#sensitivity svg',
+      '#view table',
+      '#view table',
+      '#hv svg',
+    ].entries()) {
+      await click('nav button:nth-child(' + (i + 2) + ')');
+      await p.waitForSelector('nav button:nth-child(' + (i + 2) + ').active');
+      await p.waitForSelector(sel);
+      if (i === 0) await shot('frontier');
+      if (i === 1) {
+        await p.selectOption('#metric', 'rank');
+        await p.selectOption('#globalKey', 'wallet');
+      }
+      if (i === 3) await p.waitForSelector("h2:has-text('460 关全程复验')");
+    }
+    await p.selectOption('#history', 'snake');
+    await p.waitForSelector('h1:has-text("深渊游蛇")');
+    await p.setViewportSize({ width: 390, height: 844 });
+    await shot('mobile');
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await click('#edit');
+    await p.setInputFiles('#file', 'source/connected-core/冰霜手算案例.json');
+    await p.waitForFunction(() => document.querySelector('#f-n').value === '2');
+    await p.fill('#f-budget', '0');
+    await click('#run');
+    await p.waitForSelector('#error:not(:empty)');
+    await p.fill('#f-budget', '4');
+    await click('#run');
+    await p.waitForSelector('h1:has-text("经典工坊")');
+    await click('#export');
+    const download = p.waitForEvent('download');
+    await click('#json');
+    const report = JSON.parse(fs.readFileSync(await (await download).path(), 'utf8'));
+    assert.equal(report.trials.length, 4);
+    assert.equal(report.baseline.metrics.clock, 5);
+    await p.goto('http://127.0.0.1:8765/classic.html');
+    assert(await p.evaluate(() => typeof XLSX === 'object'));
+    assert.deepEqual(errors, []);
+    console.log('All views, mobile, import, validation, execution, export and Classic passed');
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
