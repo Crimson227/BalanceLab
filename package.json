@@ -1,1 +1,15 @@
-{"name":"balancelab","private":true,"version":"1.0.0","dependencies":{"echarts":"6.1.0"},"devDependencies":{"playwright-core":"1.66.0"},"scripts":{"test":"node --test tests/*.cjs","e2e":"node browser.cjs"}}
+{
+  "name": "balancelab",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "echarts": "6.1.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.cjs",
+    "e2e": "node browser.cjs"
+  }
+}

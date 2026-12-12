@@ -7,6 +7,6 @@ test_seed (test_lab.TestLab) ... ok
 test_snake (test_lab.TestLab) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 2.887s
+Ran 7 tests in 2.555s
 
 OK

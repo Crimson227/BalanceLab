@@ -1,0 +1,87 @@
+
+> balancelab@1.0.0 test
+> node --test tests/*.cjs
+
+TAP version 13
+# Subtest: Archived native campaigns, all clear times, levels, attempts and balances
+ok 1 - Archived native campaigns, all clear times, levels, attempts and balances
+  ---
+  duration_ms: 830.3015
+  type: 'test'
+  ...
+# Subtest: History counts
+ok 2 - History counts
+  ---
+  duration_ms: 2.505125
+  type: 'test'
+  ...
+# Subtest: Drop at origin, strict boundary, player and bot
+ok 3 - Drop at origin, strict boundary, player and bot
+  ---
+  duration_ms: 0.283167
+  type: 'test'
+  ...
+# Subtest: Cocos and HTML use the same player rewards but different bot growth
+ok 4 - Cocos and HTML use the same player rewards but different bot growth
+  ---
+  duration_ms: 18.233542
+  type: 'test'
+  ...
+# Subtest: 半秒网格逐项核对离线发奖、首笔到账和资金等待
+ok 5 - 半秒网格逐项核对离线发奖、首笔到账和资金等待
+  ---
+  duration_ms: 415.935458
+  type: 'test'
+  ...
+# 3456 组条件，逐段检查收入与最早可购买时间
+# Subtest: 升级顺序按可用项目循环，空顺序使用已启用项目
+ok 6 - 升级顺序按可用项目循环，空顺序使用已启用项目
+  ---
+  duration_ms: 12.6925
+  type: 'test'
+  ...
+# Subtest: 十进制回访时间在日程边界保持精确
+ok 7 - 十进制回访时间在日程边界保持精确
+  ---
+  duration_ms: 9.331667
+  type: 'test'
+  ...
+# Subtest: 事件账本与旧版、新版结果互证，并拒绝篡改后的余额、时点和分项
+ok 8 - 事件账本与旧版、新版结果互证，并拒绝篡改后的余额、时点和分项
+  ---
+  duration_ms: 205.675167
+  type: 'test'
+  ...
+# Subtest: 章末门槛、固定奖章补给与浮点校正对照原版路线
+ok 9 - 章末门槛、固定奖章补给与浮点校正对照原版路线
+  ---
+  duration_ms: 15.049958
+  type: 'test'
+  ...
+# Subtest: 5,000 项能复用字段对应，宽 JSON 在展开前检查大小
+ok 10 - 5,000 项能复用字段对应，宽 JSON 在展开前检查大小
+  ---
+  duration_ms: 25.554958
+  type: 'test'
+  ...
+# Subtest: 大图形限制绘制点，查询和记录分页保留精确明细
+ok 11 - 大图形限制绘制点，查询和记录分页保留精确明细
+  ---
+  duration_ms: 45.588041
+  type: 'test'
+  ...
+# Subtest: 重复消耗同一状态时在计算前提示规则错误
+ok 12 - 重复消耗同一状态时在计算前提示规则错误
+  ---
+  duration_ms: 5.18225
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 911.489375

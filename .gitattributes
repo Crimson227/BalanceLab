@@ -1,0 +1,3 @@
+runs/*.csv -text
+game/*.js text eol=lf
+*.command text eol=lf

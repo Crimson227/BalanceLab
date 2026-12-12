@@ -3,7 +3,6 @@ const fs = require('fs'),
   path = require('path'),
   crypto = require('crypto');
 const root = __dirname,
-  out = path.join(root, 'runs'),
   dir = path.join(root, 'game');
 const C = require('./source/connected-core/一体化核心.cjs');
 const robust = require('./runs/robust.json');
@@ -41,8 +40,7 @@ const actor = (s) =>
   });
 function gameFor(s) {
   const p = s.stats,
-    e = s.enemy,
-    crit = `(floor((${s.phase}+n*${p.critRate})/10000)-floor((${s.phase}+(n-1)*${p.critRate})/10000))`;
+    e = s.enemy;
   const pd = `max(1,${p.attack - Math.max(0, e.armor - p.penetration)}+${(p.attack * (p.critMultiplier - 100)) / 100}*(floor((${s.phase}+n*${p.critRate})/10000)-floor((${s.phase - p.critRate}+n*${p.critRate})/10000)))`;
   const enemyHit = (a) => Math.max(1, a - Math.max(0, p.armor - e.penetration));
   let ed = String(enemyHit(e.attack));
@@ -136,8 +134,7 @@ const eq = (a, b) => C.rules.q(a).eq(C.rules.q(String(b)));
 let checked = 0,
   frames = 0;
 const failures = [],
-  ui = [];
-const routes = [];
+  traces = [];
 for (const [variant, params] of [
   ['original', {}],
   ['optimized', robust.chosen.params],
@@ -148,12 +145,14 @@ for (const [variant, params] of [
       ctx.base = original;
       vm.runInContext('setup.enemies=base.map(e=>({...e}))', ctx);
       const r = JSON.parse(JSON.stringify(route(policy, seed, params)));
-      routes.push(r);
+
       console.log(
         JSON.stringify({
           policy,
           complete: r.complete,
-          clock: r.clock,
+          variant,
+          seed,
+          clock: r.rows[39].clock,
           attempts: r.samples.length,
           rows: r.rows.length,
         }),
@@ -170,6 +169,15 @@ for (const [variant, params] of [
       require('assert').equal(expected.clock, r.rows[39].clock);
       require('assert').equal(expected.wallet, r.rows[39].wallet);
       for (const s of samples) {
+        traces.push([
+          variant,
+          policy,
+          seed,
+          s.stage,
+          s.attempt,
+          s.result.outcome,
+          s.frames.slice(1).map((f) => [f.t, f.hp, f.enemyHp]),
+        ]);
         s.policy = policy;
         s.seed = seed;
         let g, exact;
@@ -226,6 +234,7 @@ for (const [variant, params] of [
       vm.runInContext('setup.enemies=base.map(e=>({...e}))', ctx);
     }
 }
+fs.writeFileSync('runs/frames.json.gz', require('node:zlib').gzipSync(JSON.stringify(traces)));
 const report = {
   hashes,
   checked,

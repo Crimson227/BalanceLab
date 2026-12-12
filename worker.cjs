@@ -36,11 +36,11 @@ function meridian() {
   );
 }
 const World = require('./game/snake.cjs');
-function snake({ params, seed, policy, n }) {
+function snake({ params, seed, policy, n }, Engine = World) {
   // Fixed stream of encounters. Each step tests a fresh sector with one drop.
   let x = seed;
   const random = () => (x = (Math.imul(1664525, x) + 1013904223) >>> 0) / 4294967296;
-  const w = new World(),
+  const w = new Engine(),
     s = { alive: true, player: policy !== 'bot', tl: 2, x: 0, y: 0, eatPulse: 0 };
   Object.assign(w, { snakes: [s], eatFx: [], playerEatBurst: 0 });
   w.updateScale(s);
