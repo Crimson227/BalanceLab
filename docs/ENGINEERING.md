@@ -7,8 +7,8 @@ The upstream [workshop snapshot](https://github.com/Crimson227/idle-balance-work
 | Area | Existing capability | Integration decision |
 |---|---|---|
 | connected-core | Rational time and balances, status and channel rules, trace checks | Reuse unchanged in workshop.cjs and parity.cjs |
-| connected-intake / preflight | Import mapping, rule validation, project conversion | Keep in Classic, pass a single exported model into the optimizer |
-| Growth and search | Estimate progression, explain waits, compare edits | Keep existing workflows, add cross-policy experiments separately |
+| connected-intake / preflight | Import mapping, rule validation, project conversion | Read a validated project snapshot in place |
+| Growth and search | Estimate progression, explain waits, compare edits | Offer repair and constrained tuning in the same Solutions view |
 | Native Meridian | Deterministic combat phase, upgrade, cooldown, gold ticks | Capture clear events in the original JS closure |
 | Snake | Motion, spatial index, collision, consumption | Drive extracted consumption and scale methods with controlled encounters |
 
@@ -44,3 +44,12 @@ The Snake files retain source hashes. The Cocos JavaScript Web export supplied t
 ## Diagnostic rules
 
 Stage time greater than both 15 seconds and twice its predecessor triggers a spike. A prior wallet below next price and two or more mean attempts flags an affordability gap. A doubled wallet without a level increase, a five-stage rank plateau and a policy time ratio above 1.2 are review signals. Snake flags ten encounters without added captures. These heuristics identify candidates for controlled interventions. The separate factorial study tests all toggles of the selected Meridian patch. See [report](REPORT.md) for the resulting stage-22 explanation.
+
+
+## One project, two search methods
+
+The editor owns the IndexedDB project and the original repair workflow. Whole-game checks and target tuning take a copy of the validated model. A changed project cannot silently receive the previous job's inline results. The shared catalog in web/parameters.js drives both Node trials and browser copies. A multiplier of one preserves the stored decimal string. Attack bounds are scaled as a pair. Optional change limits select a subset with Optuna-sampled priorities. Unselected parameters stay at one, even when the active search interval excludes one.
+
+Each complete route contributes one observation to the optimization means. A blocked training route invalidates its trial. An incomplete baseline or primary seed replay stops tuning and prompts a repair. An incomplete additional policy is listed with its seed and highest cleared stage. The separate batch mode retains incomplete routes in completion denominators and excludes them from clear-time quantiles. Continuous play, once-daily visits, six visits a day and reversed upgrade order are controlled schedule or queue interventions.
+
+The comparison shows the best feasible sampled distance, least summed absolute multiplier change, shortest mean route peak and closest wallet. These labels may refer to the same trial. Alternative candidates need a fixed replay before copying. For a selected pair of edits A and B, the interaction for metric f is f(AB) − f(A) − f(B) + f(original). All other parameters stay at their original values and seed schedules match. This measures a local joint effect and does not establish a universal ranking.

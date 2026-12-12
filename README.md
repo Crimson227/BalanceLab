@@ -4,7 +4,7 @@
 
 [Run locally](docs/OPERATIONS.md) · [中文实验报告](docs/REPORT.md) · [Architecture](docs/ENGINEERING.md) · [Interview guide](docs/INTERVIEW.md) · [Résumé](docs/RESUME.md) · [CI](https://github.com/Crimson227/BalanceLab/actions)
 
-![Meridian timing and projected Pareto set](docs/overview.png)
+![Workshop solution comparison](docs/solutions.png)
 
 ## What changed in Meridian?
 
@@ -32,10 +32,10 @@ Use Python 3.9–3.12 and Node.js 22 with npm. On macOS, double-click **Start.co
 
 The launcher installs dependencies on first use and opens [localhost](http://127.0.0.1:8765/). Results stay in the local checkout. For Windows and manual installation, see [deployment](docs/OPERATIONS.md).
 
-1. From **数值工坊**, try **体验自动调参 · 两关冰霜试炼**. Set a time and coin target, run the search and use **另存为调参副本** to keep both versions. For the full campaign study, choose **子午线 · 查看 40 关调参实验**. Switch the curve from time to coins or upgrade rank.
-2. Use **帕累托前沿** to inspect trial #122 or select another feasible point. **固定参数复验** runs that point as a separate job.
-3. Check **问题诊断** for stage-level regressions and **留出验证** for unseen seeds.
-4. In your own project, choose **自动调参**. **自定义范围与算法** exposes the search settings. The original editor and results stay available while you review candidates. Export JSON, CSV or Markdown using **导出报告**.
+1. Try **体验目标调优 · 两关冰霜试炼**. Keep the 4-second and 10-coin targets. Choose **开始调优**, then expand **为什么改这些参数？**. Each individual edit takes five seconds. Together they fund an upgrade and cut one second. [Replay configuration](configs/icejoint.json) · [Paired evidence](runs/icejoint.json).
+2. For your own project, use **游戏数据 → 整体检查**. Run the original trace or choose **批量仿真** to measure completion and time quantiles over up to 10,000 routes per policy. [Random damage case](configs/icebatch.json) · [10,000 route records](runs/icebatch.json).
+3. Open **解决方案**. Use **自动修复** to investigate a blocked route, **按目标调优** to select editable parameters and constraints, and **深度分析** to inspect the frontier, held-out results and regressions. Use **另存为调参副本** to retain the original project. **导出报告** offers JSON, CSV and Markdown.
+4. To inspect the separate native game experiment, open **子午线 · 查看 40 关调参实验** from the home page. Select a feasible point under **帕累托前沿** and use **固定参数复验** to replay it.
 
 ![Candidate inspection](docs/frontier.png)
 
@@ -73,7 +73,7 @@ From the repository root, activate the launcher's virtual environment first. The
 npm test
 python -m unittest -v
 node matrix.cjs
-python lab.py meridian robust snake workshop
+python lab.py meridian robust snake workshop icejoint icebatch
 node parity.cjs
 node versions.cjs
 python uncertainty.py
