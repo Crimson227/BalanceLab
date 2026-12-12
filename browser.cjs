@@ -28,7 +28,16 @@ const { chromium } = require('playwright-core'),
     await click('#go');
     await editor.locator('#labOutput h2').waitFor();
     assert.match(await editor.locator('#labOutput').innerText(), /5 秒变为 4 秒/);
+    assert.match(await editor.locator('#labOutput').innerText(), /组合后快了 1 秒/);
     await shot('solutions');
+    await p.setViewportSize({ width: 390, height: 844 });
+    await shot('mobile-solutions');
+    assert(
+      await editor
+        .locator('body')
+        .evaluate((e) => e.scrollWidth <= e.ownerDocument.documentElement.clientWidth),
+    );
+    await p.setViewportSize({ width: 1440, height: 960 });
     await frameClick('#labDetail');
     await p.waitForSelector('#summary h2');
     assert.match(await p.innerText('#summary'), /5 秒变为 4 秒/);
@@ -51,6 +60,16 @@ const { chromium } = require('playwright-core'),
     await p.waitForSelector('#base');
     assert.match(await p.innerText('#base'), /当前用时 5 秒/);
     await click('#close');
+    await frameClick('#cgRunTab');
+    await frameClick('#labBatch');
+    await p.selectOption('#batchCount', '10');
+    await click('#batchGo');
+    await p.waitForSelector('#batchExport');
+    assert.match(await p.innerText('dialog'), /10 \/ 10/);
+    await shot('batch');
+    await click('#batchSolve');
+    await frameClick('#labRepair');
+    await editor.locator('#cgSearchState').waitFor();
     await frameClick('#cgHome');
     await frameClick('#labNative');
     await p.waitForSelector('#points svg');

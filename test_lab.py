@@ -37,6 +37,65 @@ class TestLab(unittest.TestCase):
             & {r["seed"] for r in a["checks"]["unseen"][1]["raw"]}
         )
 
+    def test_workshop_controls(self):
+        c = config("workshop")
+        c.update(
+            bossEvery=2,
+            budget=6,
+            maxChanges=1,
+            ranges={
+                "enemy_hp": [0.7, 0.8],
+                "player_ice": [1.2, 1.5],
+                "enemy_iceResist": [0.7, 0.9],
+            },
+            hold=["frequent", "daily"],
+            constraints={"normalRate": [99, 100], "bossRate": [99, 100]},
+        )
+        r = run(c)
+        self.assertTrue(
+            all(sum(v != 1 for v in t["params"].values()) == 1 for t in r["trials"])
+        )
+        self.assertEqual(r["chosen"]["metrics"]["bossRate"], 100)
+        self.assertEqual(len(r["checks"]["strategy"][1]["raw"]), 4)
+        self.assertEqual(len(r["probes"]), 1)
+        for patch in [
+            dict(bossEvery=3),
+            dict(maxChanges=4),
+            dict(ranges={"__proto__": [1, 2]}),
+        ]:
+            with self.assertRaises(ValueError):
+                validate(dict(c, **patch))
+
+    def test_interaction(self):
+        c = config("workshop")
+        c["model"]["upgrades"][0]["enabled"] = True
+        c["model"]["economy"]["costScale"] = "1.1"
+        c.update(
+            budget=2, ranges={"costScale": [0.93, 0.93], "rewardScale": [1.04, 1.04]}
+        )
+        r = run(c)
+        self.assertEqual(r["chosen"]["metrics"]["clock"], 4)
+        self.assertEqual([t["metrics"]["clock"] for t in r["probes"].values()], [5, 5])
+        self.assertEqual(r["interactions"][0]["delta"]["clock"], -1)
+
+    def test_partial_routes(self):
+        c = config("workshop")
+        c.update(batch=True, samples=4, seed=2**32 - 2)
+        c["model"]["simulation"]["observationSeconds"] = "3"
+        r = run(c)
+        self.assertEqual([t["seed"] for t in r["raw"]], [2**32 - 2, 2**32 - 1, 0, 1])
+        self.assertEqual(r["groups"]["configured"]["completed"], 0)
+        self.assertIsNone(r["groups"]["configured"]["quantiles"])
+        self.assertTrue(all(t["highest"] == 1 for t in r["raw"]))
+
+    def test_no_clear_candidate(self):
+        c = config("workshop")
+        c["model"]["simulation"]["observationSeconds"] = "6"
+        c.update(budget=12, ranges={"enemy_hp": [0.75, 2]})
+        r = run(c)
+        self.assertTrue(any(t.get("failed") for t in r["trials"]))
+        self.assertTrue(all(r["trials"][i]["valid"] for i in r["front"]))
+
     def test_ice(self):
         c = config("workshop")
         with Pool(1) as p:

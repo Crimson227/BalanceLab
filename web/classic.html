@@ -10791,6 +10791,7 @@ meridianForm.onsubmit=async e=>{
    // Keep the original editor and IndexedDB project lifecycle in charge.
    window.workshop={
      projectId:()=>activeProjectId,
+     matches:model=>!busy&&!dirty&&!projectOpening&&!previewState&&JSON.stringify(game)===JSON.stringify(model),
      snapshot(){
        if(busy||projectOpening||previewState) throw Error('请先完成当前检查或退出预览');
        if(dirty || (!game && formReady)){

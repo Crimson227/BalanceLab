@@ -40,6 +40,25 @@ def require(ok, message):
 
 def validate(c):
     game = c["game"]
+    if c.get("batch"):
+        require(
+            game == "workshop" and c["model"]["world"]["stageCount"] == c["n"],
+            "批量检查需要工坊项目",
+        )
+        for k, lo, hi in [
+            ("workers", 1, 8),
+            ("samples", 1, 10000),
+            ("seed", 0, 2**32 - 1),
+            ("n", 1, 1000),
+        ]:
+            require(type(c[k]) == int and lo <= c[k] <= hi, "范围错误 " + k)
+        require(
+            c["policies"]
+            and len(c["policies"]) == len(set(c["policies"]))
+            and set(c["policies"]) <= POLICIES[game],
+            "检查策略无效",
+        )
+        return
     require(game in FIELDS and c["algorithm"] in ALGS, "未知模型或算法")
     for k, low, high in [
         ("workers", 1, 8),
@@ -220,7 +239,7 @@ class Experiment:
         for i in range(c["budget"]):
             trial = study.ask()
             p = {k: trial.suggest_float(k, a, b) for k, (a, b) in c["ranges"].items()}
-            if "maxChanges" in c and c["budget"] > 1:
+            if c["game"] == "workshop" and "maxChanges" in c:
                 count = trial.suggest_int("changeCount", 1, c["maxChanges"])
                 order = sorted(
                     p, key=lambda k: trial.suggest_float("priority_" + k, 0, 1)
@@ -237,10 +256,48 @@ class Experiment:
         return trials
 
 
+def batch_routes(c, pool, progress):
+    raw = []
+    groups = {}
+    for policy in c["policies"]:
+        rows = []
+        for start in range(0, c["samples"], 64):
+            jobs = [
+                dict(
+                    game="workshop",
+                    batch=True,
+                    model=c["model"],
+                    params={},
+                    n=c["n"],
+                    policy=policy,
+                    seed=(c["seed"] + i) % 2**32,
+                )
+                for i in range(start, min(start + 64, c["samples"]))
+            ]
+            rows.extend(pool.run(jobs, 4))
+            progress(len(raw) + len(rows))
+        raw.extend(rows)
+        times = [r["seconds"] for r in rows if r["seconds"] is not None]
+        battles = sum(r["battles"] for r in rows)
+        groups[policy] = dict(
+            completed=len(times),
+            samples=len(rows),
+            battles=battles,
+            winRate=100 * sum(r["wins"] for r in rows) / battles if battles else None,
+            quantiles=np.percentile(times, [10, 50, 90]).tolist() if times else None,
+            maxGap=max(r["gap"] for r in rows),
+        )
+    return dict(config=c, raw=raw, groups=groups, runs=len(raw))
+
+
 def run(c, progress=lambda i: None):
     start = time.perf_counter()
     validate(c)
     with Pool(c["workers"]) as pool:
+        if c.get("batch"):
+            result = batch_routes(c, pool, progress)
+            result["seconds"] = time.perf_counter() - start
+            return result
         ex = Experiment(c, pool)
         default = {k: 1 for k in c["ranges"]}
         baseline = ex.evaluate(default, detail=True)
@@ -261,7 +318,7 @@ def run(c, progress=lambda i: None):
                     for p in (default, best["params"])
                 ]
         require(
-            all("failed" not in t for pair in checks.values() for t in pair),
+            all("failed" not in t for t in checks["unseen"]),
             "复测有路线未通关，请检查观察时间、回访间隔或缩小调整范围",
         )
         effects = {}
@@ -322,6 +379,9 @@ if __name__ == "__main__":
         Path("runs/" + name + ".json").write_text(
             json.dumps(result, ensure_ascii=False)
         )
+        if "groups" in result:
+            print(name, result["runs"], result["seconds"], result["groups"])
+            continue
         print(
             name,
             result["runs"],

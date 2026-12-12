@@ -337,6 +337,7 @@ function frontier() {
   el('replay').onclick = () =>
     submit({
       ...C,
+      maxChanges: undefined,
       budget: 1,
       ranges: Object.fromEntries(Object.entries(t.params).map(([k, v]) => [k, [v, v]])),
     });
@@ -468,21 +469,32 @@ function diagnosis() {
         '</div>',
     );
 }
+function incompleteReport(pair) {
+  const rows = pair.flatMap((t, i) =>
+    t.failed ? t.failed.map((x) => [i ? '方案' : '原始', label(x.policy), x.seed, x.highest]) : [],
+  );
+  return (
+    '<p>观察期内有路线未通关，无法比较完整路线均值。请检查回访安排和观察时长。</p>' +
+    table(['版本', '策略', '种子', '已过关数'], rows)
+  );
+}
 function checks() {
   el('view').innerHTML = Object.entries(R.checks)
     .map(([name, [a, b]]) =>
-      panel(
-        name === 'unseen' ? '未参与搜索的种子' : '未参与搜索的策略',
-        '种子 ' +
-          (C.seed + 10000) +
-          ' – ' +
-          (C.seed + 9999 + C.validation) +
-          ' · ' +
-          a.raw.length +
-          ' 对路线',
-        policies(a, b) + compare(a, b),
-        b.valid ? tag('均值满足约束') : '<span class="red">越界 ' + b.violated.join(' / ') + '</span>',
-      ),
+      a.failed || b.failed
+        ? panel('额外策略 · 未完成路线', '以下路线保留原始种子', incompleteReport([a, b]))
+        : panel(
+            name === 'unseen' ? '未参与搜索的种子' : '未参与搜索的策略',
+            '种子 ' +
+              ((C.seed + 10000) % 2 ** 32) +
+              ' – ' +
+              ((C.seed + 9999 + C.validation) % 2 ** 32) +
+              ' · ' +
+              a.raw.length +
+              ' 对路线',
+            policies(a, b) + compare(a, b),
+            b.valid ? tag('均值满足约束') : '<span class="red">越界 ' + b.violated.join(' / ') + '</span>',
+          ),
     )
     .join('');
   if (historyKey === 'robust') {
@@ -555,7 +567,13 @@ function switchTo(i) {
 }
 async function load(key) {
   const builtin = Object.hasOwn(names, key);
-  R = await get('/' + (builtin ? 'runs' : 'local') + '/' + key + '.json');
+  const next = await get('/' + (builtin ? 'runs' : 'local') + '/' + key + '.json');
+  if (next.config.batch) {
+    el('history').value = historyKey;
+    showBatch(next);
+    return;
+  }
+  R = next;
   historyKey = key;
   C = R.config;
   if (C.game === 'workshop') for (const [k, item] of workshopParams.catalog(C.model)) labels[k] = item.title;
@@ -585,7 +603,8 @@ async function load(key) {
   document.body.classList.remove('editing');
   window.scrollTo(0, 0);
   el('history').value = key;
-  if (C.projectId && C.budget > 1) localStorage.setItem('lab-result:' + C.projectId, key);
+  if (C.projectId && C.budget > 1 && !localStorage.getItem('lab-result:' + C.projectId))
+    localStorage.setItem('lab-result:' + C.projectId, key);
   describeResult();
   el('edit').textContent = C.game === 'workshop' ? '高级设置' : '配置实验';
   el('edit').onclick = () => edit();
@@ -764,7 +783,16 @@ function edit(initial = C) {
         d.constraints = {};
         d.ranges = Object.fromEntries(Object.keys(d.ranges).map((k) => [k, [1, 1]]));
       }
-      await submit(d);
+      await submit(
+        d,
+        d.projectId &&
+          d.game === 'workshop' &&
+          d.budget > 1 &&
+          d.objectives.wallet &&
+          document.body.classList.contains('editing')
+          ? showSolution
+          : load,
+      );
     } catch (err) {
       el('error').textContent = err.message;
     }
@@ -792,7 +820,11 @@ async function submit(config, complete = load) {
   const title = config.game === 'workshop' ? config.model.name : games[config.game];
   localStorage.setItem(
     'lab-title:' + data.key,
-    title + ' · ' + (config.budget === 1 ? '复验' : '调参') + ' ' + data.key.slice(0, 4),
+    title +
+      ' · ' +
+      (config.batch ? '批量仿真' : config.budget === 1 ? '复验' : '调参') +
+      ' ' +
+      data.key.slice(0, 4),
   );
   notice('正在计算 ' + title);
   const poll = async () => {
@@ -804,8 +836,16 @@ async function submit(config, complete = load) {
       return;
     }
     if (task.status === 'complete') {
+      el('notice').hidden = true;
+      if (config.projectId && config.budget > 1)
+        localStorage.setItem('lab-result:' + config.projectId, data.key);
+      if (config.projectId && config.batch) localStorage.setItem('lab-batch:' + config.projectId, data.key);
+      if ($('dialog').open) {
+        notice('任务完成，已保存到本地记录');
+        return;
+      }
       await complete(data.key);
-      notice('已完成 ' + data.key);
+
       return;
     }
     notice('计算中 ' + task.done + ' / ' + task.total);
@@ -888,14 +928,47 @@ function describeResult(box = el('summary'), result = R, key = historyKey) {
           (k) =>
             before.get(k).title +
             ' ' +
-            before.get(k).values.map(Number).join('–') +
+            before
+              .get(k)
+              .values.map((v) => fmt(Number(v)))
+              .join('–') +
             ' → ' +
-            after.get(k).values.map(Number).join('–'),
+            after
+              .get(k)
+              .values.map((v) => fmt(Number(v)))
+              .join('–'),
         )
         .join('　')
     : '本次保留原参数。';
   box.append(line);
   if (result.probes && Object.keys(result.probes).length) {
+    const alone = Object.values(result.probes);
+    if (
+      alone.length > 1 &&
+      alone.every((t) => !t.failed && t.metrics.clock === A.metrics.clock) &&
+      A.metrics.clock > B.metrics.clock
+    ) {
+      const explanation = document.createElement('p');
+      explanation.textContent =
+        '逐项测试时，单改任何一项都没缩短用时。组合后快了 ' +
+        fmt(A.metrics.clock - B.metrics.clock) +
+        ' 秒。';
+      const stage = B.curve.find((x, i) => x.rank > A.curve[i].rank && x.seconds < A.curve[i].seconds);
+      if (stage)
+        explanation.textContent +=
+          '第 ' +
+          stage.stage +
+          ' 关的平均等级从 ' +
+          fmt(A.curve[stage.stage - 1].rank) +
+          ' 升到 ' +
+          fmt(stage.rank) +
+          '，该关用时从 ' +
+          fmt(A.curve[stage.stage - 1].seconds) +
+          ' 秒降至 ' +
+          fmt(stage.seconds) +
+          ' 秒。';
+      box.append(explanation);
+    }
     const rows = Object.entries(result.probes).map(([k, t]) => [
       before.get(k).title,
       ...(t.failed
@@ -923,7 +996,9 @@ function describeResult(box = el('summary'), result = R, key = historyKey) {
   if (result.checks.strategy)
     box.insertAdjacentHTML(
       'beforeend',
-      '<h3>额外策略复测 · 通关秒数</h3>' + policies(...result.checks.strategy),
+      result.checks.strategy.some((t) => t.failed)
+        ? incompleteReport(result.checks.strategy)
+        : '<h3>额外策略复测 · 通关秒数</h3>' + policies(...result.checks.strategy),
     );
   const buttons = document.createElement('div');
   buttons.className = 'bar';
@@ -942,7 +1017,7 @@ function describeResult(box = el('summary'), result = R, key = historyKey) {
     };
     buttons.append(btn);
   }
-  if (changed.length)
+  if (changed.length && Object.values(result.checks).every((pair) => pair[1].valid))
     add(
       '另存为调参副本',
       async () => {
@@ -960,7 +1035,7 @@ function describeResult(box = el('summary'), result = R, key = historyKey) {
     if (box !== el('summary')) await load(key);
     switchTo(3);
   });
-  if (C.projectId)
+  if (C.projectId && box === el('summary'))
     add('打开原项目', async () => {
       await workspace().open(C.projectId);
       returnToEditor();
@@ -977,8 +1052,109 @@ async function settings({ model, id }) {
   c.seed = model.simulation.seeds[0];
   c.projectId = id;
   c.budget = 24;
+  c.samples = Math.max(1, model.simulation.seeds.length);
   c.ranges = { rewardScale: [0.9, 1.15], costScale: [0.85, 1.1] };
   return c;
+}
+function batchDialog() {
+  const source = workspace().snapshot();
+  if (!source) throw Error('请先选择一个项目');
+  const { model, id } = source;
+  modal(
+    '整体检查 · 批量仿真',
+    `<h2 id="batchName"></h2>
+ <div class="guided"><label>每种策略的路线数<select id="batchCount">${opts([10, 100, 1000, 10000], String)}</select></label><label>起始种子<input id="batchSeed" type="number"></label></div>
+ <p>同一组种子下比较策略。每条路线运行至通关或观察期结束，难以通关的项目可先试 10 条。</p>
+ <div id="hold" class="bar"></div><p id="batchError" class="red"></p>
+ <div class="bar"><button class="primary" id="batchGo">运行批量仿真</button><button id="batchLast">上次结果</button></div>`,
+  );
+  el('batchName').textContent = model.name;
+  el('batchSeed').value = model.simulation.seeds[0];
+  el('batchCount').value = '100';
+  policyOptions(model, true);
+  const last = localStorage.getItem('lab-batch:' + id);
+  el('batchLast').hidden = !last;
+  el('batchLast').onclick = () => loadBatch(last);
+  el('batchGo').onclick = async () => {
+    const config = {
+      game: 'workshop',
+      batch: true,
+      model,
+      projectId: id,
+      n: model.world.stageCount,
+      workers: 4,
+      samples: Number(el('batchCount').value),
+      seed: el('batchSeed').valueAsNumber,
+      policies: Array.from(document.querySelectorAll('#hold input:checked'), (x) => x.value),
+    };
+    el('batchGo').disabled = true;
+    try {
+      await submit(config, loadBatch);
+    } catch (e) {
+      if (el('batchError') && $('dialog').open) el('batchError').textContent = e.message;
+      else notice(e.message);
+    } finally {
+      if (el('batchGo')) el('batchGo').disabled = false;
+    }
+  };
+}
+async function loadBatch(key) {
+  const r = await get('/local/' + key + '.json');
+  if (r.config.projectId) localStorage.setItem('lab-batch:' + r.config.projectId, key);
+  showBatch(r);
+}
+function showBatch(r) {
+  const c = r.config;
+  modal(
+    '整体检查 · 批量仿真结果',
+    '<h2 id="batchName"></h2><p>' +
+      fmt(r.runs) +
+      ' 条路线 · ' +
+      fmt(r.seconds) +
+      ' 秒 · 起始种子 ' +
+      c.seed +
+      '</p>' +
+      table(
+        ['玩家策略', '通关路线', '战斗胜率', '通关时间 P10 / P50 / P90（秒）', '最长停滞（秒）'],
+        Object.entries(r.groups).map(([p, g]) => [
+          label(p),
+          g.completed + ' / ' + g.samples,
+          g.winRate === null ? '无完整战斗' : fmt(g.winRate) + '%',
+          g.quantiles ? g.quantiles.map(fmt).join(' / ') : '未通关',
+          fmt(g.maxGap),
+        ]),
+      ) +
+      '<p>时间只统计通关路线。P50 是中位数，P90 表示九成通关路线在该时间内完成。战斗胜率不含中断场次。</p><div class="bar"><button id="batchExport">导出逐条记录</button><button class="primary" id="batchSolve">查看解决方案</button></div>',
+  );
+  el('batchName').textContent = c.model.name;
+  el('batchExport').onclick = () => save(r, 'BalanceLab-batch.json');
+  el('batchSolve').hidden = !c.projectId || workspace().projectId() !== c.projectId;
+  el('batchSolve').onclick = () => {
+    $('dialog').close();
+    returnToEditor();
+    studio.contentDocument.getElementById('cgResultsTab').click();
+  };
+}
+
+function policyOptions(g, batch) {
+  for (const k of ['configured', 'online', 'daily', 'frequent', 'reverse']) {
+    if (k === 'configured' && !batch) continue;
+    if (
+      (k === 'online' && g.behavior.mode === 'continuous') ||
+      (k === 'reverse' && g.strategy.order.length < 2)
+    )
+      continue;
+    el('hold').insertAdjacentHTML(
+      'beforeend',
+      '<label><input type="checkbox" value="' +
+        k +
+        '" ' +
+        (k === 'configured' ? 'checked' : '') +
+        '>' +
+        label(k) +
+        '</label>',
+    );
+  }
 }
 async function guide(source, metrics) {
   const c = await settings(source),
@@ -1005,7 +1181,7 @@ async function guide(source, metrics) {
  </div><p>胜率按每条路线的过关数 ÷ 战斗次数计算，再取均值。不设 Boss 时普通关覆盖全程。</p>
  <p>用额外策略复测（沿用项目的观察时长和单次在线时长）</p>
  <div class="bar" id="hold"></div></details>
- <p>试算 24 组，换种子复测。原项目保留。</p>
+ <p>试算 24 组，每组 ${c.samples} 条路线。换种子复测，原项目保留。</p>
  <div id="advancedOptions" class="row"><button id="custom">自定义范围与算法</button><button class="primary" id="go">开始调优</button></div><p class="red" id="guideError"></p>`,
   );
   el('name').textContent = g.name + ' · ' + c.n + ' 关';
@@ -1015,26 +1191,28 @@ async function guide(source, metrics) {
   el('tip').textContent = demo
     ? '第一关给 10 金币，升级要 11 金币。试试让玩家能在第二关前升一次级。'
     : '默认尝试缩短 10% 用时，保持结余不变。';
-  if (g.goals.maxGapSeconds !== null) el('peak').value = g.goals.maxGapSeconds;
+  if (g.goals.maxCompletionSeconds !== null || g.goals.minCompletionSeconds !== null) {
+    if (g.goals.maxCompletionSeconds !== null) el('targetTime').value = g.goals.maxCompletionSeconds;
+    else el('targetTime').value = g.goals.minCompletionSeconds;
+    el('tip').textContent = '已带入项目通关目标，可修改本次试验的期望时间。';
+  }
   for (const [k, item] of map) {
-    const checked = Object.hasOwn(c.ranges, k);
-    const [lo, hi] = checked ? c.ranges[k] : [0.9, 1.1];
+    const checked = Object.hasOwn(c.ranges, k) && (k !== 'costScale' || g.upgrades.some((u) => u.enabled));
+    if (k === 'costScale' && !checked) continue;
+    const [lo, hi] = checked
+      ? c.ranges[k]
+      : [
+          0.9,
+          /Chance|Resist|Reduction|percentPen|leech/.test(k)
+            ? Math.max(1, Math.min(1.1, 1 / Number(item.values[0])))
+            : 1.1,
+        ];
     el('knobs').insertAdjacentHTML(
       'beforeend',
-      `<label><input type="checkbox" value="${k}" ${checked ? 'checked' : ''}>${item.title} · ${item.values.map(Number).join('–')}</label><input type="number" step="any" value="${lo}" aria-label="${item.title}最低倍率"><input type="number" step="any" value="${hi}" aria-label="${item.title}最高倍率">`,
+      `<label><input type="checkbox" value="${k}" ${checked ? 'checked' : ''}>${item.title} · ${item.values.map((v) => fmt(Number(v))).join('–')}</label><input type="number" step="any" value="${lo}" aria-label="${item.title}最低倍率"><input type="number" step="any" value="${hi}" aria-label="${item.title}最高倍率">`,
     );
   }
-  for (const k of ['online', 'daily', 'frequent', 'reverse']) {
-    if (
-      (k === 'online' && g.behavior.mode === 'continuous') ||
-      (k === 'reverse' && g.strategy.order.length < 2)
-    )
-      continue;
-    el('hold').insertAdjacentHTML(
-      'beforeend',
-      '<label><input type="checkbox" value="' + k + '">' + label(k) + '</label>',
-    );
-  }
+  policyOptions(g, false);
   for (const id of ['go', 'custom'])
     el(id).onclick = async () => {
       const d = structuredClone(c),
@@ -1150,6 +1328,8 @@ function connectStudio() {
     root.append(b);
     return b;
   }
+  button(doc.querySelector('#cgRun').parentElement, 'labBatch', '批量仿真', batchDialog);
+  button(doc.querySelector('#cgResultBar .actions'), 'labRepeat', '批量仿真', batchDialog);
   const brand = doc.getElementById('cgHome');
   brand.textContent = 'BalanceLab';
   brand.prepend(el('brand').querySelector('svg').cloneNode(true));
@@ -1203,6 +1383,10 @@ function connectStudio() {
       c = result.config;
     if (c.projectId) localStorage.setItem('lab-result:' + c.projectId, key);
     if (workspace().projectId() !== c.projectId) return load(key);
+    if (!workspace().matches(c.model)) {
+      notice('项目已变化，结果已归档至深度分析');
+      return;
+    }
     returnToEditor();
     original.click();
     modes
@@ -1262,6 +1446,7 @@ function connectStudio() {
           try {
             await submit({
               ...c,
+              maxChanges: undefined,
               budget: 1,
               ranges: Object.fromEntries(Object.entries(t.params).map(([k, v]) => [k, [v, v]])),
             });
@@ -1271,7 +1456,7 @@ function connectStudio() {
         }),
     );
     button(output, 'labDetail', '查看深度分析与导出报告', () => load(key));
-    bar.scrollIntoView({ block: 'start' });
+    modes.scrollIntoView({ block: 'start' });
   };
   el('brand').onclick = () => {
     returnToEditor();
