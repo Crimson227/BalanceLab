@@ -117,8 +117,8 @@ function plot(id, config) {
   charts.push(ch);
   ch.setOption({
     animation: false,
-    color: ['#91a0b8', '#145cf5', '#0a2549'],
-    textStyle: { fontFamily: getComputedStyle(document.body).fontFamily, color: '#536580' },
+    color: ['#1a1917', '#b83324', '#1d6356'],
+    textStyle: { fontFamily: getComputedStyle(document.body).fontFamily, color: '#524e46' },
     grid: { left: 53, right: 26, top: 52, bottom: 38 },
     legend: { left: 12, top: 7, itemWidth: 16, itemHeight: 8 },
     tooltip: {
@@ -133,7 +133,7 @@ function plot(id, config) {
   return ch;
 }
 window.addEventListener('resize', () => charts.forEach((c) => c.resize()));
-const axis = { type: 'value', splitLine: { lineStyle: { color: '#e8edf4', type: 'dashed' } } };
+const axis = { type: 'value', splitLine: { lineStyle: { color: '#dfd9cc', type: 'dashed' } } };
 function line(id, key, a, b) {
   const old = echarts.getInstanceByDom(el(id));
   if (old) {
@@ -146,7 +146,7 @@ function line(id, key, a, b) {
       boundaryGap: false,
       data: a.curve.map((r) => r.stage),
       axisTick: { show: false },
-      axisLine: { lineStyle: { color: '#cad4e1' } },
+      axisLine: { lineStyle: { color: '#d9d4c7' } },
     },
     yAxis: { ...axis, scale: snake },
     series: [a, b].map((t, i) => ({
@@ -219,7 +219,7 @@ function stats(a, b) {
           (['peak', 'clock'].includes(k) ? '秒' : '') +
           '</em></b><small>原始 ' +
           fmt(u) +
-          '　<span class="blue">' +
+          '　<span class="accent">' +
           (d > 0 ? '+' : '') +
           fmt(d) +
           '</span></small></div>'
@@ -375,7 +375,7 @@ function sensitivity() {
           barMaxWidth: 26,
           data: rows.map((x) => ({
             value: x[5],
-            itemStyle: { color: x[5] > 0 ? '#6a83ac' : '#155af5' },
+            itemStyle: { color: x[5] > 0 ? '#1d6356' : '#b83324' },
           })),
         },
       ],
@@ -1002,10 +1002,9 @@ function connectStudio() {
   const style = doc.createElement('style');
   style.textContent = `
 
- :root{--bg:white;--bg-input:white;--bg-subtle:#f5f8fc;--bg-hover:#eaf0f9;--line:#dfe5ed;--line-strong:#94a3b8;--ink:#101a2c;--ink-2:#344158;--muted:#586981;--accent:#1857e6;--accent-hover:#1449c0;--accent-ink:white;--accent-tint:#edf4ff}
  #connected .cg-wordmark::before{display:none}
  #connected .cg-wordmark{gap:6px}
- #connected button.primary{background:var(--accent);border-color:var(--accent);border-radius:5px}
+ #connected button.primary{border-radius:5px}
  #connected #labReport::before{content:"05"}
  #connected .cg-top .connected-nav{overflow-x:auto;min-width:0}
  #connected .cg-top .connected-nav button{flex-shrink:0}
@@ -1014,7 +1013,7 @@ function connectStudio() {
  @media(max-width:780px){#connected input,#connected textarea,#connected select{font-size:16px}}
  
  #connected #labTune::before{content:"04"}
- #connected #labTune,#connected #labDemo{color:#1857e6;font-weight:600}
+ #connected #labTune,#connected #labDemo{color:var(--accent);font-weight:600}
  #connected .cg-top .connected-nav{gap:16px}
  #connected .cg-top .connected-nav button:hover,#connected .cg-quick-links button:hover{transform:scale(1.02)}
  #connected .cg-top .connected-nav button:active,#connected .cg-quick-links button:active{transform:scale(.98)}

@@ -1,9 +1,11 @@
 :root {
-  --ink: #101a2c;
-  --blue: #1857e6;
-  --line: #dfe5ed;
-  --muted: #586981;
-  --light: #f5f8fc;
+  --bg: #f6f4ee;
+  --bg-input: #fbfaf6;
+  --ink: #1a1917;
+  --accent: #b83324;
+  --line: #d9d4c7;
+  --muted: #7d776b;
+  --light: #edeae1;
   --font-display: "Georgia", "Songti SC", "STSong", serif;
   --font-sans: "Avenir Next", "Hiragino Sans GB", "PingFang SC", -apple-system, sans-serif;
   --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -21,7 +23,7 @@ p {
   margin: 0;
 }
 body {
-  background: white;
+  background: var(--bg);
 }
 header {
   border-bottom: 1px solid var(--line);
@@ -73,12 +75,15 @@ input,
 select,
 textarea {
   font: inherit;
-  border: 1px solid #ced7e4;
+  border: 1px solid var(--line);
   padding: 0 13px;
   border-radius: 5px;
   min-height: 36px;
-  background: white;
+  background: var(--bg);
   color: inherit;
+}
+input, select, textarea {
+  background: var(--bg-input);
 }
 button,
 select,
@@ -90,15 +95,19 @@ a {
 button:hover,
 a:hover {
   transform: scale(1.025);
-  color: var(--blue);
+  color: var(--accent);
 }
 button:active {
   transform: scale(0.97);
 }
+button.primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
 button.primary {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: white;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg-input);
   font-weight: 550;
 }
 main {
@@ -149,8 +158,8 @@ nav button {
   border-radius: 0;
 }
 .active {
-  color: var(--blue);
-  border-color: var(--blue);
+  color: var(--accent);
+  border-color: var(--accent);
   font-weight: 600;
 }
 .stats {
@@ -180,11 +189,11 @@ nav button {
   font-style: normal;
   margin-left: 6px;
 }
-.blue {
-  color: var(--blue);
+.accent {
+  color: var(--accent);
 }
 .red {
-  color: #b13b26;
+  color: #b82d2d;
 }
 .grid {
   display: grid;
@@ -222,7 +231,7 @@ table {
 td,
 th {
   height: 42px;
-  border-top: 1px solid #e9edf3;
+  border-top: 1px solid var(--line);
   padding: 8px 18px;
 }
 th {
@@ -245,7 +254,7 @@ td.wrap {
 }
 tr:hover,
 tr.selected {
-  background: #f1f6ff;
+  background: #e5e1d5;
 }
 tr[data-id] {
   cursor: pointer;
@@ -253,12 +262,13 @@ tr[data-id] {
 .tag {
   display: inline-block;
   font-size: 12px;
-  color: var(--blue);
-  background: #eef4ff;
+  color: var(--accent);
+  background: rgba(184, 51, 36, 0.06);
   padding: 4px 8px;
   border-radius: 4px;
 }
 dialog {
+  background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 24px;
@@ -267,7 +277,7 @@ dialog {
   max-height: 92dvh;
 }
 dialog::backdrop {
-  background: #0a18374d;
+  background: rgba(26, 25, 23, 0.52);
 }
 dialog .row {
   margin-bottom: 16px;
@@ -303,8 +313,8 @@ textarea {
   bottom: 24px;
   right: 24px;
   padding: 14px 18px;
-  color: white;
-  background: #172238;
+  color: var(--bg-input);
+  background: var(--ink);
   border-radius: 6px;
 }
 #view,
@@ -470,7 +480,7 @@ summary {
 dialog .row:last-child {
   margin: 0;
   padding: 12px 0;
-  background: white;
+  background: var(--bg);
   position: sticky;
   bottom: -24px;
   border-top: 1px solid var(--line);
@@ -501,8 +511,8 @@ body.editing > main {
 }
 #summary:not(:empty) {
   padding: 16px 20px;
-  background: #f4f8ff;
-  border-left: 3px solid var(--blue);
+  background: rgba(184, 51, 36, 0.06);
+  border-left: 3px solid var(--accent);
   margin: 20px 0 0;
 }
 #summary h2 {
@@ -512,7 +522,7 @@ body.editing > main {
   margin-top: 12px;
 }
 #summary p {
-  color: #334563;
+  color: #524e46;
 }
 .guided {
   display: grid;
@@ -582,8 +592,8 @@ header > div {
   font: 11px var(--font-mono);
 }
 #sections button[aria-current] {
-  border-bottom: 2px solid var(--blue);
-  color: var(--blue);
+  border-bottom: 2px solid var(--accent);
+  color: var(--accent);
   font-weight: 600;
 }
 #history {
