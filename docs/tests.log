@@ -1,0 +1,12 @@
+test_front (test_lab.TestLab) ... ok
+test_ice (test_lab.TestLab) ... ok
+test_ranges (test_lab.TestLab) ... ok
+test_revisit (test_lab.TestLab) ... ok
+test_robust (test_lab.TestLab) ... ok
+test_seed (test_lab.TestLab) ... ok
+test_snake (test_lab.TestLab) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.887s
+
+OK

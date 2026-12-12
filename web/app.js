@@ -1,0 +1,157 @@
+'use strict';
+const $=s=>document.querySelector(s), el=id=>document.getElementById(id);
+const labels={seconds:'单关耗时',peak:'最慢关耗时',clock:'通关时间',calendar:'日历耗时',rank:'总等级',wallet:'结余金币',spread:'策略极差',attempts:'尝试次数',price:'下次升级价格',length:'长度',speed:'基础速度',caught:'摄食数',turn:'转向系数',balanced:'均衡',defense:'防御',output:'输出',dense:'高密度',sparse:'低密度',bot:'机器人',configured:'模型策略',idle:'补给',reward:'奖励',value:'食物价值',hp:'生命'};
+const names={robust:'子午线 · 三策略复验',meridian:'子午线 · 双策略探索',snake:'深渊游蛇 · 摄食实验',workshop:'经典工坊 · 冰霜案例'};
+const tabs=['实验概览','帕累托前沿','参数敏感性','问题诊断','留出验证','算法基准'];
+const games={snake:'深渊游蛇',meridian:'子午线 · 星海重制版',workshop:'经典工坊'};
+const fmt=x=>Number(x.toFixed(3)).toLocaleString('en-US'), label=k=>Object.hasOwn(labels,k)?labels[k]:k;
+const panel=(title,sub,body,right='')=>'<section class="panel"><div class="pad row"><div><h2>'+title+'</h2><p>'+sub+'</p></div>'+right+'</div>'+body+'</section>';
+const table=(heads,rows,attr=()=>'',wrap=[])=>'<div class="table"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,i)=>'<tr '+attr(i)+'>'+row.map((v,j)=>'<td class="'+(wrap.includes(j)?'wrap':'')+'">'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const chart=(id,tall=false)=>'<div class="chart '+(tall?'tall':'')+'" id="'+id+'"></div>';
+const opts=(keys,fn=label)=>keys.map(k=>'<option value="'+k+'">'+fn(k)+'</option>').join('');
+const tag=t=>'<span class="tag">'+t+'</span>';
+let R,C,A,B,snake,page=0,charts=[],historyKey,selected,bench;
+async function get(path){const res=await fetch(path);if(!res.ok)throw Error(res.statusText);return res.json()}
+function notice(msg){el('notice').textContent=msg;el('notice').hidden=false;clearTimeout(notice.timer);notice.timer=setTimeout(()=>el('notice').hidden=true,4500)}
+window.onunhandledrejection=e=>notice(e.reason.message);
+function save(data,file){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([typeof data==='string'?data:JSON.stringify(data,null,2)]));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function modal(title,html){el('modalTitle').textContent=title;el('body').innerHTML=html;$('dialog').showModal()}
+el('close').onclick=()=>$('dialog').close();
+function plot(id,config){
+ const ch=echarts.init(el(id),null,{renderer:'svg'});charts.push(ch);
+ ch.setOption({animation:false,color:['#91a0b8','#145cf5','#0a2549'],textStyle:{fontFamily:'-apple-system, sans-serif',color:'#536580'},grid:{left:53,right:26,top:52,bottom:38},legend:{left:12,top:7,itemWidth:16,itemHeight:8},tooltip:{trigger:'axis',renderMode:'richText',confine:true,transitionDuration:0,valueFormatter:v=>fmt(v)},...config});return ch
+}
+window.addEventListener('resize',()=>charts.forEach(c=>c.resize()));
+const axis={type:'value',splitLine:{lineStyle:{color:'#e8edf4',type:'dashed'}}};
+function line(id,key,a,b){
+ const old=echarts.getInstanceByDom(el(id));if(old){charts=charts.filter(x=>x!==old);old.dispose()}
+ plot(id,{xAxis:{type:'category',boundaryGap:false,data:a.curve.map(r=>r.stage),axisTick:{show:false},axisLine:{lineStyle:{color:'#cad4e1'}}},yAxis:{...axis,scale:snake},series:[a,b].map((t,i)=>({type:'line',name:i?'优化后':'原始',symbol:'circle',symbolSize:5,showSymbol:C.n<=50,lineStyle:{width:i?2.4:1.8,type:i?'solid':'dashed'},data:t.curve.map(r=>+r[key].toFixed(4))}))})
+}
+function scatter(id){
+ const keys=Object.keys(C.objectives),points=R.trials.filter(t=>t.valid);
+ const groups=[points.filter(t=>!R.front.includes(t.id)),points.filter(t=>R.front.includes(t.id)),[R.trials[selected]]];
+ const ch=plot(id,{grid:{top:55,left:51,right:25,bottom:47},tooltip:{trigger:'item',confine:true,formatter:p=>'#'+p.data[2]+'<br>'+keys.map((k,i)=>label(k)+' 偏差 '+fmt(R.trials[p.data[2]].loss[i])).join('<br>')},
+ xAxis:{...axis,scale:true,name:label(keys[0])+' 偏差',nameLocation:'middle',nameGap:28},
+ yAxis:{...axis,scale:true,name:label(keys[1])+' 偏差',nameGap:8,nameTextStyle:{align:'left'}},
+ legend:{right:4,top:0,itemWidth:9,itemHeight:9},series:groups.map((g,i)=>({name:['可行','前沿','选中'][i],type:'scatter',symbolSize:[7,9,15][i],symbol:i===2?'diamond':'circle',data:g.map(t=>[t.loss[0],t.loss[1],t.id])}))});
+ ch.on('click',p=>{selected=p.data[2];switchTo(1)})
+}
+function stats(a,b){
+ const keys=snake?['length','caught','turn','spread']:['clock','peak','wallet','rank'];
+ return '<div class="stats">'+keys.map(k=>{const v=b.metrics[k],u=a.metrics[k],d=v-u;
+ return '<div class="stat"><small>'+label(k)+'</small><b>'+fmt(v)+'<em>'+(['peak','clock'].includes(k)?'秒':'')+'</em></b><small>原始 '+fmt(u)+'　<span class="blue">'+(d>0?'+':'')+fmt(d)+'</span></small></div>'}).join('')+'</div>'
+}
+function compare(a,b){
+ const keys=Object.keys(a.metrics);
+ return table(['指标','原始','优化后','差值','变化率'],keys.map(k=>{const u=a.metrics[k],v=b.metrics[k];return [label(k),fmt(u),fmt(v),fmt(v-u),u?fmt((v-u)*100/u)+'%':'—']}))
+}
+function overview(){
+ const keys=snake?['length','caught','speed','turn']:['seconds','wallet','rank','attempts','clock','calendar'];
+ el('view').innerHTML=stats(A,B)+'<div class="grid">'+panel(snake?'摄食与成长':'关卡曲线',snake?'横轴为遭遇序号':'各关跨策略均值 · 时间单位为秒',chart('curve'),'<select aria-label="曲线指标" id="field">'+opts(keys)+'</select>')+panel('帕累托前沿',R.front.length+' 个非支配方案 · 前两目标投影',chart('points'),'<button id="expand">查看方案</button>')+'</div>'+panel('策略对照',snake?'固定遭遇序列 · 终局长度':'主线通关时间 · 秒',policies(A,B),tag(C.samples+' 个训练种子'))+panel('指标明细','最慢关取每条路线的最大值后求平均',compare(A,B));
+ el('field').onchange=e=>line('curve',e.target.value,A,B);el('expand').onclick=()=>switchTo(1);
+ line('curve',keys[0],A,B);scatter('points')
+}
+function policies(a,b){
+ return table(['策略','原始','优化后','差值','样本对数'],Object.keys(a.means).map(k=>[label(k),fmt(a.means[k]),fmt(b.means[k]),fmt(b.means[k]-a.means[k]),a.raw.filter(x=>x.policy===k).length]))
+}
+function frontier(){
+ const t=R.trials[selected],keys=Object.keys(C.objectives),ids=[...R.front,...R.trials.filter(x=>!R.front.includes(x.id)).map(x=>x.id)];
+ el('view').innerHTML='<div class="grid">'+panel('目标空间','距离越小越接近目标 · 全部 '+keys.length+' 维参与支配判断',chart('points',true))+panel('方案 #'+selected,selected===R.best?'综合距离最小的可行方案':'综合距离 '+fmt(t.score),table(['变量','基准','候选倍率'],Object.entries(t.params).map(([k,v])=>[k,1,v.toFixed(5)]))+'<div class="pad"><button id="replay" class="primary">固定参数复验</button></div>')+'</div>'+panel('全部试验','点击编号切换方案 · 不可行试验仅列入表格',table(['编号','状态',...keys.map(label),'综合距离'],ids.map(i=>{const x=R.trials[i];return ['<button>#'+i+'</button>',R.front.includes(i)?tag('前沿'):x.valid?'可行':x.violated.join(', '),...keys.map(k=>fmt(x.metrics[k])),fmt(x.score)]}),i=>'data-id="'+ids[i]+'" class="'+(selected===ids[i]?'selected':'')+'"'));
+ scatter('points');
+ document.querySelectorAll('[data-id]').forEach(row=>row.onclick=()=>{selected=+row.dataset.id;render()});
+ el('replay').onclick=()=>submit({...C,budget:1,ranges:Object.fromEntries(Object.entries(t.params).map(([k,v])=>[k,[v,v]]))})
+}
+function sensitivity(){
+ const keys=Object.keys(B.metrics);
+ el('view').innerHTML=panel('单参数敏感性','固定选中方案 #'+R.best+' 的其余参数 · 条形表示上界结果减下界结果，按绝对值排序',chart('sensitivity',true),'<select id="metric">'+opts([...new Set([...Object.keys(C.objectives),...keys])])+'</select>')+'<div id="effects"></div>';
+ function update(){
+ const k=el('metric').value,rows=Object.entries(R.effects).map(([name,[l,h]])=>[name,...C.ranges[name],l.metrics[k],h.metrics[k],h.metrics[k]-l.metrics[k]]).sort((a,b)=>Math.abs(b[5])-Math.abs(a[5]));
+ const old=echarts.getInstanceByDom(el('sensitivity'));if(old){charts=charts.filter(x=>x!==old);old.dispose()}
+ plot('sensitivity',{grid:{top:20,bottom:35,left:110,right:55},xAxis:axis,yAxis:{type:'category',inverse:true,data:rows.map(x=>x[0])},series:[{type:'bar',barMaxWidth:26,data:rows.map(x=>({value:x[5],itemStyle:{color:x[5]>0?'#6a83ac':'#155af5'}}))}]});
+ el('effects').innerHTML=panel('端点复算',label(k)+' · 包含可能越界的端点',table(['参数','下界','上界','下界结果','上界结果','差值'],rows.map(([k,...v])=>[k,...v.map(fmt)])))
+ }el('metric').onchange=update;update()
+}
+function diagnosis(){
+ const d=R.diagnosis;
+ el('view').innerHTML=panel('异常对照','按均值筛查 · 升级缺口使用上关结余与下次价格，需结合战斗日志判断因果',table(['位置','信号','变化','原始','优化后'],d.flags.map(f=>[f.stage||'全程',f.type,f.before?f.after?'持续':'消失':'<span class="red">新增</span>',f.before||'—',f.after||'—']),()=>'',[3,4]))+panel('可复验的调整方向','单变量扰动能降低首目标偏差且满足训练约束 · 综合距离越小越好','<div class="pad">'+(d.suggestions.length?d.suggestions.map(s=>'<p>'+s+'</p>').join(''):'没有找到符合条件的端点')+'</div>')
+}
+function checks(){
+ el('view').innerHTML=Object.entries(R.checks).map(([name,[a,b]])=>panel(name==='unseen'?'未参与搜索的种子':'未参与搜索的策略','种子 '+(C.seed+10000)+' – '+(C.seed+9999+C.validation)+' · '+a.raw.length+' 对路线',policies(a,b)+compare(a,b),b.valid?tag('均值满足约束'):'<span class="red">越界 '+b.violated.join(' / ')+'</span>')).join('')
+}
+function benchmark(){
+ const algs=['Random','NSGAII','TPE'],mean=a=>a.reduce((x,y)=>x+y)/a.length;
+ const data=algs.map(k=>{const r=bench.filter(x=>x.algorithm===k),hv=[0,1,2].map(i=>mean(r.map(x=>x.hv[i])));return [k,...hv,Math.sqrt(r.reduce((s,x)=>s+(x.hv[2]-hv[2])**2,0)/4),mean(r.map(x=>x.seconds))]});
+ el('view').innerHTML=panel('子午线 · 双目标固定基准','独立于当前任务 · 5 次重复 × 64 个候选 × 8 条路线 · 超体积越大越好',chart('hv')+table(['算法','16 次','32 次','64 次','末轮标准差','耗时 / s'],data.map(([k,...a])=>[k,...a.map(fmt)])),'<a href="/runs/benchmark.json" download>下载原始记录</a>');
+ plot('hv',{xAxis:{type:'category',data:['16 次','32 次','64 次']},yAxis:{...axis,scale:true},series:data.map(r=>({name:r[0],type:'line',data:r.slice(1,4)}))})
+}
+function render(){
+ charts.forEach(c=>c.dispose());charts=[];
+ el('tabs').innerHTML=tabs.map((t,i)=>'<button class="'+(page===i?'active':'')+'">'+t+'</button>').join('');
+ [...el('tabs').children].forEach((b,i)=>b.onclick=()=>switchTo(i));
+ [overview,frontier,sensitivity,diagnosis,checks,benchmark][page]()
+}
+function switchTo(i){page=i;if(document.startViewTransition)document.startViewTransition(render);else render()}
+async function load(key){
+ const builtin=Object.hasOwn(names,key);
+ R=await get('/'+(builtin?'runs':'local')+'/'+key+'.json');historyKey=key;
+ C=R.config;A=R.baseline;B=R.chosen;snake=C.game==='snake';page=0;selected=R.best;
+ el('title').innerHTML='<div class="row"><div><h1>'+games[C.game]+' <span class="muted"> / </span> '+C.n+(snake?' 次遭遇':' 关')+'</h1><p>'+C.algorithm+'　/　'+C.budget+' 次试验　/　'+R.runs+' 条路线　/　'+fmt(R.seconds)+' s　/　种子 '+C.seed+'</p></div><div class="bar"><button id="export">导出报告</button><button id="edit" class="primary">配置实验</button></div></div>';
+ el('history').value=key;el('edit').onclick=edit;el('export').onclick=exportReport;render()
+}
+function exportReport(){
+ modal('导出实验报告','<div class="bar"><button id="json">完整 JSON</button><button id="csv">曲线 CSV</button><button id="config">实验配置</button><button id="md">分析报告 Markdown</button></div>');
+ const file='BalanceLab-'+historyKey;
+ el('json').onclick=()=>save(R,file+'.json');el('config').onclick=()=>save(C,file+'-config.json');
+ el('csv').onclick=()=>save([['variant',...Object.keys(A.curve[0])],...[A,B].flatMap((t,i)=>t.curve.map(r=>[i?'candidate':'baseline',...Object.values(r)]))].map(r=>r.join(',')).join('\n'),file+'.csv');
+ el('md').onclick=()=>save(['# '+games[C.game],C.algorithm+' · '+R.runs+' 条仿真 · '+R.seconds+' s','## 训练均值','|指标|原始|优化后|','|---|---:|---:|',...Object.keys(A.metrics).map(k=>'|'+label(k)+'|'+fmt(A.metrics[k])+'|'+fmt(B.metrics[k])+'|'),'## 留出验证',...Object.entries(R.checks).map(([name,[a,b]])=>name+' 约束越界 '+JSON.stringify(b.violated)+'\n\n'+JSON.stringify([a.metrics,b.metrics])),'## 诊断',...R.diagnosis.flags.map(x=>[x.type,x.stage,x.before,'→',x.after].join(' ')),...R.diagnosis.suggestions,'## 参数',JSON.stringify(B.params),'## 复现实验',JSON.stringify(C)].join('\n'),file+'.md')
+}
+function edit(){
+ modal('配置实验','<div class="bar"><select id="preset">'+opts(Object.keys(names),k=>names[k])+'</select><button id="import">导入配置或工坊模型</button><input id="file" type="file" accept=".json" hidden></div><div class="form" id="fields"></div><p>参数倍率 [下界, 上界]　目标 [期望值, 尺度]　约束 [下限, 上限]</p><textarea spellcheck="false" aria-label="模型配置" id="advanced"></textarea><div class="row"><span id="error" class="red"></span><button class="primary" id="run">运行实验</button></div>');
+ const fields={n:'关卡 / 遭遇数',seed:'起始种子',samples:'每策略样本',validation:'每策略留出数',workers:'并行进程',budget:'试验预算',searchSeed:'搜索种子',session:'在线秒数',gap:'离线秒数'};
+ function fill(c){
+ const rest=structuredClone(c);
+ el('fields').innerHTML='<label>搜索算法<select id="algorithm">'+opts(['NSGAII','Random','TPE'])+'</select></label>'+Object.entries(fields).filter(([k])=>c.game==='meridian'||!['session','gap'].includes(k)).map(([k,name])=>'<label>'+name+'<input type="number" id="f-'+k+'"></label>').join('');
+ el('algorithm').value=c.algorithm;delete rest.algorithm;
+ for(const k in fields)if(el('f-'+k)){el('f-'+k).value=c[k];delete rest[k]}
+ el('advanced').value=JSON.stringify(rest,null,2).replace(/\[\s+([\d.]+),\s+([\d.]+)\s+\]/g,'[$1, $2]')
+ }
+ fill(C);el('preset').value=Object.hasOwn(names,historyKey)?historyKey:C.game;
+ el('preset').onchange=async e=>fill(await get('/configs/'+e.target.value+'.json'));
+ el('import').onclick=()=>el('file').click();
+ el('file').onchange=async e=>{try{
+ let d=JSON.parse(await e.target.files[0].text());
+ if(d.world&&d.economy){const c=await get('/configs/workshop.json');c.model=d;c.n=d.world.stageCount;d=c}
+ fill(d);el('preset').value=d.game
+ }catch(err){el('error').textContent=err.message}};
+ el('run').onclick=async()=>{try{
+ const d=JSON.parse(el('advanced').value);d.algorithm=el('algorithm').value;
+ for(const k in fields)if(el('f-'+k))d[k]=el('f-'+k).valueAsNumber;
+ await submit(d)
+ }catch(err){el('error').textContent=err.message}}
+}
+async function refresh(){
+ const tasks=await get('/api/tasks'),done=Object.keys(tasks).filter(k=>tasks[k].status==='complete');
+ el('history').innerHTML=opts(Object.keys(names),k=>names[k])+opts(done,k=>'实验 '+k);
+ if(historyKey)el('history').value=historyKey;
+ return tasks
+}
+async function submit(config){
+ const res=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(config)}),data=await res.json();
+ if(!res.ok)throw Error(data.error);
+ $('dialog').close();notice('已提交 '+data.key);
+ const poll=async()=>{
+ const task=(await refresh())[data.key];
+ if(task.status==='failed'){notice(task.error);return}
+ if(task.status==='complete'){await load(data.key);notice('已完成 '+data.key);return}
+ notice('计算中 '+task.done+' / '+task.total);setTimeout(poll,600)
+ };await poll()
+}
+el('tasks').onclick=async()=>{
+ const tasks=await refresh();
+ modal('任务记录','<p>本地实验完成后自动保存，可从顶部切换</p>'+table(['实验','状态','进度'],Object.entries(tasks).map(([k,t])=>[k,t.status,t.total?t.done+' / '+t.total:'已归档']))+'<button id="reload">刷新记录</button>');
+ el('reload').onclick=()=>el('tasks').click()
+};
+el('history').onchange=e=>load(e.target.value);
+(async()=>{bench=await get('/runs/benchmark.json');await refresh();await load('robust')})();
