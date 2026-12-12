@@ -1,0 +1,8 @@
+{
+  "game":"meridian","n":40,"policies":["balanced","output"],"hold":["defense"],
+  "session":60,"gap":0,"seed":42,"samples":4,"validation":24,"workers":4,
+  "algorithm":"NSGAII","searchSeed":17,"budget":64,
+  "ranges":{"hp16":[0.86,1.02],"hp28":[0.86,1.02],"hp40":[0.86,1.02],"idle":[1,1.3],"reward":[0.98,1.08]},
+  "objectives":{"peak":[0,100],"clock":[580,80]},
+  "constraints":{"rank":[21,25],"wallet":[80,200],"clock":[510,660]}
+}

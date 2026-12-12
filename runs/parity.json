@@ -1,0 +1,27 @@
+{
+  "hashes": {
+    "Rules": "3b4220a5dc82889ccd7912b0f0e91bbec03e7ea398745e459c1c8c95185cd491",
+    "BattleDisplay": "3a2454d42a9abba24291dc8640b78300522eacc725c170b0b0a120b4ed9de205",
+    "Commerce": "743bfd5ecbf44c29698bcb5b246f8db69d5ff4923d08cbcde1247394f2d1863f",
+    "WreckRoute": "93e97e7339fa9301142aa7f7697bedf4cacdbb603213cd852367e42cc84d589a",
+    "Contracts": "89374f90bc52184e43d5c66f9adcee0373ce9006bbd784e01e0addb67898a3fd",
+    "舰炮轨迹": "3d9fb53324bcc166dd4c492870066e4c6332dbc6b7f359459468b83cbe812b1e"
+  },
+  "checked": 876,
+  "frames": 25469,
+  "failures": [],
+  "policies": [
+    "balanced",
+    "output",
+    "defense"
+  ],
+  "seeds": [
+    10501,
+    10502,
+    10503
+  ],
+  "variants": [
+    "original",
+    "optimized"
+  ]
+}

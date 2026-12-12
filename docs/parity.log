@@ -1,0 +1,19 @@
+{"policy":"balanced","complete":true,"clock":595,"attempts":50,"rows":41}
+{"policy":"balanced","complete":true,"clock":595,"attempts":50,"rows":41}
+{"policy":"balanced","complete":true,"clock":595,"attempts":50,"rows":41}
+{"policy":"output","complete":true,"clock":585,"attempts":53,"rows":42}
+{"policy":"output","complete":true,"clock":580,"attempts":51,"rows":40}
+{"policy":"output","complete":true,"clock":585,"attempts":52,"rows":41}
+{"policy":"defense","complete":true,"clock":770,"attempts":48,"rows":41}
+{"policy":"defense","complete":true,"clock":765,"attempts":47,"rows":40}
+{"policy":"defense","complete":true,"clock":765,"attempts":47,"rows":40}
+{"policy":"balanced","complete":true,"clock":555,"attempts":48,"rows":40}
+{"policy":"balanced","complete":true,"clock":555,"attempts":48,"rows":40}
+{"policy":"balanced","complete":true,"clock":555,"attempts":48,"rows":40}
+{"policy":"output","complete":true,"clock":550,"attempts":51,"rows":40}
+{"policy":"output","complete":true,"clock":550,"attempts":52,"rows":41}
+{"policy":"output","complete":true,"clock":555,"attempts":52,"rows":41}
+{"policy":"defense","complete":true,"clock":720,"attempts":46,"rows":40}
+{"policy":"defense","complete":true,"clock":720,"attempts":46,"rows":40}
+{"policy":"defense","complete":true,"clock":720,"attempts":46,"rows":40}
+{ checked: 876, frames: 25469, failures: 0 }

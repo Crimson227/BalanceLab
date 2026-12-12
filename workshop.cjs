@@ -1,7 +1,7 @@
 const C=require('./source/connected-core/一体化核心.cjs');
 module.exports=({model,seed,params,n})=>{
   const g=structuredClone(model);
-  for(const [key,factor] of Object.entries(params))g.economy[key]=C.scaled(g.economy[key],String(factor));
+  for(const [key,factor] of Object.entries(params))g.economy[key]=C.number(C.rules.q(g.economy[key]).mul(C.rules.q(String(factor)))).toFixed(6);
   const r=C.run(g,seed);
   C.assertResultTrace(r);
   let last=0;

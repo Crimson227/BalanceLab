@@ -1,0 +1,148 @@
+import json, math, re, time
+from statistics import mean
+from pathlib import Path
+import numpy as np
+import optuna
+from optuna.study._multi_objective import _is_pareto_front
+from pool import Pool
+from diagnostics import diagnose
+
+optuna.logging.set_verbosity(optuna.logging.WARNING)
+FIELDS={'meridian':('seconds','clock','calendar','wallet','rank','attempts','price'),
+        'workshop':('seconds','clock','calendar','wallet','rank','attempts'),
+        'snake':('length','speed','caught','turn')}
+POLICIES={'meridian':{'balanced','output','defense','weapon','aim','hull'},
+          'snake':{'dense','sparse','bot'},'workshop':{'configured'}}
+ALGS={'Random':optuna.samplers.RandomSampler,'NSGAII':optuna.samplers.NSGAIISampler,
+      'TPE':optuna.samplers.TPESampler}
+
+def require(ok,message):
+    if not ok:
+        raise ValueError(message)
+
+def validate(c):
+    game=c['game']
+    require(game in FIELDS and c['algorithm'] in ALGS,'未知模型或算法')
+    for k,low,high in [('workers',1,8),('samples',1,1000),('validation',1,500),('budget',1,500),
+                       ('seed',0,2**31-1),('searchSeed',0,2**31-1),('session',1,86400),
+                       ('gap',0,604800),('n',1,460 if game!='snake' else 2000)]:
+        require(type(c[k])==int and low<=c[k]<=high,k+' 超出范围')
+    ps=c['policies']+c['hold']
+    require(c['policies'] and len(ps)==len(set(ps)) and set(ps)<=POLICIES[game],'策略错误或重复')
+    if game=='workshop':
+        require(c['model']['world']['stageCount']==c['n'],'关数必须与导入模型一致')
+    metrics=set(FIELDS[game])|{'spread'}
+    if game!='snake':
+        metrics.add('peak')
+    require(1<=len(c['ranges'])<=12 and 2<=len(c['objectives'])<=5,'需要 1–12 个变量和 2–5 个目标')
+    for group in ['ranges','constraints','objectives']:
+        for k,(a,b) in c[group].items():
+            require(all(type(x) in (int,float) and math.isfinite(x) for x in (a,b)),k+' 需要有限数值')
+            if group=='ranges':
+                if game=='meridian':
+                    m=re.fullmatch(r'(hp|idle|reward)([1-9]\d*)?',k)
+                    require(m and (not m[2] or int(m[2])<=c['n']),'无效关卡参数 '+k)
+                else:
+                    require(k in (['value'] if game=='snake' else ['rewardScale','costScale','incomePerSecond']),'参数不支持')
+                require(.25<=a<=b<=4,'倍率范围 0.25–4')
+            else:
+                require(k in metrics and (b>0 if group=='objectives' else a<=b),'目标或约束错误 '+k)
+
+def front(trials):
+    valid=[t for t in trials if t['valid']]
+    if not valid:
+        return []
+    mask=_is_pareto_front(np.array([t['loss'] for t in valid]),False)
+    return [t for t,keep in zip(valid,mask) if keep]
+
+class Experiment:
+    def __init__(self,c,pool):
+        validate(c)
+        self.c,self.pool,self.count=c,pool,0
+
+    def evaluate(self,params,policies=None,start=None,size=None,detail=False):
+        c=self.c
+        if policies is None: policies=c['policies']
+        if start is None: start=c['seed']
+        if size is None: size=c['samples']
+        template={k:c[k] for k in ('game','n','session','gap')}
+        if c['game']=='workshop':template['model']=c['model']
+        jobs=[dict(template,params=params,policy=p,seed=s) for p in policies for s in range(start,start+size)]
+        rows=list(self.pool.run(jobs,max(1,min(8,len(jobs)//c['workers']))))
+        self.count+=len(rows)
+        fields=FIELDS[c['game']]
+        require(all(len(r)==c['n'] for r in rows),'关卡不完整')
+        raw=[]
+        for j,r in zip(jobs,rows):
+            stats={k:r[-1][k] for k in fields}
+            if c['game']!='snake':
+                stats.update(peak=max(x['seconds'] for x in r),attempts=sum(x['attempts'] for x in r))
+            raw.append(dict(policy=j['policy'],seed=j['seed'],**stats))
+        keys=list(stats)
+        metrics={k:mean(x[k] for x in raw) for k in keys}
+        main='length' if c['game']=='snake' else 'clock'
+        means={p:mean(x[main] for x in raw if x['policy']==p) for p in policies}
+        metrics['spread']=max(means.values())-min(means.values())
+        loss=[abs(metrics[k]-target)/scale for k,(target,scale) in c['objectives'].items()]
+        violated=[k for k,(lo,hi) in c['constraints'].items() if not lo<=metrics[k]<=hi]
+        if c.get('perPolicy',False):
+            for k,(lo,hi) in c['constraints'].items():
+                if k!='spread':
+                    violated.extend(p+'/'+k for p in policies
+                                    if not lo<=mean(x[k] for x in raw if x['policy']==p)<=hi)
+        result=dict(params=params,metrics=metrics,means=means,loss=loss,valid=not violated,violated=violated,
+                    score=math.sqrt(sum(x*x for x in loss)))
+        if detail:
+            result.update(raw=raw,curve=[dict(stage=i+1,**{k:mean(x[k] for x in group) for k in fields})
+                                         for i,group in enumerate(zip(*rows))])
+        return result
+
+    def search(self,progress):
+        c=self.c
+        args=dict(seed=c['searchSeed'])
+        if c['algorithm']=='NSGAII':args['population_size']=8
+        study=optuna.create_study(directions=['minimize']*len(c['objectives']),sampler=ALGS[c['algorithm']](**args))
+        trials=[]
+        for i in range(c['budget']):
+            trial=study.ask()
+            p={k:trial.suggest_float(k,a,b) for k,(a,b) in c['ranges'].items()}
+            t=self.evaluate(p)
+            t['id']=i
+            trials.append(t)
+            study.tell(trial,t['loss'] if t['valid'] else [1e12]*len(t['loss']))
+            progress(i+1)
+        return trials
+
+def run(c,progress=lambda i:None):
+    start=time.perf_counter()
+    validate(c)
+    with Pool(c['workers']) as pool:
+        ex=Experiment(c,pool)
+        default={k:1 for k in c['ranges']}
+        baseline=ex.evaluate(default,detail=True)
+        trials=ex.search(progress)
+        pareto=front(trials)
+        require(pareto,'无可行解，请放宽约束或增加预算')
+        best=min(pareto,key=lambda t:t['score'])
+        chosen=ex.evaluate(best['params'],detail=True)
+        checks={}
+        for key,ps in [('unseen',c['policies']),('strategy',c['hold'])]:
+            if ps:
+                checks[key]=[ex.evaluate(p,ps,c['seed']+10000,c['validation'],True)
+                             for p in (default,best['params'])]
+        effects={}
+        for k,(a,b) in c['ranges'].items():
+            effects[k]=[ex.evaluate(dict(best['params'],**{k:v})) for v in (a,b)]
+        result=dict(config=c,baseline=baseline,chosen=chosen,best=best['id'],trials=trials,
+                    front=[t['id'] for t in pareto],checks=checks,effects=effects,
+                    runs=ex.count,seconds=time.perf_counter()-start)
+
+        result['diagnosis']=diagnose(result)
+        return result
+
+if __name__=='__main__':
+    import sys
+    for name in sys.argv[1:]:
+        result=run(json.loads(Path('configs/'+name+'.json').read_text()))
+        Path('runs/'+name+'.json').write_text(json.dumps(result,ensure_ascii=False))
+        print(name,result['runs'],result['seconds'],result['best'],result['chosen']['metrics'])

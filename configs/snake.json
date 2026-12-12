@@ -1,0 +1,8 @@
+{
+  "game":"snake","n":200,"policies":["dense","sparse"],"hold":["bot"],
+  "session":60,"gap":0,"seed":42,"samples":8,"validation":32,"workers":4,
+  "algorithm":"Random","searchSeed":17,"budget":32,
+  "ranges":{"value":[0.8,2]},
+  "objectives":{"length":[6,2],"spread":[0,2]},
+  "constraints":{"turn":[0.95,1]}
+}
