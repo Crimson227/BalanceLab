@@ -26,21 +26,27 @@ const { chromium } = require('playwright-core'),
     assert.equal(await p.inputValue('#targetTime'), '4');
     await shot('guide');
     await click('#go');
+    await editor.locator('#labOutput h2').waitFor();
+    assert.match(await editor.locator('#labOutput').innerText(), /5 秒变为 4 秒/);
+    await shot('solutions');
+    await frameClick('#labDetail');
     await p.waitForSelector('#summary h2');
     assert.match(await p.innerText('#summary'), /5 秒变为 4 秒/);
     await shot('compare');
-    assert.equal(await p.locator('#sections button').count(), 5);
-    await click('#section3');
+    assert.equal(await p.locator('#sections button').count(), 3);
+    await p.getByText('继续调参', { exact: true }).click();
     await p.waitForSelector('#targetCoins');
     await click('#close');
     await p.getByText('另存为调参副本', { exact: true }).click();
     await editor.locator('#cgGameTitle').filter({ hasText: '调参副本' }).waitFor();
+    await frameClick('#cgResultsTab');
     await frameClick('#labReport');
     await p.getByText('打开原项目', { exact: true }).click();
     await editor
       .locator('#cgGameTitle')
       .filter({ hasText: /^冰霜试炼$/ })
       .waitFor();
+    await frameClick('#cgResultsTab');
     await frameClick('#labTune');
     await p.waitForSelector('#base');
     assert.match(await p.innerText('#base'), /当前用时 5 秒/);

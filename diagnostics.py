@@ -57,6 +57,8 @@ def diagnose(r):
     main = next(iter(c["objectives"]))
     suggestions = []
     for k, ends in r["effects"].items():
+        if any("failed" in t for t in ends):
+            continue
         lo, hi = sorted(ends, key=lambda x: x["loss"][0])
         if lo["loss"][0] < r["chosen"]["loss"][0] and lo["valid"]:
             suggestions.append(

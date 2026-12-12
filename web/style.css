@@ -642,3 +642,21 @@ header > div {
     font-size: 12px;
   }
 }
+#knobs {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) repeat(2,minmax(70px,20%));
+  max-height:230px;
+  overflow:auto;
+  align-items:center;
+  gap:8px;
+  margin:12px 0;
+}
+#knobs label,#hold label {display:flex;align-items:center;color:var(--ink)}
+#knobs input,#hold input {min-width:0}
+#body input[type=checkbox]{width:18px;height:18px;accent-color:#b83324}
+#body label span:has(input) {display:flex;gap:6px}
+#body summary {cursor:pointer;padding:10px 0}
+@media(max-width:640px){
+  #knobs input,#body input {font-size:16px;min-height:44px}
+  #knobs label,#hold label {min-height:44px}
+}

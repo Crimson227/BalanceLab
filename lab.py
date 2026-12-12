@@ -10,13 +10,21 @@ from diagnostics import diagnose
 optuna.logging.set_verbosity(optuna.logging.WARNING)
 FIELDS = {
     "meridian": ("seconds", "clock", "calendar", "wallet", "rank", "attempts", "price"),
-    "workshop": ("seconds", "clock", "calendar", "wallet", "rank", "attempts"),
+    "workshop": (
+        "seconds",
+        "clock",
+        "calendar",
+        "wallet",
+        "rank",
+        "attempts",
+        "winRate",
+    ),
     "snake": ("length", "speed", "caught", "turn"),
 }
 POLICIES = {
     "meridian": {"balanced", "output", "defense", "weapon", "aim", "hull"},
     "snake": {"dense", "sparse", "bot"},
-    "workshop": {"configured"},
+    "workshop": {"configured", "daily", "frequent", "online", "reverse"},
 }
 ALGS = {
     "Random": optuna.samplers.RandomSampler,
@@ -38,11 +46,11 @@ def validate(c):
         ("samples", 1, 1000),
         ("validation", 1, 500),
         ("budget", 1, 500),
-        ("seed", 0, 2**31 - 1),
+        ("seed", 0, 2**32 - 1 if game == "workshop" else 2**31 - 1),
         ("searchSeed", 0, 2**31 - 1),
         ("session", 1, 86400),
         ("gap", 0, 604800),
-        ("n", 1, 460 if game != "snake" else 2000),
+        ("n", 1, {"snake": 2000, "workshop": 1000, "meridian": 460}[game]),
     ]:
         require(type(c[k]) == int and low <= c[k] <= high, k + " 超出范围")
     ps = c["policies"] + c["hold"]
@@ -53,6 +61,18 @@ def validate(c):
     if game == "workshop":
         require(c["model"]["world"]["stageCount"] == c["n"], "关数必须与导入模型一致")
     metrics = set(FIELDS[game]) | {"spread"}
+    if game == "workshop":
+        limit = c.get("maxChanges", len(c["ranges"]))
+        require(
+            type(limit) == int and 1 <= limit <= len(c["ranges"]),
+            "修改数量超出已选范围",
+        )
+        if "bossEvery" in c:
+            require(
+                type(c["bossEvery"]) == int and 2 <= c["bossEvery"] <= c["n"],
+                "Boss 间隔超出关卡数",
+            )
+            metrics.update(["bossRate", "normalRate"])
     if game != "snake":
         metrics.add("peak")
     require(
@@ -71,13 +91,13 @@ def validate(c):
                     require(
                         m and (not m[2] or int(m[2]) <= c["n"]), "无效关卡参数 " + k
                     )
+                elif game == "snake":
+                    require(k == "value", "参数不支持")
                 else:
                     require(
-                        k
-                        in (
-                            ["value"]
-                            if game == "snake"
-                            else ["rewardScale", "costScale", "incomePerSecond"]
+                        re.fullmatch(
+                            r"(rewardScale|costScale|incomePerSecond|initialCoins|rewardStep|(player|enemy|step)_[a-zA-Z]+|upgrade_[0-9]+_(increment|costBase|costStep))",
+                            k,
                         ),
                         "参数不支持",
                     )
@@ -114,12 +134,19 @@ class Experiment:
         if c["game"] == "workshop":
             template["model"] = c["model"]
         jobs = [
-            dict(template, params=params, policy=p, seed=s)
+            dict(template, params=params, policy=p, seed=s % 2**32)
             for p in policies
             for s in range(start, start + size)
         ]
         rows = list(self.pool.run(jobs, max(1, min(8, len(jobs) // c["workers"]))))
         self.count += len(rows)
+        failed = [
+            dict(policy=j["policy"], seed=j["seed"], **r)
+            for j, r in zip(jobs, rows)
+            if isinstance(r, dict) and r.get("incomplete")
+        ]
+        if failed:
+            return dict(params=params, valid=False, violated=["未通关"], failed=failed)
         fields = FIELDS[c["game"]]
         require(all(len(r) == c["n"] for r in rows), "关卡不完整")
         raw = []
@@ -130,6 +157,16 @@ class Experiment:
                     peak=max(x["seconds"] for x in r),
                     attempts=sum(x["attempts"] for x in r),
                 )
+            if c["game"] == "workshop":
+                stats["winRate"] = 100 * len(r) / stats["attempts"]
+                if "bossEvery" in c:
+                    for name, boss in [("normalRate", False), ("bossRate", True)]:
+                        group = [
+                            x for x in r if (x["stage"] % c["bossEvery"] == 0) == boss
+                        ]
+                        stats[name] = (
+                            100 * len(group) / sum(x["attempts"] for x in group)
+                        )
             raw.append(dict(policy=j["policy"], seed=j["seed"], **stats))
         keys = list(stats)
         metrics = {k: mean(x[k] for x in raw) for k in keys}
@@ -183,10 +220,19 @@ class Experiment:
         for i in range(c["budget"]):
             trial = study.ask()
             p = {k: trial.suggest_float(k, a, b) for k, (a, b) in c["ranges"].items()}
+            if "maxChanges" in c and c["budget"] > 1:
+                count = trial.suggest_int("changeCount", 1, c["maxChanges"])
+                order = sorted(
+                    p, key=lambda k: trial.suggest_float("priority_" + k, 0, 1)
+                )
+                for k in order[count:]:
+                    p[k] = 1
             t = self.evaluate(p)
             t["id"] = i
             trials.append(t)
-            study.tell(trial, t["loss"] if t["valid"] else [1e12] * len(t["loss"]))
+            study.tell(
+                trial, t["loss"] if t["valid"] else [1e12] * len(c["objectives"])
+            )
             progress(i + 1)
         return trials
 
@@ -198,6 +244,10 @@ def run(c, progress=lambda i: None):
         ex = Experiment(c, pool)
         default = {k: 1 for k in c["ranges"]}
         baseline = ex.evaluate(default, detail=True)
+        require(
+            "failed" not in baseline,
+            "原项目有路线未通关，请先用自动修复，或延长观察时间",
+        )
         trials = ex.search(progress)
         pareto = front(trials)
         require(pareto, "无可行解，请放宽约束或增加预算")
@@ -210,7 +260,39 @@ def run(c, progress=lambda i: None):
                     ex.evaluate(p, ps, c["seed"] + 10000, c["validation"], True)
                     for p in (default, best["params"])
                 ]
+        require(
+            all("failed" not in t for pair in checks.values() for t in pair),
+            "复测有路线未通关，请检查观察时间、回访间隔或缩小调整范围",
+        )
         effects = {}
+        probes = {}
+        interactions = []
+        if c["game"] == "workshop" and c["budget"] > 1:
+            for k in c["ranges"]:
+                if best["params"][k] != 1:
+                    probes[k] = ex.evaluate(
+                        dict(default, **{k: best["params"][k]}), detail=True
+                    )
+            from itertools import combinations
+
+            for a, b in combinations(probes, 2):
+                pair = ex.evaluate(
+                    dict(default, **{k: best["params"][k] for k in (a, b)})
+                )
+                if all("metrics" in t for t in (pair, probes[a], probes[b])):
+                    interactions.append(
+                        dict(
+                            keys=[a, b],
+                            delta={
+                                k: pair["metrics"][k]
+                                - probes[a]["metrics"][k]
+                                - probes[b]["metrics"][k]
+                                + v
+                                for k, v in baseline["metrics"].items()
+                            },
+                        )
+                    )
+
         for k, (a, b) in c["ranges"].items():
             effects[k] = [ex.evaluate(dict(best["params"], **{k: v})) for v in (a, b)]
         result = dict(
@@ -222,6 +304,8 @@ def run(c, progress=lambda i: None):
             front=[t["id"] for t in pareto],
             checks=checks,
             effects=effects,
+            probes=probes,
+            interactions=interactions,
             runs=ex.count,
             seconds=time.perf_counter() - start,
         )

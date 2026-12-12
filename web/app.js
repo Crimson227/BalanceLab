@@ -1,7 +1,15 @@
 'use strict';
 const $ = (s) => document.querySelector(s),
   el = (id) => document.getElementById(id);
+window.workshopScale = workshopParams.scale;
 const labels = {
+  winRate: '战斗胜率 %',
+  bossRate: 'Boss 胜率 %',
+  normalRate: '普通关胜率 %',
+  daily: '每日一次',
+  frequent: '每天六次',
+  online: '持续在线',
+  reverse: '反向升级顺序',
   seconds: '单关耗时',
   peak: '最慢关耗时',
   clock: '通关时间',
@@ -61,15 +69,12 @@ const table = (heads, rows, attr = () => '', wrap = []) =>
         '<tr ' +
         attr(i) +
         '>' +
-        row
-          .map((v, j) => '<td class="' + (wrap.includes(j) ? 'wrap' : '') + '">' + v + '</td>')
-          .join('') +
+        row.map((v, j) => '<td class="' + (wrap.includes(j) ? 'wrap' : '') + '">' + v + '</td>').join('') +
         '</tr>',
     )
     .join('') +
   '</tbody></table></div>';
-const chart = (id, tall = false) =>
-  '<div class="chart ' + (tall ? 'tall' : '') + '" id="' + id + '"></div>';
+const chart = (id, tall = false) => '<div class="chart ' + (tall ? 'tall' : '') + '" id="' + id + '"></div>';
 const opts = (keys, fn = label) =>
   keys.map((k) => '<option value="' + k + '">' + fn(k) + '</option>').join('');
 const tag = (t) => '<span class="tag">' + t + '</span>';
@@ -99,9 +104,7 @@ function notice(msg) {
 window.onunhandledrejection = (e) => notice(e.reason.message);
 function save(data, file) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(
-    new Blob([typeof data === 'string' ? data : JSON.stringify(data, null, 2)]),
-  );
+  a.href = URL.createObjectURL(new Blob([typeof data === 'string' ? data : JSON.stringify(data, null, 2)]));
   a.download = file;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -293,17 +296,13 @@ function frontier() {
     ids = [...R.front, ...R.trials.filter((x) => !R.front.includes(x.id)).map((x) => x.id)];
   el('view').innerHTML =
     '<div class="grid">' +
-    panel(
-      '目标空间',
-      '距离越小越接近目标 · 全部 ' + keys.length + ' 维参与支配判断',
-      chart('points', true),
-    ) +
+    panel('目标空间', '距离越小越接近目标 · 全部 ' + keys.length + ' 维参与支配判断', chart('points', true)) +
     panel(
       '方案 #' + selected,
       selected === R.best ? '综合距离最小的可行方案' : '综合距离 ' + fmt(t.score),
       table(
         ['变量', '基准', '候选倍率'],
-        Object.entries(t.params).map(([k, v]) => [k, 1, v.toFixed(5)]),
+        Object.entries(t.params).map(([k, v]) => [label(k), 1, v.toFixed(5)]),
       ) + '<div class="pad"><button id="replay" class="primary">固定参数复验</button></div>',
     ) +
     '</div>' +
@@ -314,6 +313,7 @@ function frontier() {
         ['编号', '状态', ...keys.map(label), '综合距离'],
         ids.map((i) => {
           const x = R.trials[i];
+          if (x.failed) return ['#' + i, '未通关', ...keys.map(() => '—'), '—'];
           return [
             '<button>#' + i + '</button>',
             R.front.includes(i) ? tag('前沿') : x.valid ? '可行' : x.violated.join(', '),
@@ -328,6 +328,7 @@ function frontier() {
   document.querySelectorAll('[data-id]').forEach(
     (row) =>
       (row.onclick = () => {
+        if (R.trials[+row.dataset.id].failed) return;
         selected = +row.dataset.id;
         render();
       }),
@@ -352,6 +353,7 @@ function sensitivity() {
   function update() {
     const k = el('metric').value,
       rows = Object.entries(R.effects)
+        .filter(([, ends]) => ends.every((t) => !t.failed))
         .map(([name, [l, h]]) => [
           name,
           ...C.ranges[name],
@@ -368,7 +370,7 @@ function sensitivity() {
     plot('sensitivity', {
       grid: { top: 20, bottom: 35, left: 110, right: 55 },
       xAxis: axis,
-      yAxis: { type: 'category', inverse: true, data: rows.map((x) => x[0]) },
+      yAxis: { type: 'category', inverse: true, data: rows.map((x) => label(x[0])) },
       series: [
         {
           type: 'bar',
@@ -382,10 +384,10 @@ function sensitivity() {
     });
     el('effects').innerHTML = panel(
       '端点复算',
-      label(k) + ' · 包含可能越界的端点',
+      label(k) + ' · 未通关的端点组已排除 ' + (Object.keys(R.effects).length - rows.length) + ' 组',
       table(
         ['参数', '下界', '上界', '下界结果', '上界结果', '差值'],
-        rows.map(([k, ...v]) => [k, ...v.map(fmt)]),
+        rows.map(([k, ...v]) => [label(k), ...v.map(fmt)]),
       ),
     );
   }
@@ -556,6 +558,7 @@ async function load(key) {
   R = await get('/' + (builtin ? 'runs' : 'local') + '/' + key + '.json');
   historyKey = key;
   C = R.config;
+  if (C.game === 'workshop') for (const [k, item] of workshopParams.catalog(C.model)) labels[k] = item.title;
   A = R.baseline;
   B = R.chosen;
   snake = C.game === 'snake';
@@ -601,9 +604,7 @@ function exportReport() {
     save(
       [
         ['variant', ...Object.keys(A.curve[0])],
-        ...[A, B].flatMap((t, i) =>
-          t.curve.map((r) => [i ? 'candidate' : 'baseline', ...Object.values(r)]),
-        ),
+        ...[A, B].flatMap((t, i) => t.curve.map((r) => [i ? 'candidate' : 'baseline', ...Object.values(r)])),
       ]
         .map((r) => r.join(','))
         .join('\n'),
@@ -798,10 +799,7 @@ async function submit(config, complete = load) {
     const task = (await refresh())[data.key];
     if (task.status === 'failed') {
       notice(
-        task.error.replace(
-          '经典工坊观察时长与规则',
-          '「游戏数据」中的观察时长和战斗规则，再运行整体检查',
-        ),
+        task.error.replace('经典工坊观察时长与规则', '「游戏数据」中的观察时长和战斗规则，再运行整体检查'),
       );
       return;
     }
@@ -823,11 +821,7 @@ el('tasks').onclick = async () => {
     '<p>本地实验完成后自动保存，可从顶部切换</p>' +
       table(
         ['实验', '状态', '进度'],
-        Object.entries(tasks).map(([k, t]) => [
-          k,
-          t.status,
-          t.total ? t.done + ' / ' + t.total : '已归档',
-        ]),
+        Object.entries(tasks).map(([k, t]) => [k, t.status, t.total ? t.done + ' / ' + t.total : '已归档']),
       ) +
       '<button id="reload">刷新记录</button>',
   );
@@ -856,14 +850,14 @@ function returnToEditor() {
   studio.focus();
 }
 el('back').onclick = returnToEditor;
-function describeResult() {
-  const box = el('summary');
+function describeResult(box = el('summary'), result = R, key = historyKey) {
+  const { config: C, baseline: A, chosen: B } = result;
   box.replaceChildren();
   if (C.game !== 'workshop') return;
   const model = C.model,
     params = B.params;
   const converted = workspace().scale(model, params);
-  const check = R.checks.unseen;
+  const check = result.checks.unseen;
   const heading = document.createElement('h2');
   heading.textContent = model.name + ' · ' + C.n + ' 关';
   box.append(heading);
@@ -879,16 +873,58 @@ function describeResult() {
     fmt(check[1].metrics.wallet) +
     '。';
   box.append(text);
+  const before = workshopParams.catalog(model),
+    after = workshopParams.catalog(converted);
   const changed = Object.keys(params).filter(
-    (k) => Number(converted.economy[k]) !== Number(model.economy[k]),
+    (k) =>
+      params[k] !== 1 &&
+      before.has(k) &&
+      before.get(k).values.some((v, i) => Number(v) !== Number(after.get(k).values[i])),
   );
   const line = document.createElement('p');
   line.textContent = changed.length
     ? changed
-        .map((k) => label(k) + ' ' + model.economy[k] + ' → ' + Number(converted.economy[k]))
+        .map(
+          (k) =>
+            before.get(k).title +
+            ' ' +
+            before.get(k).values.map(Number).join('–') +
+            ' → ' +
+            after.get(k).values.map(Number).join('–'),
+        )
         .join('　')
     : '本次保留原参数。';
   box.append(line);
+  if (result.probes && Object.keys(result.probes).length) {
+    const rows = Object.entries(result.probes).map(([k, t]) => [
+      before.get(k).title,
+      ...(t.failed
+        ? ['未通关', '—', '—']
+        : ['clock', 'wallet', 'winRate'].map((m) => fmt(t.metrics[m] - A.metrics[m]))),
+    ]);
+    box.insertAdjacentHTML(
+      'beforeend',
+      '<details><summary>为什么改这些参数？</summary><p>从原版出发，每次仅应用一项改动。表中为同种子下的变化量。</p>' +
+        table(['单独改变', '用时 / 秒', '金币', '胜率 / 百分点'], rows) +
+        (result.interactions.length
+          ? '<p>两项同时修改的变化量减去各自变化量之和，非零说明两项效果相互影响。</p>' +
+            table(
+              ['组合', '用时 / 秒', '金币'],
+              result.interactions.map((x) => [
+                x.keys.map((k) => before.get(k).title).join(' × '),
+                fmt(x.delta.clock),
+                fmt(x.delta.wallet),
+              ]),
+            )
+          : '') +
+        '</details>',
+    );
+  }
+  if (result.checks.strategy)
+    box.insertAdjacentHTML(
+      'beforeend',
+      '<h3>额外策略复测 · 通关秒数</h3>' + policies(...result.checks.strategy),
+    );
   const buttons = document.createElement('div');
   buttons.className = 'bar';
   box.append(buttons);
@@ -913,20 +949,24 @@ function describeResult() {
         const next = structuredClone(converted);
         next.name = model.name + ' · 调参副本';
         const newId = await workspace().copyProject(next);
-        localStorage.setItem('lab-result:' + newId, historyKey);
+        localStorage.setItem('lab-result:' + newId, key);
         returnToEditor();
         notice('已保存为新项目，原项目保留在「我的项目」');
       },
       true,
     );
   add('继续调参', () => guide({ model, id: C.projectId }, A.metrics));
-  add('查看变慢的关卡', () => switchTo(3));
+  add('查看变慢的关卡', async () => {
+    if (box !== el('summary')) await load(key);
+    switchTo(3);
+  });
   if (C.projectId)
     add('打开原项目', async () => {
       await workspace().open(C.projectId);
       returnToEditor();
     });
-  if (!check[1].valid) line.textContent += '　复测超出约束，请检查留出验证。';
+  if (Object.values(result.checks).some((pair) => !pair[1].valid))
+    line.textContent += '　复测超出约束，请检查留出验证。';
   else if (B.score >= A.score && A.valid)
     line.textContent += '　当前方案没有比原版更接近目标，建议保留原版。';
 }
@@ -941,40 +981,104 @@ async function settings({ model, id }) {
   return c;
 }
 async function guide(source, metrics) {
-  const c = await settings(source);
-  const coins = metrics.wallet,
-    time = metrics.clock;
-  const demo = c.model.name === '冰霜试炼' && time === 5 && coins === 20;
+  const c = await settings(source),
+    g = c.model,
+    map = workshopParams.catalog(g);
+  const { clock: time, wallet: coins } = metrics;
+  const demo = g.name === '冰霜试炼' && time === 5 && coins === 20;
   modal(
-    '自动调参',
-    '<h2 id="name"></h2><p id="base"></p><div class="guided"><label>希望多少秒通关<input id="targetTime" type="number" min="0.001" step="any"></label><label>通关时希望剩多少金币<input id="targetCoins" min="0" step="any" type="number"></label></div><p id="tip"></p><p>只调整通关奖励和升级价格。先试算 24 组，再换一批种子复测。原项目保持不变。</p><div id="advancedOptions" class="row"><button id="custom">自定义范围与算法</button><button class="primary" id="go">开始自动调参</button></div><p class="red" id="guideError"></p>',
+    '解决方案 · 按目标调优',
+    `
+ <h2 id="name"></h2><p id="base"></p>
+ <div class="guided"><label>希望多少秒通关<input id="targetTime" type="number" min="0.001" step="any"></label><label>通关时希望剩多少金币<input id="targetCoins" min="0" step="any" type="number"></label></div>
+ <p id="tip"></p>
+ <details open><summary>允许修改的参数 · 倍率 1 表示原值</summary>
+ <div id="knobs"><small>名称 / 当前值</small><small>最低倍率</small><small>最高倍率</small></div>
+ <label>最多修改几项（留空不限）<input type="number" min="1" max="12" id="limit"></label>
+ </details>
+ <details><summary>难度要求与玩家行为</summary>
+ <div class="guided">
+ <label>最慢一关上限（秒）<input type="number" id="peak" step="any" min="0"></label>
+ <label>每几关算作 Boss（可留空）<input type="number" id="boss" min="2" max="${c.n}"></label>
+ <label>普通关胜率范围 %（留空不限）<span><input id="rateLo" type="number" placeholder="最低"><input id="rateHi" type="number" placeholder="最高"></span></label>
+ <label>Boss 胜率范围 %<span><input id="bossLo" type="number" placeholder="最低"><input id="bossHi" type="number" placeholder="最高"></span></label>
+ </div><p>胜率按每条路线的过关数 ÷ 战斗次数计算，再取均值。不设 Boss 时普通关覆盖全程。</p>
+ <p>用额外策略复测（沿用项目的观察时长和单次在线时长）</p>
+ <div class="bar" id="hold"></div></details>
+ <p>试算 24 组，换种子复测。原项目保留。</p>
+ <div id="advancedOptions" class="row"><button id="custom">自定义范围与算法</button><button class="primary" id="go">开始调优</button></div><p class="red" id="guideError"></p>`,
   );
-  el('name').textContent = source.model.name + ' · ' + c.n + ' 关';
+  el('name').textContent = g.name + ' · ' + c.n + ' 关';
   el('base').textContent = '当前用时 ' + fmt(time) + ' 秒，通关剩余 ' + fmt(coins) + ' 金币';
   el('targetTime').value = demo ? 4 : Math.max(0.001, +(time * 0.9).toFixed(3));
   el('targetCoins').value = demo ? 10 : +coins.toFixed(3);
   el('tip').textContent = demo
     ? '第一关给 10 金币，升级要 11 金币。试试让玩家能在第二关前升一次级。'
-    : '先试试缩短约 10% 的时间，尽量保持结余不变。';
+    : '默认尝试缩短 10% 用时，保持结余不变。';
+  if (g.goals.maxGapSeconds !== null) el('peak').value = g.goals.maxGapSeconds;
+  for (const [k, item] of map) {
+    const checked = Object.hasOwn(c.ranges, k);
+    const [lo, hi] = checked ? c.ranges[k] : [0.9, 1.1];
+    el('knobs').insertAdjacentHTML(
+      'beforeend',
+      `<label><input type="checkbox" value="${k}" ${checked ? 'checked' : ''}>${item.title} · ${item.values.map(Number).join('–')}</label><input type="number" step="any" value="${lo}" aria-label="${item.title}最低倍率"><input type="number" step="any" value="${hi}" aria-label="${item.title}最高倍率">`,
+    );
+  }
+  for (const k of ['online', 'daily', 'frequent', 'reverse']) {
+    if (
+      (k === 'online' && g.behavior.mode === 'continuous') ||
+      (k === 'reverse' && g.strategy.order.length < 2)
+    )
+      continue;
+    el('hold').insertAdjacentHTML(
+      'beforeend',
+      '<label><input type="checkbox" value="' + k + '">' + label(k) + '</label>',
+    );
+  }
   for (const id of ['go', 'custom'])
     el(id).onclick = async () => {
-      const t = el('targetTime').valueAsNumber,
+      const d = structuredClone(c),
+        t = el('targetTime').valueAsNumber,
         w = el('targetCoins').valueAsNumber;
-      if (!(t > 0 && w >= 0)) {
-        el('guideError').textContent = '请输入大于零的通关时间和非负的金币数';
-        return;
+      const fail = (msg) => (el('guideError').textContent = msg);
+      if (!(t > 0 && w >= 0)) return fail('请输入正数时间和非负金币');
+      d.objectives = { clock: [t, Math.max(0.001, time * 0.2)], wallet: [w, Math.max(1, coins * 0.5)] };
+      d.ranges = {};
+      for (const box of document.querySelectorAll('#knobs input:checked')) {
+        const a = box.parentElement.nextElementSibling,
+          lo = a.valueAsNumber,
+          hi = a.nextElementSibling.valueAsNumber;
+        if (!(lo >= 0.25 && hi <= 4 && lo <= hi)) return fail('倍率应在 0.25 到 4 之间，最低不能高于最高');
+        d.ranges[box.value] = [lo, hi];
       }
-      c.objectives = { clock: [t, Math.max(0.001, time * 0.2)], wallet: [w, Math.max(1, coins * 0.5)] };
+      if (!Object.keys(d.ranges).length || Object.keys(d.ranges).length > 12)
+        return fail('请选择 1 到 12 项参数');
+      if (el('limit').value) d.maxChanges = el('limit').valueAsNumber;
+      if (el('peak').value) d.constraints.peak = [0, el('peak').valueAsNumber];
+      if (el('boss').value) d.bossEvery = el('boss').valueAsNumber;
+      for (const prefix of ['rate', 'boss']) {
+        const lo = el(prefix + 'Lo'),
+          hi = el(prefix + 'Hi');
+        if (!lo.value && !hi.value) continue;
+        if (prefix === 'boss' && !d.bossEvery) return fail('请先填写 Boss 关卡间隔');
+        if (!(lo.valueAsNumber >= 0 && hi.valueAsNumber <= 100 && lo.valueAsNumber <= hi.valueAsNumber))
+          return fail('请填写完整的 0–100 胜率范围');
+        d.constraints[prefix === 'boss' ? 'bossRate' : d.bossEvery ? 'normalRate' : 'winRate'] = [
+          lo.valueAsNumber,
+          hi.valueAsNumber,
+        ];
+      }
+      d.hold = Array.from(document.querySelectorAll('#hold input:checked'), (x) => x.value);
       if (id === 'custom') {
         $('dialog').close();
-        edit(c);
+        edit(d);
         return;
       }
       el(id).disabled = true;
       try {
-        await submit(c);
+        await submit(d, showSolution);
       } catch (e) {
-        if ($('dialog').open) el('guideError').textContent = e.message;
+        if ($('dialog').open) fail(e.message);
         else notice(e.message);
       } finally {
         if (el(id)) el(id).disabled = false;
@@ -983,19 +1087,10 @@ async function guide(source, metrics) {
 }
 async function tuneCurrent() {
   const source = workspace().snapshot();
-  if (!source) {
-    notice('先选择一个项目，或点「体验自动调参」');
-    return;
-  }
-  const c = await settings(source);
-  c.ranges = { rewardScale: [1, 1] };
-  c.budget = 1;
-  c.objectives = { clock: [0, 1], wallet: [0, 1] };
-  await submit(c, async (key) => {
-    const base = await get('/local/' + key + '.json');
-    await guide(source, base.baseline.metrics);
-  });
+  if (!source) throw Error('请先选择一个项目');
+  await guide(source, workspace().baseline(source.model));
 }
+let showSolution;
 function connectStudio() {
   const doc = studio.contentDocument;
   if (!workspace() || doc.getElementById('labTune')) return;
@@ -1005,15 +1100,28 @@ function connectStudio() {
  #connected .cg-wordmark::before{display:none}
  #connected .cg-wordmark{gap:6px}
  #connected button.primary{border-radius:5px}
- #connected #labReport::before{content:"05"}
+
  #connected .cg-top .connected-nav{overflow-x:auto;min-width:0}
  #connected .cg-top .connected-nav button{flex-shrink:0}
  #connected .cg-top>*:not(.connected-nav):not(.cg-top-title){flex-shrink:0}
  @media(max-width:1150px){#connected .cg-top .connected-nav button::before{display:none}}
  @media(max-width:780px){#connected input,#connected textarea,#connected select{font-size:16px}}
  
- #connected #labTune::before{content:"04"}
- #connected #labTune,#connected #labDemo{color:var(--accent);font-weight:600}
+ #connected #labModes {display:flex;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;flex-wrap:wrap}
+ #connected #labModes button{background:none;border:0;border-radius:0;min-height:44px;transition:transform .15s}
+ #connected #labModes button:active{transform:scale(.98)}
+ #connected #labModes button[aria-pressed=true]{color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+ #connected #labIntro{font-size:14px;margin:14px 0 24px}
+ #connected #cgSolutions.labActive > :not(#labModes,#labOutput,#cgSolBar),#connected #cgSolutions.labActive #cgSolBar .actions,#connected:has(#cgSolutions.labActive:not([hidden])) #cgActionBar{display:none!important}
+ #connected #labOutput{padding:20px 0}
+ #connected #labOutput .table{overflow:auto}
+ #connected #labOutput .bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+ #connected #labOutput h3{margin:22px 0 8px}
+ #connected #labOutput summary{cursor:pointer;color:var(--accent);padding:12px 0}
+ #connected #labOutput table{width:100%;white-space:nowrap}
+ #connected #labOutput button{min-height:44px}
+ @media(max-width:600px){#connected #labModes{gap:0}#connected #labModes button{padding:0 8px;font-size:14px}}
+ #connected #labDemo{color:var(--accent);font-weight:600}
  #connected .cg-top .connected-nav{gap:16px}
  #connected .cg-top .connected-nav button:hover,#connected .cg-quick-links button:hover{transform:scale(1.02)}
  #connected .cg-top .connected-nav button:active,#connected .cg-quick-links button:active{transform:scale(.98)}
@@ -1050,52 +1158,141 @@ function connectStudio() {
   doc.querySelector('.cg-entry-lead > p').textContent =
     '从已有项目继续，或导入你的游戏数据。第一次使用可以先试试下方的两关示例。';
   doc.getElementById('cgResultsTab').textContent = '解决方案';
-  button(nav, 'labTune', '自动调参', () =>
-    workspace().projectId() ? tuneCurrent() : doc.getElementById('labReport').click(),
-  );
-  button(nav, 'labReport', '方案对比', async () => {
-    const id = workspace().projectId();
-    const key = id && localStorage.getItem('lab-result:' + id);
+  const sol = doc.getElementById('cgSolutions'),
+    bar = doc.getElementById('cgSolBar');
+  const modes = doc.createElement('div'),
+    output = doc.createElement('div');
+  modes.id = 'labModes';
+  output.id = 'labOutput';
+  output.hidden = true;
+  bar.after(modes, output);
+  const original = doc.getElementById('cgResultsTab');
+  const reset = () => {
+    sol.classList.remove('labActive');
+    output.hidden = true;
+    modes
+      .querySelectorAll('button')
+      .forEach((b) => b.setAttribute('aria-pressed', String(b.id === 'labRepair')));
+  };
+  button(modes, 'labRepair', '自动修复', reset);
+  button(modes, 'labTune', '按目标调优', tuneCurrent);
+  button(modes, 'labReport', '深度分析', async () => {
+    const id = workspace().projectId(),
+      key = id && localStorage.getItem('lab-result:' + id);
     if (key && Object.hasOwn(await refresh(), key)) return load(key);
     modal(
-      '方案对比',
-      '<p id="hint"></p><div class="bar" id="advancedOptions"><button id="records">浏览实验记录</button><button class="primary" id="toTune"></button></div>',
+      '深度分析',
+      '<p>这个项目还没有调优记录。先按目标调优，就可以查看每个参数的影响、方案取舍和换种子复测结果。</p><button class="primary" id="toTune">按目标调优</button>',
     );
-    el('hint').textContent = id
-      ? '这个项目还没有调参记录。先运行一次，就能对照调整前后的结果。'
-      : '打开已有项目查看它的调参记录，或用冰霜试炼体验完整流程。';
-    el('records').onclick = async () => {
-      $('dialog').close();
-      await load(historyKey || 'robust');
-    };
-    el('toTune').textContent = id ? '用当前项目调参' : '体验自动调参';
     el('toTune').onclick = () => {
       $('dialog').close();
-      doc.getElementById(id ? 'labTune' : 'labDemo').click();
+      doc.getElementById('labTune').click();
     };
   });
+  modes.insertAdjacentHTML(
+    'afterend',
+    '<p id="labIntro">卡关了，先做整体检查，再查找解决方案。已经能通关，选「按目标调优」调整节奏和收益。</p>',
+  );
+  reset();
+  original.addEventListener('click', reset);
+  new MutationObserver(() => {
+    if (sol.hidden) reset();
+  }).observe(sol, { attributes: true, attributeFilter: ['hidden'] });
+  showSolution = async (key) => {
+    const result = await get('/local/' + key + '.json'),
+      c = result.config;
+    if (c.projectId) localStorage.setItem('lab-result:' + c.projectId, key);
+    if (workspace().projectId() !== c.projectId) return load(key);
+    returnToEditor();
+    original.click();
+    modes
+      .querySelectorAll('button')
+      .forEach((b) => b.setAttribute('aria-pressed', String(b.id === 'labTune')));
+    sol.classList.add('labActive');
+    output.hidden = false;
+    output.replaceChildren();
+    describeResult(output, result, key);
+    const a = result.baseline.metrics,
+      b = result.chosen.metrics;
+    output.insertAdjacentHTML(
+      'beforeend',
+      '<h3>目标对照 · 搜索样本均值</h3>' +
+        table(
+          ['指标', '目标', '原始', '方案'],
+          Object.entries(c.objectives).map(([name, [target]]) => [
+            label(name),
+            fmt(target),
+            fmt(a[name]),
+            fmt(b[name]),
+          ]),
+        ),
+    );
+    const candidates = result.trials.filter((t) => t.valid);
+    const distance = (t) => Object.values(t.params).reduce((s, v) => s + Math.abs(v - 1), 0);
+    const alternatives = new Map();
+    for (const [title, score] of [
+      ['综合推荐', (t) => t.score],
+      ['改动最小', distance],
+      ['最慢关最短', (t) => t.metrics.peak],
+      ['结余最接近目标', (t) => Math.abs(t.metrics.wallet - c.objectives.wallet[0])],
+    ]) {
+      const picked = candidates.reduce((x, y) => (score(x) <= score(y) ? x : y));
+      if (!alternatives.has(picked)) alternatives.set(picked, []);
+      alternatives.get(picked).push(title);
+    }
+    output.insertAdjacentHTML(
+      'beforeend',
+      '<h3>其他取舍 · 可行试验</h3>' +
+        table(
+          ['方案', '通关用时 / 秒', '结余金币', '最慢关 / 秒', ''],
+          [...alternatives].map(([t, titles]) => [
+            titles.join(' · '),
+            fmt(t.metrics.clock),
+            fmt(t.metrics.wallet),
+            fmt(t.metrics.peak),
+            t.id === result.best ? '当前方案' : '<button data-verify="' + t.id + '">换种子复验</button>',
+          ]),
+        ),
+    );
+    output.querySelectorAll('[data-verify]').forEach(
+      (btn) =>
+        (btn.onclick = async () => {
+          const t = result.trials[+btn.dataset.verify];
+          btn.disabled = true;
+          try {
+            await submit({
+              ...c,
+              budget: 1,
+              ranges: Object.fromEntries(Object.entries(t.params).map(([k, v]) => [k, [v, v]])),
+            });
+          } finally {
+            btn.disabled = false;
+          }
+        }),
+    );
+    button(output, 'labDetail', '查看深度分析与导出报告', () => load(key));
+    bar.scrollIntoView({ block: 'start' });
+  };
   el('brand').onclick = () => {
     returnToEditor();
     brand.click();
   };
   for (const [i, entry] of [...nav.children].entries()) {
     const jump = button(el('sections'), 'section' + i, entry.textContent, () => {
-      if (i === 4) return switchTo(0);
-      if (i === 3)
-        return C.game === 'workshop' ? guide({ model: C.model, id: C.projectId }, A.metrics) : edit();
       returnToEditor();
       entry.click();
     });
     jump.dataset.num = '0' + (i + 1);
-    if (i === 4) jump.setAttribute('aria-current', 'page');
+    if (i === 2) jump.setAttribute('aria-current', 'page');
   }
   if (quick) {
-    const demo = button(quick, 'labDemo', '体验自动调参 · 两关冰霜试炼', async () => {
+    const demo = button(quick, 'labDemo', '体验目标调优 · 两关冰霜试炼', async () => {
       const { model } = await get('/configs/workshop.json');
       model.name = '冰霜试炼';
       model.upgrades[0].enabled = true;
       model.economy.costScale = '1.1';
       await workspace().copyProject(model);
+      original.click();
       await tuneCurrent();
     });
     quick.querySelector('h3').after(demo);

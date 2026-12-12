@@ -10808,11 +10808,13 @@ meridianForm.onsubmit=async e=>{
        return activeProjectId;
      },
      scale(model,params){
-       const next=copy(model);
-       for(const [key,factor] of Object.entries(params)){
-         next.economy[key]=ConnectedCore.number(ConnectedCore.rules.q(model.economy[key]).mul(ConnectedCore.rules.q(String(factor)))).toFixed(6);
-       }
-       return next;
+       return window.parent.workshopScale(model,params,ConnectedCore);
+     },
+     baseline(model){
+       const run=ConnectedCore.run(model,model.simulation.seeds[0]);
+       const end=run.stages.at(-1);
+       if(!end || end.passedAt===null)throw Error('当前配置未通关，请先用「自动修复」检查卡点');
+       return {clock:ConnectedCore.number(ConnectedCore.rules.q(end.passedAt)),wallet:ConnectedCore.number(ConnectedCore.rules.q(end.walletClear))};
      },
      open(id){return openProject(id)}
    };

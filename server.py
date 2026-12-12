@@ -47,7 +47,7 @@ class Handler(SimpleHTTPRequestHandler):
             )
         if self.path == "/charts.js":
             self.path = "/node_modules/echarts/dist/echarts.min.js"
-        elif self.path in ["/", "/style.css", "/app.js", "/classic.html"]:
+        elif self.path in ["/", "/style.css", "/app.js", "/parameters.js", "/classic.html"]:
             self.path = "/web" + ("/index.html" if self.path == "/" else self.path)
         elif not re.fullmatch(
             r"/(runs|local|configs)/[a-z0-9]+\.(json|csv)", self.path

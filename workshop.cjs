@@ -1,13 +1,23 @@
 const C = require('./source/connected-core/一体化核心.cjs');
-module.exports = ({ model, seed, params, n }) => {
-  const g = structuredClone(model);
-  for (const [key, factor] of Object.entries(params))
-    g.economy[key] = C.number(C.rules.q(g.economy[key]).mul(C.rules.q(String(factor)))).toFixed(6);
+const { scale } = require('./web/parameters.js');
+module.exports = ({ model, seed, params, n, policy }) => {
+  const g = scale(model, params, C);
+  if (policy === 'reverse') g.strategy.order.reverse();
+  if (policy === 'online') g.behavior.mode = 'continuous';
+  if (policy === 'daily') {
+    g.behavior.mode = 'visits';
+    g.behavior.visitHours = [0];
+  }
+  if (policy === 'frequent') {
+    g.behavior.mode = 'visits';
+    g.behavior.visitHours = [0, 4, 8, 12, 16, 20];
+  }
   const r = C.run(g, seed);
   C.assertResultTrace(r);
+  if (r.stages.length !== n || r.stages.some((s) => s.passedAt === null))
+    return { incomplete: true, highest: r.highest, status: r.status };
   let last = 0;
   return r.stages.slice(0, n).map((s) => {
-    if (s.passedAt === null) throw Error('未通关，检查经典工坊观察时长与规则');
     const clock = C.number(C.rules.q(s.passedAt)),
       seconds = clock - last;
     last = clock;
@@ -19,6 +29,7 @@ module.exports = ({ model, seed, params, n }) => {
       wallet: C.number(C.rules.q(s.walletClear)),
       rank: Object.values(s.levelsClear).reduce((a, b) => a + Number(b), 0),
       attempts: s.attempts,
+      winRate: 100 / s.attempts,
     };
   });
 };
