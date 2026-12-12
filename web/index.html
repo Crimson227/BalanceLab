@@ -12,17 +12,20 @@
     <iframe id="studio" title="数值工坊" src="/classic.html"></iframe>
     <header>
       <div>
-        <strong
-          ><svg width="29" height="28" viewBox="0 0 30 28" fill="#165aff">
+        <button class="brand" id="brand">
+          <svg width="29" height="28" viewBox="0 0 30 28" fill="#165aff">
             <path d="M1 22 10 4h6L7 22zm9 0L19 4h6l-9 18zm9 0 5-10 5 10z" /></svg
-          >BalanceLab</strong
-        ><select aria-label="实验记录" id="history"></select
+          >BalanceLab
+        </button>
+        <div id="sections"></div>
+        <select aria-label="实验记录" id="history"></select
         ><span class="space"></span><button id="back">返回数值工坊</button
         ><button id="tasks">任务记录</button>
       </div>
     </header>
     <main>
-      <section id="title"></section><section id="summary"></section>
+      <section id="title"></section>
+      <section id="summary"></section>
       <nav id="tabs"></nav>
       <article id="view"></article>
     </main>

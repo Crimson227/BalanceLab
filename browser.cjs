@@ -14,26 +14,36 @@ const { chromium } = require('playwright-core'),
       await p.screenshot({ path: 'docs/' + name + '.png', animations: 'disabled' });
     };
     await p.goto('http://127.0.0.1:8765/');
-    const editor=p.frameLocator('#studio');
-    const frameClick=sel=>editor.locator(sel).click();
+    const editor = p.frameLocator('#studio');
+    const frameClick = (sel) => editor.locator(sel).click();
     await editor.locator('#labDemo').waitFor();
     await shot('home');
+    await p.setViewportSize({ width: 390, height: 844 });
+    await shot('mobile-home');
+    await p.setViewportSize({ width: 1440, height: 960 });
     await frameClick('#labDemo');
     await p.waitForSelector('#targetTime');
-    assert.equal(await p.inputValue('#targetTime'),'4');
+    assert.equal(await p.inputValue('#targetTime'), '4');
     await shot('guide');
     await click('#go');
     await p.waitForSelector('#summary h2');
-    assert.match(await p.innerText('#summary'),/5 秒变为 4 秒/);
+    assert.match(await p.innerText('#summary'), /5 秒变为 4 秒/);
     await shot('compare');
-    await p.getByText('另存为调参副本',{exact:true}).click();
-    await editor.locator('#cgGameTitle').filter({hasText:'调参副本'}).waitFor();
+    assert.equal(await p.locator('#sections button').count(), 5);
+    await click('#section3');
+    await p.waitForSelector('#targetCoins');
+    await click('#close');
+    await p.getByText('另存为调参副本', { exact: true }).click();
+    await editor.locator('#cgGameTitle').filter({ hasText: '调参副本' }).waitFor();
     await frameClick('#labReport');
-    await p.getByText('打开原项目',{exact:true}).click();
-    await editor.locator('#cgGameTitle').filter({hasText:/^冰霜试炼$/}).waitFor();
+    await p.getByText('打开原项目', { exact: true }).click();
+    await editor
+      .locator('#cgGameTitle')
+      .filter({ hasText: /^冰霜试炼$/ })
+      .waitFor();
     await frameClick('#labTune');
     await p.waitForSelector('#base');
-    assert.match(await p.innerText('#base'),/当前用时 5 秒/);
+    assert.match(await p.innerText('#base'), /当前用时 5 秒/);
     await click('#close');
     await frameClick('#cgHome');
     await frameClick('#labNative');

@@ -32,10 +32,10 @@ Use Python 3.9–3.12 and Node.js 22 with npm. On macOS, double-click **Start.co
 
 The launcher installs dependencies on first use and opens [localhost](http://127.0.0.1:8765/). Results stay in the local checkout. For Windows and manual installation, see [deployment](docs/OPERATIONS.md).
 
-1. Open **实验概览**. Switch the curve from time to coins or upgrade rank.
+1. From **数值工坊**, try **体验自动调参 · 两关冰霜试炼**. Set a time and coin target, run the search and use **另存为调参副本** to keep both versions. For the full campaign study, choose **子午线 · 查看 40 关调参实验**. Switch the curve from time to coins or upgrade rank.
 2. Use **帕累托前沿** to inspect trial #122 or select another feasible point. **固定参数复验** runs that point as a separate job.
 3. Check **问题诊断** for stage-level regressions and **留出验证** for unseen seeds.
-4. Use **配置实验** to edit bounds and targets or import a Classic model. Export JSON, CSV or Markdown using **导出报告**.
+4. In your own project, choose **自动调参**. **自定义范围与算法** exposes the search settings. The original editor and results stay available while you review candidates. Export JSON, CSV or Markdown using **导出报告**.
 
 ![Candidate inspection](docs/frontier.png)
 

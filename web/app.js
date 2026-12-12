@@ -24,7 +24,9 @@ const labels = {
   configured: '模型策略',
   idle: '补给',
   reward: '奖励',
-  rewardScale:'通关奖励倍率',costScale:'升级价格倍率',incomePerSecond:'每秒收入',
+  rewardScale: '通关奖励倍率',
+  costScale: '升级价格倍率',
+  incomePerSecond: '每秒收入',
   value: '食物价值',
   hp: '生命',
 };
@@ -578,10 +580,11 @@ async function load(key) {
     '</span>' +
     '</p></div><div class="bar"><button id="export">导出报告</button><button id="edit" class="primary">配置实验</button></div></div>';
   document.body.classList.remove('editing');
-  window.scrollTo(0,0);
+  window.scrollTo(0, 0);
   el('history').value = key;
-  if(C.projectId && C.budget>1) localStorage.setItem('lab-result:'+C.projectId,key);
+  if (C.projectId && C.budget > 1) localStorage.setItem('lab-result:' + C.projectId, key);
   describeResult();
+  el('edit').textContent = C.game === 'workshop' ? '高级设置' : '配置实验';
   el('edit').onclick = () => edit();
   el('export').onclick = exportReport;
   render();
@@ -637,7 +640,7 @@ function exportReport() {
       file + '.md',
     );
 }
-function edit(initial=C) {
+function edit(initial = C) {
   modal(
     '配置实验',
     '<div class="bar"><select id="preset">' +
@@ -729,15 +732,15 @@ function edit(initial=C) {
     }
   };
   fill(initial);
-  el('preset').value = initial===C && Object.hasOwn(names, historyKey) ? historyKey : initial.game;
+  el('preset').value = initial === C && Object.hasOwn(names, historyKey) ? historyKey : initial.game;
   el('preset').onchange = async (e) => fill(await get('/configs/' + e.target.value + '.json'));
   el('import').onclick = () => el('file').click();
   el('file').onchange = async (e) => {
     try {
       let d = JSON.parse(await e.target.files[0].text());
       if (d.formDraft || d.draft) throw Error('项目有未保存草稿，请从工坊首页导入后检查');
-      if(d.content?.game) d=d.content.game;
-      else if(d.game?.world)d=d.game;
+      if (d.content?.game) d = d.content.game;
+      else if (d.game?.world) d = d.game;
       if (d.world && d.economy) {
         const c = await get('/configs/workshop.json');
         c.model = d;
@@ -769,11 +772,14 @@ function edit(initial=C) {
 async function refresh() {
   const tasks = await get('/api/tasks'),
     done = Object.keys(tasks).filter((k) => tasks[k].status === 'complete');
-  el('history').innerHTML = opts(Object.keys(names), (k) => names[k]) + opts(done, (k) => '实验 ' + k);
+  el('history').replaceChildren(
+    ...Object.keys(names).map((k) => new Option(names[k], k)),
+    ...done.map((k) => new Option(localStorage.getItem('lab-title:' + k) || '实验 ' + k, k)),
+  );
   if (historyKey) el('history').value = historyKey;
   return tasks;
 }
-async function submit(config,complete=load) {
+async function submit(config, complete = load) {
   const res = await fetch('/api/tasks', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -782,11 +788,21 @@ async function submit(config,complete=load) {
     data = await res.json();
   if (!res.ok) throw Error(data.error);
   $('dialog').close();
-  notice('已提交 ' + data.key);
+  const title = config.game === 'workshop' ? config.model.name : games[config.game];
+  localStorage.setItem(
+    'lab-title:' + data.key,
+    title + ' · ' + (config.budget === 1 ? '复验' : '调参') + ' ' + data.key.slice(0, 4),
+  );
+  notice('正在计算 ' + title);
   const poll = async () => {
     const task = (await refresh())[data.key];
     if (task.status === 'failed') {
-      notice(task.error);
+      notice(
+        task.error.replace(
+          '经典工坊观察时长与规则',
+          '「游戏数据」中的观察时长和战斗规则，再运行整体检查',
+        ),
+      );
       return;
     }
     if (task.status === 'complete') {
@@ -795,7 +811,8 @@ async function submit(config,complete=load) {
       return;
     }
     notice('计算中 ' + task.done + ' / ' + task.total);
-    await new Promise(resolve=>setTimeout(resolve,600));return poll();
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    return poll();
   };
   await poll();
 }
@@ -824,100 +841,179 @@ el('history').onchange = (e) => load(e.target.value);
     get('/runs/downstream.json'),
   ]);
   await refresh();
-  if(location.hash==='#analysis')await load('robust');
+  if (location.hash === '#analysis') {
+    if (!workspace())
+      await new Promise((resolve) => studio.addEventListener('load', resolve, { once: true }));
+    await load('robust');
+  }
 })();
 
 // The editor stays mounted. Switching back preserves the current draft and combat log.
-const studio=el('studio');
-const workspace=()=>studio.contentWindow.workshop;
-function returnToEditor(){
- document.body.classList.add('editing');
- studio.focus();
+const studio = el('studio');
+const workspace = () => studio.contentWindow.workshop;
+function returnToEditor() {
+  document.body.classList.add('editing');
+  studio.focus();
 }
-el('back').onclick=returnToEditor;
-function describeResult(){
- const box=el('summary');
- box.replaceChildren();
- if(C.game!=='workshop')return;
- const model=C.model, params=B.params;
- const converted=workspace().scale(model,params);
- const check=R.checks.unseen;
- const heading=document.createElement('h2');
- heading.textContent=model.name+' · '+C.n+' 关';
- box.append(heading);
- const text=document.createElement('p');
- text.textContent='换一批种子复测，通关用时从 '+fmt(check[0].metrics.clock)+' 秒变为 '+fmt(check[1].metrics.clock)+' 秒，剩余金币从 '+fmt(check[0].metrics.wallet)+' 变为 '+fmt(check[1].metrics.wallet)+'。';
- box.append(text);
- const changed=Object.keys(params).filter(k=>Number(converted.economy[k])!==Number(model.economy[k]));
- const line=document.createElement('p');
- line.textContent=changed.length?changed.map(k=>label(k)+' '+model.economy[k]+' → '+Number(converted.economy[k])).join('　'):'本次保留原参数。';
- box.append(line);
- const buttons=document.createElement('div');buttons.className='bar';box.append(buttons);
- function add(title,fn,primary=false){
-   const btn=document.createElement('button');btn.textContent=title;
-   if(primary)btn.className='primary';
-   btn.onclick=async()=>{btn.disabled=true;try{await fn()}finally{btn.disabled=false}};
-   buttons.append(btn);
- }
- if(changed.length)add('另存为调参副本',async()=>{
-  const next=structuredClone(converted);
-  next.name=model.name+' · 调参副本';
-  const newId=await workspace().copyProject(next);
-  localStorage.setItem('lab-result:'+newId,historyKey);
-  returnToEditor();
-  notice('已保存为新项目，原项目保留在「我的项目」');
- },true);
- add('继续调参',()=>guide({model,id:C.projectId},A.metrics));
- add('查看变慢的关卡',()=>switchTo(3));
- if(C.projectId)add('打开原项目',async()=>{
-   await workspace().open(C.projectId);returnToEditor();
- });
- if(!check[1].valid)line.textContent+='　复测超出约束，请检查留出验证。';
- else if(B.score>=A.score&&A.valid)line.textContent+='　当前方案没有比原版更接近目标，建议保留原版。';
+el('back').onclick = returnToEditor;
+function describeResult() {
+  const box = el('summary');
+  box.replaceChildren();
+  if (C.game !== 'workshop') return;
+  const model = C.model,
+    params = B.params;
+  const converted = workspace().scale(model, params);
+  const check = R.checks.unseen;
+  const heading = document.createElement('h2');
+  heading.textContent = model.name + ' · ' + C.n + ' 关';
+  box.append(heading);
+  const text = document.createElement('p');
+  text.textContent =
+    '换一批种子复测，通关用时从 ' +
+    fmt(check[0].metrics.clock) +
+    ' 秒变为 ' +
+    fmt(check[1].metrics.clock) +
+    ' 秒，剩余金币从 ' +
+    fmt(check[0].metrics.wallet) +
+    ' 变为 ' +
+    fmt(check[1].metrics.wallet) +
+    '。';
+  box.append(text);
+  const changed = Object.keys(params).filter(
+    (k) => Number(converted.economy[k]) !== Number(model.economy[k]),
+  );
+  const line = document.createElement('p');
+  line.textContent = changed.length
+    ? changed
+        .map((k) => label(k) + ' ' + model.economy[k] + ' → ' + Number(converted.economy[k]))
+        .join('　')
+    : '本次保留原参数。';
+  box.append(line);
+  const buttons = document.createElement('div');
+  buttons.className = 'bar';
+  box.append(buttons);
+  function add(title, fn, primary = false) {
+    const btn = document.createElement('button');
+    btn.textContent = title;
+    if (primary) btn.className = 'primary';
+    btn.onclick = async () => {
+      btn.disabled = true;
+      try {
+        await fn();
+      } finally {
+        btn.disabled = false;
+      }
+    };
+    buttons.append(btn);
+  }
+  if (changed.length)
+    add(
+      '另存为调参副本',
+      async () => {
+        const next = structuredClone(converted);
+        next.name = model.name + ' · 调参副本';
+        const newId = await workspace().copyProject(next);
+        localStorage.setItem('lab-result:' + newId, historyKey);
+        returnToEditor();
+        notice('已保存为新项目，原项目保留在「我的项目」');
+      },
+      true,
+    );
+  add('继续调参', () => guide({ model, id: C.projectId }, A.metrics));
+  add('查看变慢的关卡', () => switchTo(3));
+  if (C.projectId)
+    add('打开原项目', async () => {
+      await workspace().open(C.projectId);
+      returnToEditor();
+    });
+  if (!check[1].valid) line.textContent += '　复测超出约束，请检查留出验证。';
+  else if (B.score >= A.score && A.valid)
+    line.textContent += '　当前方案没有比原版更接近目标，建议保留原版。';
 }
-async function settings({model,id}){
- const c=await get('/configs/workshop.json');
- c.model=model;c.n=model.world.stageCount;c.seed=model.simulation.seeds[0];
- c.projectId=id;c.budget=24;
- c.ranges={rewardScale:[.9,1.15],costScale:[.85,1.1]};
- return c;
+async function settings({ model, id }) {
+  const c = await get('/configs/workshop.json');
+  c.model = model;
+  c.n = model.world.stageCount;
+  c.seed = model.simulation.seeds[0];
+  c.projectId = id;
+  c.budget = 24;
+  c.ranges = { rewardScale: [0.9, 1.15], costScale: [0.85, 1.1] };
+  return c;
 }
-async function guide(source,metrics){
- const c=await settings(source);
- const coins=metrics.wallet, time=metrics.clock;
- const demo=c.model.name==='冰霜试炼';
- modal('自动调参','<h2 id="name"></h2><p id="base"></p><div class="guided"><label>希望多少秒通关<input id="targetTime" type="number" min="0.001" step="any"></label><label>通关时希望剩多少金币<input id="targetCoins" min="0" step="any" type="number"></label></div><p id="tip"></p><p>只调整通关奖励和升级价格。先试算 24 组，再换一批种子复测。原项目保持不变。</p><div id="advancedOptions" class="row"><button id="custom">自定义范围与算法</button><button class="primary" id="go">开始自动调参</button></div><p class="red" id="guideError"></p>');
- el('name').textContent=source.model.name+' · '+c.n+' 关';
- el('base').textContent='当前用时 '+fmt(time)+' 秒，通关剩余 '+fmt(coins)+' 金币';
- el('targetTime').value=demo?4:Math.max(.001,+(time*.9).toFixed(3));
- el('targetCoins').value=demo?10:+coins.toFixed(3);
- el('tip').textContent=demo?'第一关给 10 金币，升级要 11 金币。试试让玩家能在第二关前升一次级。':'先试试缩短约 10% 的时间，尽量保持结余不变。';
- for(const id of ['go','custom'])el(id).onclick=async()=>{
-   const t=el('targetTime').valueAsNumber,w=el('targetCoins').valueAsNumber;
-   if(!(t>0&&w>=0)){el('guideError').textContent='请输入大于零的通关时间和非负的金币数';return}
-   c.objectives={clock:[t,Math.max(.001,time*.2)],wallet:[w,Math.max(1,coins*.5)]};
-   if(id==='custom'){$('dialog').close();edit(c);return}
-   el(id).disabled=true;
-   try{await submit(c)}catch(e){if($('dialog').open)el('guideError').textContent=e.message;else notice(e.message)}
-   finally{if(el(id))el(id).disabled=false}
- };
+async function guide(source, metrics) {
+  const c = await settings(source);
+  const coins = metrics.wallet,
+    time = metrics.clock;
+  const demo = c.model.name === '冰霜试炼' && time === 5 && coins === 20;
+  modal(
+    '自动调参',
+    '<h2 id="name"></h2><p id="base"></p><div class="guided"><label>希望多少秒通关<input id="targetTime" type="number" min="0.001" step="any"></label><label>通关时希望剩多少金币<input id="targetCoins" min="0" step="any" type="number"></label></div><p id="tip"></p><p>只调整通关奖励和升级价格。先试算 24 组，再换一批种子复测。原项目保持不变。</p><div id="advancedOptions" class="row"><button id="custom">自定义范围与算法</button><button class="primary" id="go">开始自动调参</button></div><p class="red" id="guideError"></p>',
+  );
+  el('name').textContent = source.model.name + ' · ' + c.n + ' 关';
+  el('base').textContent = '当前用时 ' + fmt(time) + ' 秒，通关剩余 ' + fmt(coins) + ' 金币';
+  el('targetTime').value = demo ? 4 : Math.max(0.001, +(time * 0.9).toFixed(3));
+  el('targetCoins').value = demo ? 10 : +coins.toFixed(3);
+  el('tip').textContent = demo
+    ? '第一关给 10 金币，升级要 11 金币。试试让玩家能在第二关前升一次级。'
+    : '先试试缩短约 10% 的时间，尽量保持结余不变。';
+  for (const id of ['go', 'custom'])
+    el(id).onclick = async () => {
+      const t = el('targetTime').valueAsNumber,
+        w = el('targetCoins').valueAsNumber;
+      if (!(t > 0 && w >= 0)) {
+        el('guideError').textContent = '请输入大于零的通关时间和非负的金币数';
+        return;
+      }
+      c.objectives = { clock: [t, Math.max(0.001, time * 0.2)], wallet: [w, Math.max(1, coins * 0.5)] };
+      if (id === 'custom') {
+        $('dialog').close();
+        edit(c);
+        return;
+      }
+      el(id).disabled = true;
+      try {
+        await submit(c);
+      } catch (e) {
+        if ($('dialog').open) el('guideError').textContent = e.message;
+        else notice(e.message);
+      } finally {
+        if (el(id)) el(id).disabled = false;
+      }
+    };
 }
-async function tuneCurrent(){
- const source=workspace().snapshot();
- if(!source){notice('先选择一个项目，或点「体验自动调参」');return}
- const c=await settings(source);
- c.ranges={rewardScale:[1,1]};c.budget=1;c.objectives={clock:[0,1],wallet:[0,1]};
- await submit(c,async key=>{
-   const base=await get('/local/'+key+'.json');
-   await guide(source,base.baseline.metrics);
- });
+async function tuneCurrent() {
+  const source = workspace().snapshot();
+  if (!source) {
+    notice('先选择一个项目，或点「体验自动调参」');
+    return;
+  }
+  const c = await settings(source);
+  c.ranges = { rewardScale: [1, 1] };
+  c.budget = 1;
+  c.objectives = { clock: [0, 1], wallet: [0, 1] };
+  await submit(c, async (key) => {
+    const base = await get('/local/' + key + '.json');
+    await guide(source, base.baseline.metrics);
+  });
 }
-function connectStudio(){
- const doc=studio.contentDocument;
- if(!workspace()||doc.getElementById('labTune'))return;
- const style=doc.createElement('style');
- style.textContent=`
- #connected .cg-wordmark::before{background:#1857e6}
+function connectStudio() {
+  const doc = studio.contentDocument;
+  if (!workspace() || doc.getElementById('labTune')) return;
+  const style = doc.createElement('style');
+  style.textContent = `
+
+ :root{--bg:white;--bg-input:white;--bg-subtle:#f5f8fc;--bg-hover:#eaf0f9;--line:#dfe5ed;--line-strong:#94a3b8;--ink:#101a2c;--ink-2:#344158;--muted:#586981;--accent:#1857e6;--accent-hover:#1449c0;--accent-ink:white;--accent-tint:#edf4ff;--font-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;--font-display:var(--font-sans)}
+ #connected .cg-wordmark::before{display:none}
+ #connected .cg-wordmark{font-size:19px;letter-spacing:-.6px;gap:6px}
+ #connected button.primary{background:var(--accent);border-color:var(--accent);border-radius:5px}
+ #connected #labReport::before{content:"05"}
+ #connected #cgEmpty h2{font-size:clamp(28px,3vw,40px);letter-spacing:-1px}
+ #connected .cg-top .connected-nav{overflow-x:auto;min-width:0}
+ #connected .cg-top .connected-nav button{flex-shrink:0}
+ #connected .cg-top>*:not(.connected-nav):not(.cg-top-title){flex-shrink:0}
+ @media(max-width:1150px){#connected .cg-top .connected-nav button::before{display:none}}
+ @media(max-width:780px){#connected input,#connected textarea,#connected select{font-size:16px}}
+ 
  #connected #labTune::before{content:"04"}
  #connected #labTune,#connected #labDemo{color:#1857e6;font-weight:600}
  #connected .cg-top .connected-nav{gap:16px}
@@ -927,36 +1023,87 @@ function connectStudio(){
  @media(max-width:1050px){#connected .cg-top-title{display:none}}
  @media(max-width:780px){#connected .cg-top .connected-nav{gap:4px;overflow:auto}#connected .cg-top .connected-nav button::before{display:none}#connected .cg-top .connected-nav button,#connected .cg-quick-links button{min-height:44px}}
  @media(prefers-reduced-motion:reduce){#connected button{transform:none!important;transition:none!important}}`;
- doc.head.append(style);
- const nav=doc.querySelector('.connected-nav'),quick=doc.querySelector('.cg-quick-links');
- function button(root,id,text,action){
-  const b=doc.createElement('button');b.type='button';b.id=id;b.textContent=text;
-  b.onclick=async()=>{b.disabled=true;try{await action()}catch(e){notice(e.message)}finally{b.disabled=false}};
-  root.append(b);return b
- }
- doc.getElementById('cgHome').textContent='BalanceLab';
- doc.getElementById('cgResultsTab').textContent='解决方案';
- button(nav,'labTune','自动调参',()=>workspace().projectId()?tuneCurrent():doc.getElementById('labReport').click());
- button(nav,'labReport','方案对比',async()=>{
-  const id=workspace().projectId();
-  const key=id&&localStorage.getItem('lab-result:'+id);
-  if(key&&Object.hasOwn(await refresh(),key))return load(key);
-  modal('方案对比','<p id="hint"></p><div class="bar" id="advancedOptions"><button id="records">浏览实验记录</button><button class="primary" id="toTune"></button></div>');
-  el('hint').textContent=id?'这个项目还没有调参记录。先运行一次，就能对照调整前后的结果。':'打开已有项目查看它的调参记录，或用冰霜试炼体验完整流程。';
-  el('records').onclick=async()=>{$('dialog').close();await load(historyKey||'robust')};
-  el('toTune').textContent=id?'用当前项目调参':'体验自动调参';
-  el('toTune').onclick=()=>{$('dialog').close();doc.getElementById(id?'labTune':'labDemo').click()};
- });
- if(quick){
-  const demo=button(quick,'labDemo','体验自动调参 · 两关冰霜试炼',async()=>{
-   const {model}=await get('/configs/workshop.json');
-   model.name='冰霜试炼';model.upgrades[0].enabled=true;model.economy.costScale='1.1';
-   await workspace().copyProject(model);await tuneCurrent();
+  doc.head.append(style);
+  const nav = doc.querySelector('.connected-nav'),
+    quick = doc.querySelector('.cg-quick-links');
+  function button(root, id, text, action) {
+    const b = doc.createElement('button');
+    b.type = 'button';
+    b.id = id;
+    b.textContent = text;
+    b.onclick = async () => {
+      b.disabled = true;
+      try {
+        await action();
+      } catch (e) {
+        notice(e.message);
+      } finally {
+        b.disabled = false;
+      }
+    };
+    root.append(b);
+    return b;
+  }
+  const brand = doc.getElementById('cgHome');
+  brand.textContent = 'BalanceLab';
+  brand.prepend(el('brand').querySelector('svg').cloneNode(true));
+  const intro = doc.querySelector('#cgEmpty h2');
+  intro.innerHTML = '<span>检查游戏数值</span><span>试出更合适的方案</span>';
+  doc.querySelector('.cg-entry-lead > p').textContent =
+    '从已有项目继续，或导入你的游戏数据。第一次使用可以先试试下方的两关示例。';
+  doc.getElementById('cgResultsTab').textContent = '解决方案';
+  button(nav, 'labTune', '自动调参', () =>
+    workspace().projectId() ? tuneCurrent() : doc.getElementById('labReport').click(),
+  );
+  button(nav, 'labReport', '方案对比', async () => {
+    const id = workspace().projectId();
+    const key = id && localStorage.getItem('lab-result:' + id);
+    if (key && Object.hasOwn(await refresh(), key)) return load(key);
+    modal(
+      '方案对比',
+      '<p id="hint"></p><div class="bar" id="advancedOptions"><button id="records">浏览实验记录</button><button class="primary" id="toTune"></button></div>',
+    );
+    el('hint').textContent = id
+      ? '这个项目还没有调参记录。先运行一次，就能对照调整前后的结果。'
+      : '打开已有项目查看它的调参记录，或用冰霜试炼体验完整流程。';
+    el('records').onclick = async () => {
+      $('dialog').close();
+      await load(historyKey || 'robust');
+    };
+    el('toTune').textContent = id ? '用当前项目调参' : '体验自动调参';
+    el('toTune').onclick = () => {
+      $('dialog').close();
+      doc.getElementById(id ? 'labTune' : 'labDemo').click();
+    };
   });
-  quick.querySelector('h3').after(demo);
-  button(quick,'labNative','子午线 · 查看 40 关调参实验',()=>load('robust'));
-  button(quick,'labSnake','深渊游蛇 · 查看摄食实验',()=>load('snake'));
- }
+  el('brand').onclick = () => {
+    returnToEditor();
+    brand.click();
+  };
+  for (const [i, entry] of [...nav.children].entries()) {
+    const jump = button(el('sections'), 'section' + i, entry.textContent, () => {
+      if (i === 4) return switchTo(0);
+      if (i === 3)
+        return C.game === 'workshop' ? guide({ model: C.model, id: C.projectId }, A.metrics) : edit();
+      returnToEditor();
+      entry.click();
+    });
+    jump.dataset.num = '0' + (i + 1);
+    if (i === 4) jump.setAttribute('aria-current', 'page');
+  }
+  if (quick) {
+    const demo = button(quick, 'labDemo', '体验自动调参 · 两关冰霜试炼', async () => {
+      const { model } = await get('/configs/workshop.json');
+      model.name = '冰霜试炼';
+      model.upgrades[0].enabled = true;
+      model.economy.costScale = '1.1';
+      await workspace().copyProject(model);
+      await tuneCurrent();
+    });
+    quick.querySelector('h3').after(demo);
+    button(quick, 'labNative', '子午线 · 查看 40 关调参实验', () => load('robust'));
+    button(quick, 'labSnake', '深渊游蛇 · 查看摄食实验', () => load('snake'));
+  }
 }
-studio.addEventListener('load',connectStudio);
-if(studio.contentDocument.readyState==='complete')connectStudio();
+studio.addEventListener('load', connectStudio);
+if (studio.contentDocument.readyState === 'complete') connectStudio();
