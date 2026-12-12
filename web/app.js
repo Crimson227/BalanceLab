@@ -118,7 +118,7 @@ function plot(id, config) {
   ch.setOption({
     animation: false,
     color: ['#91a0b8', '#145cf5', '#0a2549'],
-    textStyle: { fontFamily: '-apple-system, sans-serif', color: '#536580' },
+    textStyle: { fontFamily: getComputedStyle(document.body).fontFamily, color: '#536580' },
     grid: { left: 53, right: 26, top: 52, bottom: 38 },
     legend: { left: 12, top: 7, itemWidth: 16, itemHeight: 8 },
     tooltip: {
@@ -1002,12 +1002,11 @@ function connectStudio() {
   const style = doc.createElement('style');
   style.textContent = `
 
- :root{--bg:white;--bg-input:white;--bg-subtle:#f5f8fc;--bg-hover:#eaf0f9;--line:#dfe5ed;--line-strong:#94a3b8;--ink:#101a2c;--ink-2:#344158;--muted:#586981;--accent:#1857e6;--accent-hover:#1449c0;--accent-ink:white;--accent-tint:#edf4ff;--font-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;--font-display:var(--font-sans)}
+ :root{--bg:white;--bg-input:white;--bg-subtle:#f5f8fc;--bg-hover:#eaf0f9;--line:#dfe5ed;--line-strong:#94a3b8;--ink:#101a2c;--ink-2:#344158;--muted:#586981;--accent:#1857e6;--accent-hover:#1449c0;--accent-ink:white;--accent-tint:#edf4ff}
  #connected .cg-wordmark::before{display:none}
- #connected .cg-wordmark{font-size:19px;letter-spacing:-.6px;gap:6px}
+ #connected .cg-wordmark{gap:6px}
  #connected button.primary{background:var(--accent);border-color:var(--accent);border-radius:5px}
  #connected #labReport::before{content:"05"}
- #connected #cgEmpty h2{font-size:clamp(28px,3vw,40px);letter-spacing:-1px}
  #connected .cg-top .connected-nav{overflow-x:auto;min-width:0}
  #connected .cg-top .connected-nav button{flex-shrink:0}
  #connected .cg-top>*:not(.connected-nav):not(.cg-top-title){flex-shrink:0}

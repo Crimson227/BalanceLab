@@ -4,13 +4,10 @@
   --line: #dfe5ed;
   --muted: #586981;
   --light: #f5f8fc;
-  font:
-    14px Inter,
-    -apple-system,
-    BlinkMacSystemFont,
-    'PingFang SC',
-    'Microsoft YaHei',
-    sans-serif;
+  --font-display: "Georgia", "Songti SC", "STSong", serif;
+  --font-sans: "Avenir Next", "Hiragino Sans GB", "PingFang SC", -apple-system, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 14px var(--font-sans);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -114,6 +111,10 @@ main {
 .bar {
   flex-wrap: wrap;
   gap: 8px;
+}
+h1, h2, .brand {
+  font-family: var(--font-display);
+  font-weight: 650;
 }
 h1 {
   font-size: 26px;
@@ -557,8 +558,8 @@ header > div {
   padding: 0;
 }
 .brand {
-  font-size: 19px;
-  letter-spacing: -0.6px;
+  font-size: 16.5px;
+  letter-spacing: -0.01em;
   font-weight: 650;
   margin-right: 8px;
 }
@@ -578,7 +579,7 @@ header > div {
 }
 #sections button::before {
   content: attr(data-num);
-  font: 11px monospace;
+  font: 11px var(--font-mono);
 }
 #sections button[aria-current] {
   border-bottom: 2px solid var(--blue);
