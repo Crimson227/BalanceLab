@@ -1,0 +1,542 @@
+{
+  "full": [
+    {
+      "name": "记录-frontier-aegis.json",
+      "elapsed": 454,
+      "battles": 23,
+      "turns": 410,
+      "purchases": 23,
+      "floating": [
+        {
+          "stage": 6,
+          "battle": 9,
+          "turn": 15,
+          "enemyHp": 1.0658141036401503e-13,
+          "recordedEnd": 16,
+          "extraCounterDamage": 17
+        }
+      ],
+      "mechanics": {
+        "灰环护盾": 4,
+        "灰环重击": 12,
+        "召唤维修蜂": 5,
+        "维修蜂修复": 5,
+        "维修蜂击破": 5,
+        "核心屏障": 4,
+        "核心过载": 4,
+        "过载脉冲": 25
+      },
+      "claimed": [
+        {
+          "stage": 4,
+          "elapsed": 121,
+          "wallSeconds": 121,
+          "payoutBefore": 3,
+          "payoutAfter": 8
+        },
+        {
+          "stage": 8,
+          "elapsed": 294,
+          "wallSeconds": 294,
+          "payoutBefore": 8,
+          "payoutAfter": 14
+        },
+        {
+          "stage": 12,
+          "elapsed": 454,
+          "wallSeconds": 454,
+          "payoutBefore": 14,
+          "payoutAfter": 14
+        }
+      ]
+    },
+    {
+      "name": "记录-frontier-prism.json",
+      "elapsed": 639,
+      "battles": 39,
+      "turns": 563,
+      "purchases": 27,
+      "floating": [],
+      "mechanics": {
+        "热冲击": 247,
+        "灰环护盾": 6,
+        "灰环重击": 12,
+        "召唤维修蜂": 12,
+        "维修蜂修复": 12,
+        "维修蜂击破": 12,
+        "核心屏障": 9,
+        "核心过载": 9,
+        "过载脉冲": 39
+      },
+      "claimed": [
+        {
+          "stage": 4,
+          "elapsed": 121,
+          "wallSeconds": 121,
+          "payoutBefore": 3,
+          "payoutAfter": 8
+        },
+        {
+          "stage": 8,
+          "elapsed": 403,
+          "wallSeconds": 403,
+          "payoutBefore": 8,
+          "payoutAfter": 14
+        },
+        {
+          "stage": 12,
+          "elapsed": 639,
+          "wallSeconds": 639,
+          "payoutBefore": 14,
+          "payoutAfter": 14
+        }
+      ]
+    },
+    {
+      "name": "记录-frontier-pulse.json",
+      "elapsed": 614,
+      "battles": 38,
+      "turns": 540,
+      "purchases": 26,
+      "floating": [],
+      "mechanics": {
+        "灰环护盾": 8,
+        "灰环重击": 17,
+        "召唤维修蜂": 10,
+        "维修蜂修复": 9,
+        "维修蜂击破": 10,
+        "核心屏障": 9,
+        "核心过载": 9,
+        "过载脉冲": 37
+      },
+      "claimed": [
+        {
+          "stage": 4,
+          "elapsed": 165,
+          "wallSeconds": 165,
+          "payoutBefore": 3,
+          "payoutAfter": 8
+        },
+        {
+          "stage": 8,
+          "elapsed": 394,
+          "wallSeconds": 394,
+          "payoutBefore": 8,
+          "payoutAfter": 14
+        },
+        {
+          "stage": 12,
+          "elapsed": 614,
+          "wallSeconds": 614,
+          "payoutBefore": 14,
+          "payoutAfter": 14
+        }
+      ]
+    },
+    {
+      "name": "记录-frontier-stable.json",
+      "elapsed": 804,
+      "battles": 46,
+      "turns": 714,
+      "purchases": 29,
+      "floating": [],
+      "mechanics": {
+        "灰环护盾": 11,
+        "灰环重击": 27,
+        "召唤维修蜂": 12,
+        "维修蜂修复": 12,
+        "维修蜂击破": 12,
+        "核心屏障": 11,
+        "核心过载": 11,
+        "过载脉冲": 49
+      },
+      "claimed": [
+        {
+          "stage": 4,
+          "elapsed": 222,
+          "wallSeconds": 222,
+          "payoutBefore": 3,
+          "payoutAfter": 8
+        },
+        {
+          "stage": 8,
+          "elapsed": 519,
+          "wallSeconds": 519,
+          "payoutBefore": 8,
+          "payoutAfter": 14
+        },
+        {
+          "stage": 12,
+          "elapsed": 804,
+          "wallSeconds": 804,
+          "payoutBefore": 14,
+          "payoutAfter": 14
+        }
+      ]
+    },
+    {
+      "name": "记录-frontier-toxin.json",
+      "elapsed": 770,
+      "battles": 45,
+      "turns": 682,
+      "purchases": 28,
+      "floating": [],
+      "mechanics": {
+        "灰环护盾": 11,
+        "灰环重击": 25,
+        "召唤维修蜂": 13,
+        "维修蜂修复": 13,
+        "维修蜂击破": 13,
+        "核心屏障": 10,
+        "核心过载": 10,
+        "过载脉冲": 49
+      },
+      "claimed": [
+        {
+          "stage": 4,
+          "elapsed": 217,
+          "wallSeconds": 217,
+          "payoutBefore": 3,
+          "payoutAfter": 8
+        },
+        {
+          "stage": 8,
+          "elapsed": 515,
+          "wallSeconds": 515,
+          "payoutBefore": 8,
+          "payoutAfter": 14
+        },
+        {
+          "stage": 12,
+          "elapsed": 770,
+          "wallSeconds": 770,
+          "payoutBefore": 14,
+          "payoutAfter": 14
+        }
+      ]
+    },
+    {
+      "name": "记录-standard-aegis.json",
+      "elapsed": 276,
+      "battles": 15,
+      "turns": 248,
+      "purchases": 19,
+      "floating": [],
+      "mechanics": {
+        "灰环护盾": 1,
+        "灰环重击": 3,
+        "召唤维修蜂": 3,
+        "维修蜂修复": 3,
+        "维修蜂击破": 3,
+        "核心屏障": 2,
+        "核心过载": 2,
+        "过载脉冲": 12
+      },
+      "claimed": [
+        {
+          "stage": 4,
+          "elapsed": 54,
+          "wallSeconds": 54,
+          "payoutBefore": 3,
+          "payoutAfter": 8
+        },
+        {
+          "stage": 8,
+          "elapsed": 172,
+          "wallSeconds": 172,
+          "payoutBefore": 8,
+          "payoutAfter": 14
+        },
+        {
+          "stage": 12,
+          "elapsed": 276,
+          "wallSeconds": 276,
+          "payoutBefore": 14,
+          "payoutAfter": 14
+        }
+      ]
+    },
+    {
+      "name": "记录-standard-prism.json",
+      "elapsed": 463,
+      "battles": 28,
+      "turns": 409,
+      "purchases": 24,
+      "floating": [
+        {
+          "stage": 3,
+          "battle": 3,
+          "turn": 8,
+          "enemyHp": 2.6645352591003757e-15,
+          "recordedEnd": 9,
+          "extraCounterDamage": 0
+        }
+      ],
+      "mechanics": {
+        "热冲击": 178,
+        "灰环护盾": 3,
+        "灰环重击": 6,
+        "召唤维修蜂": 9,
+        "维修蜂修复": 9,
+        "维修蜂击破": 9,
+        "核心屏障": 7,
+        "核心过载": 7,
+        "过载脉冲": 34
+      },
+      "claimed": [
+        {
+          "stage": 4,
+          "elapsed": 72,
+          "wallSeconds": 72,
+          "payoutBefore": 3,
+          "payoutAfter": 8
+        },
+        {
+          "stage": 8,
+          "elapsed": 268,
+          "wallSeconds": 268,
+          "payoutBefore": 8,
+          "payoutAfter": 14
+        },
+        {
+          "stage": 12,
+          "elapsed": 463,
+          "wallSeconds": 463,
+          "payoutBefore": 14,
+          "payoutAfter": 14
+        }
+      ]
+    },
+    {
+      "name": "记录-standard-pulse.json",
+      "elapsed": 390,
+      "battles": 25,
+      "turns": 342,
+      "purchases": 22,
+      "floating": [],
+      "mechanics": {
+        "灰环护盾": 3,
+        "灰环重击": 8,
+        "召唤维修蜂": 7,
+        "维修蜂修复": 6,
+        "维修蜂击破": 7,
+        "核心屏障": 5,
+        "核心过载": 5,
+        "过载脉冲": 22
+      },
+      "claimed": [
+        {
+          "stage": 4,
+          "elapsed": 78,
+          "wallSeconds": 78,
+          "payoutBefore": 3,
+          "payoutAfter": 8
+        },
+        {
+          "stage": 8,
+          "elapsed": 249,
+          "wallSeconds": 249,
+          "payoutBefore": 8,
+          "payoutAfter": 14
+        },
+        {
+          "stage": 12,
+          "elapsed": 390,
+          "wallSeconds": 390,
+          "payoutBefore": 14,
+          "payoutAfter": 14
+        }
+      ]
+    },
+    {
+      "name": "记录-standard-stable.json",
+      "elapsed": 560,
+      "battles": 32,
+      "turns": 498,
+      "purchases": 25,
+      "floating": [],
+      "mechanics": {
+        "灰环护盾": 7,
+        "灰环重击": 18,
+        "召唤维修蜂": 9,
+        "维修蜂修复": 9,
+        "维修蜂击破": 9,
+        "核心屏障": 7,
+        "核心过载": 7,
+        "过载脉冲": 32
+      },
+      "claimed": [
+        {
+          "stage": 4,
+          "elapsed": 157,
+          "wallSeconds": 157,
+          "payoutBefore": 3,
+          "payoutAfter": 8
+        },
+        {
+          "stage": 8,
+          "elapsed": 362,
+          "wallSeconds": 362,
+          "payoutBefore": 8,
+          "payoutAfter": 14
+        },
+        {
+          "stage": 12,
+          "elapsed": 560,
+          "wallSeconds": 560,
+          "payoutBefore": 14,
+          "payoutAfter": 14
+        }
+      ]
+    },
+    {
+      "name": "记录-standard-toxin.json",
+      "elapsed": 499,
+      "battles": 30,
+      "turns": 441,
+      "purchases": 24,
+      "floating": [],
+      "mechanics": {
+        "灰环护盾": 5,
+        "灰环重击": 12,
+        "召唤维修蜂": 9,
+        "维修蜂修复": 9,
+        "维修蜂击破": 9,
+        "核心屏障": 6,
+        "核心过载": 6,
+        "过载脉冲": 29
+      },
+      "claimed": [
+        {
+          "stage": 4,
+          "elapsed": 118,
+          "wallSeconds": 118,
+          "payoutBefore": 3,
+          "payoutAfter": 8
+        },
+        {
+          "stage": 8,
+          "elapsed": 327,
+          "wallSeconds": 327,
+          "payoutBefore": 8,
+          "payoutAfter": 14
+        },
+        {
+          "stage": 12,
+          "elapsed": 499,
+          "wallSeconds": 499,
+          "payoutBefore": 14,
+          "payoutAfter": 14
+        }
+      ]
+    }
+  ],
+  "visits": [
+    {
+      "policy": "45秒上线90秒离线",
+      "matched": 30
+    },
+    {
+      "policy": "45秒上线90秒仅补给",
+      "matched": 30
+    }
+  ],
+  "manual": {
+    "cleared": [
+      {
+        "stage": 1,
+        "time": 5,
+        "reward": 18
+      },
+      {
+        "stage": 2,
+        "time": 14,
+        "reward": 24
+      },
+      {
+        "stage": 3,
+        "time": 29,
+        "reward": 32
+      },
+      {
+        "stage": 4,
+        "time": 54,
+        "reward": 56
+      },
+      {
+        "stage": 5,
+        "time": 72,
+        "reward": 38
+      }
+    ],
+    "wallet": {
+      "initial": 16,
+      "passive": 111,
+      "rewards": 174,
+      "spent": 238,
+      "balance": 63
+    },
+    "farmingWins": 3,
+    "claimed": [
+      {
+        "stage": 4,
+        "elapsed": 64,
+        "wallSeconds": 69,
+        "payoutBefore": 3,
+        "payoutAfter": 8
+      }
+    ],
+    "equipment": [
+      {
+        "id": "arc",
+        "slot": "weapon",
+        "name": "拾荒脉冲炮",
+        "unlock": 2,
+        "detail": "每级物理伤害 +6",
+        "level": 2,
+        "max": 5,
+        "parts": 8,
+        "crystals": 1,
+        "equipped": true
+      }
+    ]
+  },
+  "correction": {
+    "stage6": {
+      "original": 16,
+      "corrected": 15
+    },
+    "total": {
+      "original": 454,
+      "corrected": 453
+    }
+  },
+  "detection": [
+    {
+      "label": "购买总花费",
+      "actual": 1743,
+      "expected": 1744
+    },
+    {
+      "label": "第1笔强化 价格",
+      "actual": 29,
+      "expected": 28
+    },
+    {
+      "label": "第1笔强化 余额",
+      "actual": 12,
+      "expected": 11
+    },
+    {
+      "label": "第1关 / 战斗1 第1秒 damage",
+      "actual": 14,
+      "expected": 13
+    }
+  ],
+  "browser": {
+    "directImport": true,
+    "legacyProjectRetained": true,
+    "invalidVersionRejected": true,
+    "correctionRoundTrip": 453
+  }
+}

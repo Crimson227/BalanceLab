@@ -1,0 +1,13 @@
+{
+  "count": 10000,
+  "workers": 4,
+  "seconds": 5.983328125,
+  "per_second": 1671.3106470322484,
+  "mean": 644.552994,
+  "p95": 766.4730000000001,
+  "python": "3.9.6",
+  "node": "v22.23.5",
+  "system": "Darwin",
+  "arch": "arm64",
+  "sha256": "a8ce952f9704805f7e79c96a27cc49a6d80b4426ce71882180bef7ffca2d1cfd"
+}
