@@ -1,6 +1,6 @@
 """Ordered, bounded JSONL bridge. Each Node process owns one native VM."""
 
-import json, subprocess, threading
+import json, os, subprocess, threading
 from concurrent.futures import ThreadPoolExecutor
 
 
@@ -13,7 +13,9 @@ class Pool:
     def send(self, jobs):
         if not hasattr(self.local, "child"):
             p = subprocess.Popen(
-                ["node", "worker.cjs"],
+                [os.environ.get("BALANCE_NODE", "node"), "worker.cjs"],
+                env={**os.environ, "ELECTRON_RUN_AS_NODE": "1"} if "BALANCE_NODE" in os.environ else None,
+                encoding="utf-8",
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 text=True,

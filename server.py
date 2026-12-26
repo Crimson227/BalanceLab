@@ -1,11 +1,11 @@
-import json, re, sys, uuid, webbrowser
+import json, os, re, sys, uuid, webbrowser
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from concurrent.futures import ThreadPoolExecutor
 from lab import validate, run
 
-local = Path("local")
-local.mkdir(exist_ok=True)
+local = Path(os.environ.get("BALANCE_DATA", "local"))
+local.mkdir(parents=True, exist_ok=True)
 queue = ThreadPoolExecutor(1)
 tasks = {}
 
@@ -43,7 +43,34 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def translate_path(self, path):
+        if re.fullmatch(r"/local/[a-z0-9]+\.(json|csv)", path):
+            return str(local / Path(path).name)
+        return super().translate_path(path)
+
     def do_GET(self):
+        report = re.fullmatch(r"/reports/(local|runs)/([a-z0-9]+)\.pdf", self.path)
+        if report:
+            folder, key = report.groups()
+            if folder == "runs" and key not in {"robust","icejoint","icebatch","meridian","snake","workshop"}:
+                return self.send_error(404)
+            source = (local if folder == "local" else Path("runs")) / (key + ".json")
+            if not source.is_file():
+                return self.send_error(404)
+            try:
+                from report_pdf import render_pdf
+                data = render_pdf(json.loads(source.read_text(encoding="utf8")), key)
+            except (ValueError, KeyError, TypeError, OSError, ImportError) as exc:
+                return self.respond({"error": "报告生成失败 · "+str(exc)}, 500)
+            self.send_response(200)
+            self.send_header("Content-Type","application/pdf")
+            self.send_header("Content-Disposition", f'attachment; filename="BalanceLab-{key}.pdf"')
+            self.send_header("Content-Length",str(len(data)))
+            self.send_header("Cache-Control","no-store")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(data)
+            return
         if self.path == "/api/tasks":
             return self.respond(
                 {
@@ -96,8 +123,9 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
-    url = "http://127.0.0.1:8765/"
+    port = int(os.environ.get("BALANCE_PORT", "8765"))
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    url = f"http://127.0.0.1:{server.server_port}/"
     print(url, flush=True)
     if "--open" in sys.argv:
         webbrowser.open(url)

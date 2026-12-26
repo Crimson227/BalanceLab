@@ -7,6 +7,19 @@ def config(name):
 
 
 class TestLab(unittest.TestCase):
+    def test_clock_modes(self):
+        from lab import target_gap, check_routes
+        for mode, expected in [("exact",[1,0,1]), ("max",[0,0,1]), ("min",[1,0,0]), ("range",[0,0,1])]:
+            c = dict(config("icejoint"), clockMode=mode, clockLower=2)
+            validate(c)
+            self.assertEqual([target_gap(c, "clock", x, 3) for x in (2,3,4)], expected)
+            self.assertEqual(target_gap(c, "wallet", 2, 3), 1)
+        self.assertEqual(target_gap(c, "clock", 1, 3), 1)
+        with self.assertRaises(ValueError):
+            validate(dict(c, clockLower=9))
+        with self.assertRaisesRegex(ValueError, "第 3 关.*金币不足"):
+            check_routes(dict(failed=[dict(policy="daily", highest=2, seed=3, status="funding_blocked")]), "测试")
+
     def test_front(self):
         a = [
             dict(loss=x, valid=i != 3)
@@ -129,3 +142,13 @@ class TestLab(unittest.TestCase):
         self.assertGreater(
             r["chosen"]["metrics"]["length"], r["baseline"]["metrics"]["length"]
         )
+
+    def test_offline_reports(self):
+        from report_pdf import render_pdf
+        for case in ("robust", "snake", "icejoint", "icebatch", "meridian", "workshop"):
+            with self.subTest(case=case):
+                data = json.loads(Path(f"runs/{case}.json").read_text(encoding="utf-8"))
+                pdf = render_pdf(data, case)
+                self.assertTrue(pdf.startswith(b"%PDF-"))
+                self.assertIn(b"/FontFile2", pdf)
+                self.assertIn(b"/Count 1" if case == "icebatch" else b"/Count 2", pdf)

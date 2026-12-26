@@ -660,3 +660,5 @@ header > div {
   #knobs input,#body input {font-size:16px;min-height:44px}
   #knobs label,#hold label {min-height:44px}
 }
+
+#lowerBox[hidden] { display: none; }

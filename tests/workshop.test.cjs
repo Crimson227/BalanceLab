@@ -234,7 +234,7 @@ test('重复消耗同一状态时在计算前提示规则错误', () => {
 function makeFolderCheck() {
   const ctx={ConnectedCore:Core,CONNECTED_EXAMPLE:ruins(),structuredClone,TextDecoder,self:{},
     load:name=>{assert.equal(name,'./子午线.cjs');return Meridian;}};
-  return vm.runInNewContext(['connected-v2-editor.js','connected-intake.js','connected-folder-check.js']
+  return vm.runInNewContext(['connected-v2-editor.js','vendor/js-yaml.min.js','engine-resources.js','connected-intake.js','connected-folder-check.js']
     .map(source).join('\n')+'\n(file,sheets,links)=>folderCheck({file,sheets,links,base:ConnectedV2.blank()})',ctx);
 }
 const folderFile=x=>new File([JSON.stringify(x)],'config.json');
@@ -361,6 +361,8 @@ test('五份来源联动按逐关原值推关，更新后重算，冲突时保�
   assert.match(single.summary,/获胜 · 3 秒/);
   const before=await join(components);
   assert.equal(before.metrics['平均通关耗时'],'13 秒');
+  assert.equal(before.stageTimes.length,3);
+  assert.equal(before.stageTimes[2],6);
   assert.equal(before.coverage.recognized,15);
   assert.equal(before.coverage.used,14);
   assert.equal(before.overridden.length,1);
@@ -388,4 +390,18 @@ test('同目录的不同项目编号和版本不允许混合试算',async()=>{
   assert.match((await check(null,null,[p,e])).summary,/项目编号冲突/);
   const e2=await fragment('enemy.json',{...stats.enemy,projectId:'alpha',version:'2'});
   assert.match((await check(null,null,[p,e2])).summary,/版本冲突/);
+});
+
+test('Unity 和 Godot 只读资源可以关联试算，不执行表达式',async()=>{
+ const check=makeFolderCheck();
+ const unity='%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!114 &11400000\nMonoBehaviour:\n  m_Name: Player\n  m_Script: {fileID: 115}\n  hp: 100\n  attack: 10\n  attackIntervalMs: 1000';
+ const godot='[gd_resource type="Resource" format=3]\n[resource]\nscript = ExtResource("1")\nhp = 30\natk = 5\nattacks_per_second = 1';
+ const read=(name,text)=>check(new File([text],name));
+ const links=await Promise.all([['player.asset',unity],['enemy.tres',godot]].map(async([path,t])=>({path,parts:(await read(path,t)).parts})));
+ const result=await check(null,null,links);
+ assert.equal(result.metrics['战斗用时'],'3 秒');
+ await assert.rejects(read('enemy.tres',godot+'\nevasion = calculate()'),/无法静态读取/);
+ await assert.rejects(read('player.asset',unity+'\n  hp: 200'),/duplicat/i);
+ await assert.rejects(read('player.asset','\0abc'),/二进制/);
+ await assert.rejects(read('player.asset',unity+'\n  stats: {fileID: 213}'),/引用/);
 });

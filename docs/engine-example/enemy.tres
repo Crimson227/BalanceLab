@@ -1,0 +1,6 @@
+[gd_resource type="Resource" format=3]
+
+[resource]
+hp = 30
+atk = 5
+attacks_per_second = 1

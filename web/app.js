@@ -570,7 +570,7 @@ async function load(key) {
   const next = await get('/' + (builtin ? 'runs' : 'local') + '/' + key + '.json');
   if (next.config.batch) {
     el('history').value = historyKey;
-    showBatch(next);
+    showBatch(next, key);
     return;
   }
   R = next;
@@ -611,12 +611,42 @@ async function load(key) {
   el('export').onclick = exportReport;
   render();
 }
+async function exportPdf(key, trigger) {
+  const title = trigger.textContent;
+  trigger.disabled = true;
+  trigger.textContent = '正在生成 PDF…';
+  try {
+    const source = Object.hasOwn(names, key) ? 'runs' : 'local';
+    const response = await fetch('/reports/' + source + '/' + key + '.pdf');
+    if (!response.ok) throw Error('无法生成 PDF，请确认本地服务已更新并已安装报告依赖。');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(await response.blob());
+    link.download = 'BalanceLab-' + key + '.pdf';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  } catch (error) {
+    notice(error.message);
+    if (trigger.closest('dialog')) {
+      let msg = el('pdfError');
+      if (!msg) {
+        msg = document.createElement('p');
+        msg.id = 'pdfError';
+        trigger.parentElement.after(msg);
+      }
+      msg.textContent = error.message;
+    }
+  } finally {
+    trigger.disabled = false;
+    trigger.textContent = title;
+  }
+}
 function exportReport() {
   modal(
     '导出实验报告',
-    '<div class="bar"><button id="json">完整 JSON</button><button id="csv">曲线 CSV</button><button id="config">实验配置</button><button id="md">分析报告 Markdown</button></div>',
+    '<div class="bar"><button class="primary" id="pdf">可视化报告 PDF</button><button id="json">完整 JSON</button><button id="csv">曲线 CSV</button><button id="config">实验配置</button><button id="md">分析报告 Markdown</button></div>',
   );
   const file = 'BalanceLab-' + historyKey;
+  el('pdf').onclick = e => exportPdf(historyKey, e.currentTarget);
   el('json').onclick = () => save(R, file + '.json');
   el('config').onclick = () => save(C, file + '-config.json');
   el('csv').onclick = () =>
@@ -725,6 +755,8 @@ function edit(initial = C) {
       for (const [k, v] of Object.entries(rest[key])) {
         const name = document.createElement('span');
         name.textContent = label(k);
+        if (key === 'objectives' && k === 'clock' && rest.clockMode)
+          name.textContent += ' · ' + ({max:'上限',min:'下限',range:'上限（下限 '+rest.clockLower+' 秒）',exact:'期望值'})[rest.clockMode];
         grid.append(name);
         for (const i of [0, 1]) {
           const input = document.createElement('input');
@@ -1101,9 +1133,9 @@ function batchDialog() {
 async function loadBatch(key) {
   const r = await get('/local/' + key + '.json');
   if (r.config.projectId) localStorage.setItem('lab-batch:' + r.config.projectId, key);
-  showBatch(r);
+  showBatch(r, key);
 }
-function showBatch(r) {
+function showBatch(r, key) {
   const c = r.config;
   modal(
     '整体检查 · 批量仿真结果',
@@ -1124,9 +1156,10 @@ function showBatch(r) {
           fmt(g.maxGap),
         ]),
       ) +
-      '<p>时间只统计通关路线。P50 是中位数，P90 表示九成通关路线在该时间内完成。战斗胜率不含中断场次。</p><div class="bar"><button id="batchExport">导出逐条记录</button><button class="primary" id="batchSolve">查看解决方案</button></div>',
+      '<p>时间只统计通关路线。P50 是中位数，P90 表示九成通关路线在该时间内完成。战斗胜率不含中断场次。</p><div class="bar"><button id="batchPdf">导出 PDF</button><button id="batchExport">导出逐条记录</button><button class="primary" id="batchSolve">查看解决方案</button></div>',
   );
   el('batchName').textContent = c.model.name;
+  el('batchPdf').onclick = e => exportPdf(key, e.currentTarget);
   el('batchExport').onclick = () => save(r, 'BalanceLab-batch.json');
   el('batchSolve').hidden = !c.projectId || workspace().projectId() !== c.projectId;
   el('batchSolve').onclick = () => {
@@ -1156,6 +1189,11 @@ function policyOptions(g, batch) {
     );
   }
 }
+function timeGoal(c) {
+  const t = fmt(c.objectives.clock[0]);
+  if (c.clockMode === 'range') return fmt(c.clockLower)+' – '+t;
+  return (c.clockMode === 'max' ? '≤ ' : c.clockMode === 'min' ? '≥ ' : '接近 ') + t;
+}
 async function guide(source, metrics) {
   const c = await settings(source),
     g = c.model,
@@ -1166,7 +1204,9 @@ async function guide(source, metrics) {
     '解决方案 · 按目标调优',
     `
  <h2 id="name"></h2><p id="base"></p>
- <div class="guided"><label>希望多少秒通关<input id="targetTime" type="number" min="0.001" step="any"></label><label>通关时希望剩多少金币<input id="targetCoins" min="0" step="any" type="number"></label></div>
+ <div class="guided"><label>平均通关时间目标<select id="clockMode"><option value="max">不超过</option><option value="exact">尽量接近</option><option value="min">不少于</option><option value="range">落在区间内</option></select></label>
+ <label id="lowerBox" hidden>下限（秒）<input id="clockLower" type="number" min="0" step="any"></label></div>
+ <div class="guided"><label><span id="clockLabel">上限（秒）</span><input id="targetTime" type="number" min="0.001" step="any"></label><label>通关时希望剩多少金币<input id="targetCoins" min="0" step="any" type="number"></label></div>
  <p id="tip"></p>
  <details open><summary>允许修改的参数 · 倍率 1 表示原值</summary>
  <div id="knobs"><small>名称 / 当前值</small><small>最低倍率</small><small>最高倍率</small></div>
@@ -1191,11 +1231,20 @@ async function guide(source, metrics) {
   el('tip').textContent = demo
     ? '第一关给 10 金币，升级要 11 金币。试试让玩家能在第二关前升一次级。'
     : '默认尝试缩短 10% 用时，保持结余不变。';
-  if (g.goals.maxCompletionSeconds !== null || g.goals.minCompletionSeconds !== null) {
-    if (g.goals.maxCompletionSeconds !== null) el('targetTime').value = g.goals.maxCompletionSeconds;
-    else el('targetTime').value = g.goals.minCompletionSeconds;
-    el('tip').textContent = '已带入项目通关目标，可修改本次试验的期望时间。';
+  const loTime = g.goals.minCompletionSeconds, hiTime = g.goals.maxCompletionSeconds;
+  const mode = el('clockMode');
+  mode.value = hiTime != null ? (loTime != null ? 'range' : 'max') : loTime != null ? 'min' : demo ? 'exact' : 'max';
+  el('clockLower').value = loTime ?? 0;
+  if (hiTime != null || loTime != null) {
+    el('targetTime').value = hiTime ?? loTime;
+    el('tip').textContent = '已带入项目时间目标，只影响本次调优。';
   }
+  mode.onchange = () => {
+    el('lowerBox').hidden = mode.value !== 'range';
+    el('clockLabel').textContent = (({min:'下限',exact:'期望耗时'})[mode.value] || '上限')+'（秒）';
+  };
+  mode.onchange();
+  el('tip').insertAdjacentHTML('afterend','<p>按路线均值评分。满足时间上下限或区间要求后，时间偏差为零。搜索还会权衡金币结余，复测时单独显示时间是否达标。</p>');
   for (const [k, item] of map) {
     const checked = Object.hasOwn(c.ranges, k) && (k !== 'costScale' || g.upgrades.some((u) => u.enabled));
     if (k === 'costScale' && !checked) continue;
@@ -1220,6 +1269,12 @@ async function guide(source, metrics) {
         w = el('targetCoins').valueAsNumber;
       const fail = (msg) => (el('guideError').textContent = msg);
       if (!(t > 0 && w >= 0)) return fail('请输入正数时间和非负金币');
+      d.clockMode = mode.value;
+      delete d.clockLower;
+      if (mode.value === 'range') {
+        d.clockLower = el('clockLower').valueAsNumber;
+        if (!(d.clockLower >= 0 && d.clockLower <= t)) return fail('请填写非负下限，且下限不能高于上限');
+      }
       d.objectives = { clock: [t, Math.max(0.001, time * 0.2)], wallet: [w, Math.max(1, coins * 0.5)] };
       d.ranges = {};
       for (const box of document.querySelectorAll('#knobs input:checked')) {
@@ -1442,12 +1497,19 @@ function connectStudio() {
           ['指标', '目标', '原始', '方案'],
           Object.entries(c.objectives).map(([name, [target]]) => [
             label(name),
-            fmt(target),
+            name === 'clock' ? timeGoal(c) : fmt(target),
             fmt(a[name]),
             fmt(b[name]),
           ]),
         ),
     );
+    if (c.clockMode && c.clockMode !== 'exact' && c.objectives.clock) {
+      const replay = result.checks.unseen[1];
+      const gap = replay.loss[Object.keys(c.objectives).indexOf('clock')];
+      const detail = doc.createElement('p');
+      detail.textContent = '新种子复测 · 平均通关 '+fmt(replay.metrics.clock)+' 秒 · 要求 '+timeGoal(c)+' 秒 · '+(gap === 0 ? '时间达标' : '时间未达标');
+      output.append(detail);
+    }
     if (Object.keys(c.constraints).length)
       output.insertAdjacentHTML(
         'beforeend',
@@ -1516,6 +1578,7 @@ function connectStudio() {
           }
         }),
     );
+    const pdf = button(output, 'labPdf', '导出可视化 PDF', () => exportPdf(key, pdf));
     button(output, 'labDetail', '查看深度分析与导出报告', () => load(key));
     studio.contentWindow.scrollTo(0, 0);
   };

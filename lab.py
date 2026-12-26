@@ -38,6 +38,33 @@ def require(ok, message):
         raise ValueError(message)
 
 
+def target_gap(c, key, value, target):
+    mode = c.get("clockMode", "exact") if key == "clock" else "exact"
+    if mode == "max":
+        return max(0, value - target)
+    if mode == "min":
+        return max(0, target - value)
+    if mode == "range":
+        return max(0, c["clockLower"] - value, value - target)
+    return abs(value - target)
+
+
+def check_routes(result, name):
+    failed = result.get("failed")
+    if not failed:
+        return
+    reasons = dict(budget_exhausted="观察时间用尽，请检查回访间隔和观察时长",
+                   funding_blocked="金币不足且无法继续积累，请检查收入和强化费用",
+                   policy_blocked="购买策略受限，请检查可用强化和购买顺序",
+                   structural_block="强化到顶仍无法获胜，请检查双方属性")
+    row = min(failed, key=lambda x: x["highest"])
+    raise ValueError(
+        f"{name}有 {len(failed)} 条路线未通关，最早停在第 {row['highest']+1} 关"
+        f"（策略 {row['policy']}，编号 {row['seed']}）。"
+        + reasons.get(row.get("status"), "请先用自动修复检查卡点")
+    )
+
+
 def validate(c):
     game = c["game"]
     if c.get("batch"):
@@ -128,6 +155,17 @@ def validate(c):
                 )
 
 
+    mode = c.get("clockMode", "exact")
+    require(mode in ("exact", "max", "min", "range"), "未知时间目标模式")
+    if mode != "exact":
+        require(game == "workshop" and "clock" in c["objectives"], "需要工坊时间目标")
+        target = c["objectives"]["clock"][0]
+        require(target > 0, "时间目标须为正数")
+        if mode == "range":
+            lower = c.get("clockLower")
+            require(type(lower) in (int, float) and 0 <= lower <= target, "通关时间区间无效")
+
+
 def front(trials):
     valid = [t for t in trials if t["valid"]]
     if not valid:
@@ -193,7 +231,7 @@ class Experiment:
         means = {p: mean(x[main] for x in raw if x["policy"] == p) for p in policies}
         metrics["spread"] = max(means.values()) - min(means.values())
         loss = [
-            abs(metrics[k] - target) / scale
+            target_gap(c, k, metrics[k], target) / scale
             for k, (target, scale) in c["objectives"].items()
         ]
         violated = [
@@ -301,10 +339,7 @@ def run(c, progress=lambda i: None):
         ex = Experiment(c, pool)
         default = {k: 1 for k in c["ranges"]}
         baseline = ex.evaluate(default, detail=True)
-        require(
-            "failed" not in baseline,
-            "原项目有路线未通关，请先用自动修复，或延长观察时间",
-        )
+        check_routes(baseline, "原项目")
         trials = ex.search(progress)
         pareto = front(trials)
         require(pareto, "无可行解，请放宽约束或增加预算")
@@ -317,10 +352,8 @@ def run(c, progress=lambda i: None):
                     ex.evaluate(p, ps, c["seed"] + 10000, c["validation"], True)
                     for p in (default, best["params"])
                 ]
-        require(
-            all("failed" not in t for t in checks["unseen"]),
-            "复测有路线未通关，请检查观察时间、回访间隔或缩小调整范围",
-        )
+        for t, name in zip(checks["unseen"], ["原项目复测", "候选方案复测"]):
+            check_routes(t, name)
         effects = {}
         probes = {}
         interactions = []

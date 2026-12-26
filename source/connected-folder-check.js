@@ -42,10 +42,18 @@ const folderCheck = (() => {
     if(saved.length) info.push('已核对 '+saved.length+' 份已存结果的账本与时间线');
     const goals=Object.values(game.goals).some(x=>x!=null);
     let passed=0, battles=0, wins=0, spent=0, worst=null, highest=Infinity;
-    const times=[],stops=new Map();
+    const times=[],stops=new Map(),stageMeans=[];
+    const reasons={funding_blocked:'金币不足且无法继续积累',policy_blocked:'购买策略无法继续',structural_block:'强化到顶仍无法获胜',budget_exhausted:'观察时间用尽'};
     for(const seed of seeds){
       const r=C.run(game,seed,{stageOverrides});
       const complete=r.status==='completed';
+      for(const stage of r.stages){
+        if(stage.passedAt==null)break;
+        const i=stage.stage-1;
+        const total=stageMeans[i]??={sum:0,n:0};
+        total.sum+=number(stage.noProgressSeconds);total.n++;
+      }
+      if(!complete)info.push('编号 '+seed+' · 第 '+(r.highest+1)+' 关 · '+(reasons[r.status]||'未完成'));
       if(complete) times.push(number(r.completionSeconds));
       highest=Math.min(highest,r.highest);
       battles+=r.battles.length;
@@ -73,6 +81,7 @@ const folderCheck = (() => {
     const verdict=!scope.complete?' · 仅检查已建模部分':!goals?'':n===1?(passed?' · 达标':' · 未达目标'):' · 达标 '+passed+' / '+n+' 组';
     info.unshift('已复算 '+n+' / '+n+' 个编号 · 共 '+battles+' 场战斗，胜 '+wins+' 场 · 平均用时只计通关组');
     return {...result(saved.length?'工坊结果':'游戏配置',title+verdict,info,passed<n || !scope.complete),
+      stageTimes:stageMeans.map(x=>x.n===n?Number((x.sum/n).toFixed(4)):null),
       metrics,inputs:projectValues(game),series:[...seeds].sort((a,b)=>a-b).join(','),scope:'试算覆盖 '+n+' / '+n+' 组 · '+scope.label};
   }
 

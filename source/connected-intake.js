@@ -65,6 +65,7 @@ const ConnectedIntake=(()=>{
   return [{name:'JSON',rows}];
  }
  async function readFile(file,XLSX){
+  if(/\.(asset|tres)$/i.test(file.name))return EngineResources.read(file);
   const isJSON=/\.json$/i.test(file.name);
   if(file.size>(isJSON?maxJSONBytes:maxTableBytes))throw Error(isJSON?'文件超过256MB，请减少一次导出的记录':'表格超过15MB，请缩小表格后导入');
   if(isJSON){

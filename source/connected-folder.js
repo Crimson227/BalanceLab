@@ -38,9 +38,13 @@
         </div>
       </div>
       <div id="cfList"></div>
+      <details id="cfHistory" hidden><summary>本机复检记录</summary>
+        <p>最近 20 次有数值变化的复检，保存在此浏览器。断开或重新选择目录后清除。</p>
+        <ol></ol>
+      </details>
       <details id="cfHelp"><summary>能检测哪些数据？</summary>
         <p>工坊项目复算所有试算编号，分别统计通关率与目标达成情况。子午线 3.0 战报核对逐击与账目，重制版 Rules.js 只检查关卡字段和生命变化。同目录和角色、敌人、关卡、强化、经济等子目录可自动关联。请将不同版本分目录存放，重复来源会提示冲突。</p>
-        <p>JSON、Excel、CSV、TSV 可识别双方属性和关卡表。单场估算需要双方生命、物理伤害和带单位的攻速，按工坊默认规则试算，攻击力视为固定物理伤害。Excel 公式使用已保存的值。字段有歧义时点「打开核对」。识别率统计字段匹配比例，关联试算按属性项与关卡列计数。战斗胜率按全部试算中获胜战斗的占比计算。变更对比保留本次连接中最近两次有变化的有效结果。</p>
+        <p>支持 Unity 单对象文本 .asset 与 Godot .tres 的静态属性（每份最多 2 MiB）。不执行脚本或解析外部引用。JSON、Excel、CSV、TSV 可识别双方属性和关卡表。单场估算需要双方生命、物理伤害和带单位的攻速，按工坊默认规则试算，攻击力视为固定物理伤害。Excel 公式使用已保存的值。字段有歧义时点「打开核对」。识别率统计字段匹配比例，关联试算按属性项与关卡列计数。战斗胜率按全部试算中获胜战斗的占比计算。恢复已授权目录时会读取上次有效结果。逐关耗时包含等待，只比较所有编号均已通过的关卡。</p>
         <p>仅在本机只读检查。跳过隐藏目录、依赖和常见工具文件。最多遍历 20,000 项、检查 500 份文件，单份自动检测上限 15 MiB。更大的 JSON 可通过原入口导入。</p>
       </details>
     </div>`);
@@ -101,7 +105,7 @@
   },true);
   const ignored=/^(node_modules|__pycache__|venv|vendor|pods|target|deriveddata|library|temp|obj|coverage|cache)$/i;
   const accepts=name=>!/^([.~]|package(-lock)?\.json$|tsconfig.*\.json$|composer\.json$|manifest\.json$|credentials?\.json$|secrets?\.json$)/i.test(name)
-    && (/\.(json|xlsx?|csv|tsv)$/i.test(name) || /^rules\.js$/i.test(name));
+    && (/\.(json|xlsx?|csv|tsv|asset|tres)$/i.test(name) || /^rules\.js$/i.test(name));
   let session=null, revision=0, saving=Promise.resolve();
   const current=s=>session===s && !s.paused;
   function controls(){
@@ -125,8 +129,34 @@
     indicator.title=text+' · 查看目录检测';
     indicator.classList.toggle('warn',!!(s.paused||s.partial||s.warnings));
   }
+  // Keep compact comparison data only. No File, editor model or combat log is persisted.
+  function checkpoint(s){
+    if(!s.root)return;
+    const entries=[];
+    let budget=2000000;
+    s.truncated=false;
+    for(const item of [...s.groups.values(),...s.cache.values()]){
+      const valid=item.row?.metrics?item.row:item.valid;
+      if(!valid)continue;
+      const {kind,series,inputs,metrics,stageTimes}=valid;
+      const {before,changed,slower}=item;
+      const entry=[itemKey(item),{row:{kind,series,inputs,metrics,stageTimes},before,changed,slower}];
+      const size=JSON.stringify(entry).length;
+      if(size>budget){s.truncated=true;continue;}
+      budget-=size;
+      entries.push(entry);
+    }
+    s.snapshot={entries,latest:[...(s.latest||[])],history:s.history};
+    remember(s);
+  }
+  function historyView(s){
+    const box=by('cfHistory'),list=box.querySelector('ol');
+    list.replaceChildren();
+    box.hidden=!s?.history.length;
+    for(const line of s?.history||[])add(list,'li',line);
+  }
   function remember(s) {
-    const data=s?.root?{root:s.root,paused:s.paused}:null;
+    const data=s?.root?{root:s.root,paused:s.paused,snapshot:s.snapshot}:null;
     saving=saving.then(()=>projectTransaction('readwrite',tx=>{
       const meta=tx.objectStore('meta');
       if(data) meta.put(data,key); else meta.delete(key);
@@ -145,17 +175,21 @@
   function reset(){
     revision++;
     if(session) stop(session);
-    session=null;
+    session=null;historyView(null);
     mode='all';monitorY=0;by('cfSearch').value='';
     by('cfList').replaceChildren();
     by('cfStats').hidden=true;
     status('尚未连接目录');
     controls();
   }
-  function connect(root,files=null,paused=false,persist=true) {
+  function connect(root,files=null,paused=false,persist=true,snapshot=null) {
     reset();
     const name=root?.name || files?.[0]?.webkitRelativePath.split('/')[0] || '所选目录';
     session={name,root,files,paused,cache:new Map(),groups:new Map(),warnings:0};
+    session.snapshot=snapshot;
+    session.saved=new Map(snapshot?.entries||[]);
+    session.latest=new Set(snapshot?.latest||[]);
+    session.history=snapshot?.history||[];
     if(persist) remember(session);
     controls();
     if(paused) status(name+' · 已暂停，点击「继续检测」恢复目录访问');
@@ -291,12 +325,19 @@
     const fields=new Set([...Object.keys(old.inputs||{}),...Object.keys(row.inputs||{})]);
     const changed=[...fields].filter(k=>old.inputs?.[k]!==row.inputs?.[k]);
     const metrics=[...new Set([...Object.keys(old.metrics),...Object.keys(row.metrics)])].some(k=>row.metrics[k]!==old.metrics[k]);
-    if(changed.length || metrics){
+    const slower=[];
+    for(const [i,seconds] of (row.stageTimes||[]).entries()){
+      const was=old.stageTimes?.[i];
+      if(was!=null && seconds!=null && seconds>was)
+        slower.push({stage:i+1,was,seconds,delta:Number((seconds-was).toFixed(4))});
+    }
+    if(changed.length || metrics || slower.length){
+      item.slower=slower.sort((a,b)=>b.delta-a.delta);
       item.fresh=true;item.before=old.metrics;
       item.changed=changed.slice(0,30).map(k=>k+' · '+(old.inputs?.[k]??'无')+' → '+(row.inputs?.[k]??'无'));
       if(changed.length>30)item.changed.push('另有 '+(changed.length-30)+' 项变更');
     }else if(prev?.before){
-      item.before=prev.before;item.changed=prev.changed;
+      item.before=prev.before;item.changed=prev.changed;item.slower=prev.slower;
     }
     return item;
   }
@@ -312,8 +353,8 @@
       if(!current(s))return out;
       const members=group.filter(x=>x.row?.parts?.length).sort((a,b)=>a.path.localeCompare(b.path));
       if(members.length<2)continue;
-      const prior=s.groups.get(path);
-      if(!force && prior?.row?.metrics && prior.members.length===members.length &&
+      const prior=s.groups.get(path)||s.saved.get("group:"+path);
+      if(!force && prior?.row?.metrics && prior.members?.length===members.length &&
           prior.members.every((x,i)=>x===members[i]) && !group.some(x=>x.row?.kind==='未完成'||x.row?.kind==='已跳过')){
         out.set(path,prior);continue;
       }
@@ -360,7 +401,7 @@
     const rows=[...s.cache.values()].filter(x=>x.row);
     const joined=[...s.groups.values()].filter(x=>x.row);
     const resolved=new Set(joined.filter(x=>x.row.metrics).flatMap(x=>x.members));
-    const flagged=x=>!!x.row.warning&&!(resolved.has(x)&&x.row.incomplete);
+    const flagged=x=>!!x.slower?.length || (!!x.row.warning&&!(resolved.has(x)&&x.row.incomplete));
     const changed=x=>!!(x.before||x.difference)&&s.latest?.has(itemKey(x));
     const all=[...joined,...rows];
     s.warnings=all.filter(flagged).length;
@@ -409,6 +450,13 @@
         const compare=add(el,'div',null,'cf-compare cf-wide');
         add(compare,'b',changed(item)?'上次有效结果 → 本次':'历史对比 · 最近两次不同的结果');
         if(item.changed?.length)add(compare,'div',item.changed[0]+(item.changed.length>1?' 等 '+item.changed.length+' 项':''),'cf-input');
+        if(item.slower?.length){
+          const first=item.slower[0];
+          const detail=disclosure(compare,key+':slower',item.slower.length+' 关耗时增加 · 第 '+first.stage+' 关增加最多（+'+first.delta+' 秒）');
+          detail.querySelector('summary').className='worse';
+          add(detail,'div','按相同编号的平均耗时比较，包含等待，只统计两次均全数通过的关卡。','cf-muted');
+          for(const x of item.slower)add(detail,'div','第 '+x.stage+' 关 · '+x.was+' 秒 → '+x.seconds+' 秒（+'+x.delta+' 秒）');
+        }
         const same=[];
         for(const k of new Set([...Object.keys(item.before),...Object.keys(row.metrics)])){
           const v=row.metrics[k]??'—',old=item.before[k]??'—';
@@ -484,7 +532,7 @@
       let checked=0;
       for(const {path,file} of files){
         if(!current(s)) return;
-        const prev=s.cache.get(path);
+        const prev=s.cache.get(path)||s.saved.get("file:"+path);
         const stamp=file.size+':'+file.lastModified;
         if(!force && prev?.stamp===stamp && !prev.retry){ next.set(path,prev);continue; }
         checked++;
@@ -507,16 +555,25 @@
         const batch=[...next.values(),...groups.values()].filter(x=>x.fresh);
         if(batch.length){
           s.latest=new Set(batch.map(itemKey));
+          const lines=batch.slice(0,5).map(x=>{
+            const changes=Object.entries(x.row.metrics||{}).filter(([k,v])=>x.before && v!==x.before[k])
+              .map(([k,v])=>k+' '+(x.before[k]??'—')+' → '+v);
+            return x.path+' · '+(x.difference||changes.slice(0,3).join('，')||x.changed?.[0]||'逐关耗时变化');
+          });
+          s.history=[new Date().toLocaleString('zh-CN')+' · '+batch.length+' 项变化 · '+lines.join(' / ').slice(0,600),...s.history].slice(0,20);
           for(const x of batch)delete x.fresh;
         }
         s.cache=next;s.groups=groups;s.partial=partial;
+        s.saved.clear();
+        checkpoint(s);
+        historyView(s);
         render(s);
       }
       if(checked || removed || force || !s.ready) s.last='最近复检 '+checked+' 份'+(removed?'，移除 '+removed+' 份':'');
       s.ready=true;
       s.time=new Date().toLocaleTimeString('zh-CN');
       status([s.name,s.root?'每 5 秒自动复检':'单次扫描',s.time,s.last,
-        limited?'已达扫描上限，跨文件关联暂停，请缩小目录':'',unreadable?unreadable+' 项无法读取，跨文件关联暂停':'',s.volatile?'仅本次有效':''].filter(Boolean).join(' · '));
+        limited?'已达扫描上限，跨文件关联暂停，请缩小目录':'',unreadable?unreadable+' 项无法读取，跨文件关联暂停':'',s.truncated?'部分结果超过本地对比容量，刷新后无法恢复全部记录':'',s.volatile?'仅本次有效':''].filter(Boolean).join(' · '));
     }catch(e){
       if(current(s)){
         stop(s);
@@ -537,6 +594,6 @@
     if(!saved?.root || token!==revision) return;
     let granted=false;
     try{ granted=await saved.root.queryPermission({mode:'read'})==='granted'; }catch{}
-    if(token===revision) connect(saved.root,null,saved.paused||!granted,false);
+    if(token===revision) connect(saved.root,null,saved.paused||!granted,false,saved.snapshot);
   }).catch(()=>{});
 })();
