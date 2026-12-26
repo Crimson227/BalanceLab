@@ -1,84 +1,88 @@
-# BalanceLab
+# BalanceLab 数值工坊
 
-**A reproducible game balance workbench for testing progression changes against executable game rules.** Configure an experiment, compare competing designs, then replay the selected patch on held-out seeds and strategies.
+**一组参数让玩家更快通关，会不会也让某一关变得更难？** BalanceLab 用游戏的战斗和成长规则模拟推关过程，比较不同调参方案，再换一批未参与搜索的随机种子和升级策略复验，找出哪些关卡受益、哪些关卡反而更难。
 
-[Run locally](docs/OPERATIONS.md) · [中文实验报告](docs/REPORT.md) · [Architecture](docs/ENGINEERING.md) · [Interview guide](docs/INTERVIEW.md) · [Résumé](docs/RESUME.md) · [CI](https://github.com/Crimson227/BalanceLab/actions)
+[本地运行](docs/OPERATIONS.md) · [实验报告](docs/REPORT.md) · [系统架构](docs/ENGINEERING.md) · [面试指南](docs/INTERVIEW.md) · [简历要点](docs/RESUME.md) · [自动化测试](https://github.com/Crimson227/BalanceLab/actions)
 
-![Workshop solution comparison](docs/solutions.png)
+![数值工坊中的调参方案对比](docs/solutions.png)
 
-## What changed in Meridian?
+## 《子午线》调参实验：整体快了，第 22 关却慢了
 
-A search over stages 1–40 produced a candidate that saved **38.81 simulated seconds** on average across **192 paired holdouts**. Stage 22 got **2.52 seconds slower**. That regression is visible in the diagnostics view. A second replay applied the patch only to stages 1–40 and followed each run through stage 460.
+针对前 40 关，工坊搜索出第 122 号候选方案。在 **192 组配对复验**中，这个方案让前 40 关的平均通关时间**缩短了 38.81 秒**。但逐关查看诊断结果时，可以看到**第 22 关反而多用了 2.52 秒**。
 
-| Held-out metric | Shipped rules | Candidate #122 |
+为了观察早期调整对后续关卡的影响，第二轮实验只修改了前 40 关的参数，并将每条路线继续模拟到第 460 关。
+
+| 前 40 关复验指标 | 原版规则 | 候选方案 #122 |
 |---|---:|---:|
-| Mean time to stage 40 clear | 644.58 s | 605.77 s |
-| Mean of each run's slowest stage | 110.00 s | 102.11 s |
-| Fastest-to-slowest policy gap | 184.57 s | 166.26 s |
-| Final unspent coins | 131.00 | 128.99 |
-| Final upgrade rank | 22.67 | 22.67 |
+| 通关前 40 关的平均耗时 | 644.58 秒 | 605.77 秒 |
+| 每条路线中耗时最长的一关，取平均值 | 110.00 秒 | 102.11 秒 |
+| 最快与最慢升级策略的耗时差 | 184.57 秒 | 166.26 秒 |
+| 结束时平均剩余金币 | 131.00 | 128.99 |
+| 结束时平均强化等级 | 22.67 | 22.67 |
 
-[Configuration](configs/robust.json) · [Trials and paired outcomes](runs/robust.json) · [Full campaign follow-up](runs/downstream.json) · [Frame parity](runs/parity.json)
+[实验配置](configs/robust.json) · [搜索记录与配对结果](runs/robust.json) · [460 关全程复验](runs/downstream.json) · [逐帧一致性校验](runs/parity.json)
 
-These numbers describe automated policies in one version of the game. No player or retention data was used.
+以上结果来自特定游戏版本下的自动模拟。实验没有使用真实玩家数据，无法据此判断玩家留存率的变化。
 
-## Quick start
+## 快速开始
 
-Use Python 3.9–3.12 and Node.js 22 with npm. On macOS, double-click **Start.command**. On Linux or macOS, run the following in a checkout.
+准备好 Python 3.9–3.12、Node.js 22 和 npm。macOS 用户可以双击 **Start.command** 启动。Linux 和 macOS 用户也可以在仓库根目录执行：
 
 ```sh
 ./Start.command
 ```
 
-The launcher installs dependencies on first use and opens [localhost](http://127.0.0.1:8765/). Results stay in the local checkout. For Windows and manual installation, see [deployment](docs/OPERATIONS.md).
+首次启动会自动安装依赖并打开[本地工坊](http://127.0.0.1:8765/)。实验结果保存在本地项目目录。Windows 用户及需要手动安装的用户请参阅[部署说明](docs/OPERATIONS.md)。
 
-1. Try **体验目标调优 · 两关冰霜试炼**. Keep the 4-second and 10-coin targets. Choose **开始调优**, then expand **为什么改这些参数？**. Each individual edit takes five seconds. Together they fund an upgrade and cut one second. [Replay configuration](configs/icejoint.json) · [Paired evidence](runs/icejoint.json).
-2. For your own project, use **游戏数据 → 整体检查**. Run the original trace or choose **批量仿真** to measure completion and time quantiles over up to 10,000 routes per policy. [Random damage case](configs/icebatch.json) · [10,000 route records](runs/icebatch.json).
-3. Open **解决方案**. Use **自动修复** to investigate a blocked route, **按目标调优** to select editable parameters and constraints, and **深度分析** to inspect the frontier, held-out results and regressions. Use **另存为调参副本** to retain the original project. **导出报告** offers JSON, CSV and Markdown.
-4. To inspect the separate native game experiment, open **子午线 · 查看 40 关调参实验** from the home page. Select a feasible point under **帕累托前沿** and use **固定参数复验** to replay it.
+### 第一次使用，建议从两关示例开始
 
-![Candidate inspection](docs/frontier.png)
+1. **看懂参数之间的影响。** 在首页展开「内置示例与调参实验」，选择「体验目标调优 · 两关冰霜试炼」。保留 4 秒和 10 金币的默认目标，点击「开始调优」，再展开「为什么改这些参数？」。单独改动其中任一参数，通关都要 5 秒。两项一起调整后，角色刚好有钱购买一次强化，通关时间缩短到 4 秒。[复验配置](configs/icejoint.json) · [配对结果](runs/icejoint.json)
+2. **检查自己的项目。** 进入「游戏数据 → 整体检查」，按原配置运行一次，或选择「批量仿真」查看通关率和耗时分位数。每种策略最多可以模拟 10,000 条路线。[随机伤害示例](configs/icebatch.json) · [一万条路线记录](runs/icebatch.json)
+3. **比较调参方案。** 进入「解决方案」。推关受阻时，用「自动修复」排查卡点。需要控制节奏和收益时，用「按目标调优」选择可调整的参数和约束条件。「深度分析」可以查看帕累托前沿、独立复验结果和表现变差的关卡。选择「另存为调参副本」可保留原项目。「导出报告」支持 JSON、CSV 和 Markdown。
+4. **复验《子午线》的方案。** 在首页展开「内置示例与调参实验」，选择「子午线 · 查看 40 关调参实验」。在「帕累托前沿」中选取一个满足约束的方案，点击「固定参数复验」，用同一组参数重新模拟。
 
-### Watch a local game folder
+![在帕累托前沿中查看候选方案](docs/frontier.png)
 
-Click the persistent directory status to return to the monitor. Filter by warnings or the most recent numerical changes, search for files and fields, and expand each group to inspect its sources.
+### 自动检测游戏目录
 
-Choose **自动检测目录 → 选择游戏目录** in the workshop. Desktop Chrome and Edge can remember a read-only folder handle and check for changes every five seconds while the page is open. Other browsers may offer a single scan. Use **立即复检** to force a refresh, **暂停** to pause, or **断开目录** to forget the folder.
+在首页点击 **自动检测目录 → 选择游戏目录**。桌面版 Chrome 和 Edge 可以记住目录的只读访问授权。页面打开期间，工坊每 5 秒检查一次文件变化，返回编辑界面后仍会继续检测。其他浏览器可能只支持单次扫描。
 
-The scanner runs every configured workshop seed and distinguishes successful clears from target attainment. It checks Meridian 3.0 reports, battle replays, numeric tables (JSON, Excel, CSV, TSV) and static stage arrays in Rules.js. Unrecognized combat fields and conflicting units block estimates. Field coverage counts attributes and stage columns. The scanner never executes game scripts or changes an active project.
+- **查看结果**　点击顶栏的目录状态可返回检测工作区。选择「需关注」定位异常，选择「本次变化」查看最近一次产生数值差异的复检。也可以搜索文件名和字段名，展开每组结果核对来源。
+- **控制检测**　「立即复检」会强制重新扫描。「暂停」会保留当前结果。「断开目录」会清除工坊保存的目录记录。
+- **核对数据**　工坊会按项目配置的所有随机种子分别试算，区分成功通关和达到设计目标。支持《子午线》3.0 战报、战斗回放、JSON、Excel、CSV、TSV 数值表，以及 `Rules.js` 中的静态关卡数组。遇到无法识别的战斗字段或单位冲突时，会停止相关估算。字段识别率按属性项和关卡表列统计。
+- **关联多个文件**　角色、敌人、关卡、强化和经济数据可以放在同一目录或对应的子目录中。关卡表中明确填写的数值优先于敌人模板。不同版本请分目录存放，版本冲突或字段重复时会停止合并。
+- **保留原项目**　扫描只读取本机文件，不执行游戏脚本，也不会覆盖正在编辑的项目。编辑器能准确还原成长曲线时，可点击「另存为项目副本」独立编辑。非线性关卡直接按逐关原值试算。自动估算采用固定物理伤害、随机种子 42 和工坊默认规则。
 
-Keep each version in its own folder. The scanner can combine player, enemy, stages, upgrades and economy inputs in the same folder or corresponding subfolders. Explicit stage values override enemy defaults. Conflicting versions and duplicate fields stop the merge. Use **另存为项目副本** for a separate editable copy when the editor can represent the progression exactly. Nonlinear rows are simulated directly. Automatic estimates use fixed physical damage, seed 42 and workshop defaults.
+工坊会对比本次连接中最近两次有差异的有效结果，展示通关耗时、战斗胜率、最长停滞、首次失败关卡和支出的变化。刷新页面后，对比记录会重置。每次扫描最多遍历 20,000 个目录项、检查 500 份候选文件，单份文件上限为 15 MiB。
 
-The last two distinct valid results in the current connection show changes in clear time, battle win rate, longest stall, first failure and spending. Reloading resets the comparison. Limits are 20,000 entries, 500 candidate files and 15 MiB per file.
-
-## How it works
+## 工作原理
 
 ```mermaid
 flowchart TD
-  UI[Browser workbench] --> API[Local job queue]
-  API --> Study[Optuna study]
-  Study --> Pool[Ordered process pool]
-  Pool --> Native[Meridian native JS]
-  Pool --> Classic[Classic rule engine]
-  Pool --> Snake[Snake encounter model]
-  Native --> Metrics[Per-seed outcomes]
+  UI[浏览器工作台] --> API[本地任务队列]
+  API --> Study[Optuna 参数搜索]
+  Study --> Pool[按顺序汇总结果的进程池]
+  Pool --> Native[子午线原生 JS 逻辑]
+  Pool --> Classic[经典工坊规则引擎]
+  Pool --> Snake[深渊游蛇遭遇模型]
+  Native --> Metrics[各随机种子的模拟结果]
   Classic --> Metrics
   Snake --> Metrics
-  Metrics --> Select[Feasibility and Pareto selection]
-  Select --> Replay[Paired holdouts]
-  Replay --> Evidence[Curves and diagnostics]
-  Native --> Audit[Independent hit replay]
+  Metrics --> Select[约束筛选与帕累托优选]
+  Select --> Replay[独立样本配对复验]
+  Replay --> Evidence[结果曲线与诊断报告]
+  Native --> Audit[独立逐击回放校验]
   Classic --> Audit
 ```
 
-- **Simulation.** Native event stepping, deterministic seed schedules, multiple upgrade policies, explicit session gaps and ordered parallel batches.
-- **Search.** Random search, NSGA-II and multi-objective TPE through Optuna. Hard feasibility filters, normalized target distances and full-dimensional Pareto selection.
-- **Sensitivity.** Candidate-specific endpoint perturbations plus a separate SALib Morris screening over the five-dimensional Meridian box.
-- **Verification.** Nine historical campaigns, a synthetic ledger matrix, a separate combat evaluator and a cross-build Snake comparison. The Classic workspace retains its rule editor, spreadsheets, hit logs, purchase logic and return schedules.
+- **仿真**　按游戏原生事件推进，固定随机种子序列，支持多种强化策略和自定义回访间隔。批量任务并行运行，结果按原顺序汇总。
+- **搜索**　通过 Optuna 运行随机搜索、NSGA-II 和多目标 TPE。先排除不满足硬性约束的方案，再计算归一化后的目标距离，结合所有目标筛选帕累托最优方案。
+- **敏感性分析**　针对单个候选方案，分别将参数调到取值范围的两端，观察结果变化。另用 SALib 的 Morris 方法对《子午线》的五个参数进行全局筛查。
+- **验证**　使用九组历史推关记录、模拟收支校验矩阵、独立战斗计算器和《深渊游蛇》跨版本对照进行验证。经典工坊保留了规则编辑器、表格导入、逐击日志、购买逻辑和回访安排。
 
-## Reproduce the evidence
+## 复现实验
 
-From the repository root, activate the launcher's virtual environment first. The commands below regenerate tracked reports. Use a fresh checkout to keep the original timing records intact.
+在仓库根目录执行以下命令。第一行会激活启动脚本创建的虚拟环境。后续命令会重新生成仓库中的实验报告，建议在新克隆的副本中运行，以保留原始计时记录。
 
 ```sh
 . .venv-lab/bin/activate
@@ -97,8 +101,10 @@ pip install -r requirements-analysis.txt
 python screening.py
 ```
 
-The [10,000-route batch](runs/batch.json) includes process startup, serialization and CSV writes. It does not include optimizer time. The [algorithm comparison](runs/benchmark.json) uses warmed workers and five independent sampler seeds. Reproducing the numerical evidence matters more than matching wall-clock measurements.
+[一万条路线的批量仿真](runs/batch.json)计时包含进程启动、数据序列化和 CSV 写入，不包含优化器耗时。[算法对比实验](runs/benchmark.json)使用预热后的工作进程和五个独立的采样器种子。不同设备的实际耗时会有差异，复现时应优先核对模拟结果。
 
-## Scope and provenance
+## 项目来源与适用范围
 
-BalanceLab incorporates [Idle Balance Workshop](https://github.com/Crimson227/idle-balance-workshop/tree/a4e05625081b9ccaeb04f0e9ff5038a994473ebb), a frozen Mac game logic snapshot and small extracted Snake methods. See [engineering notes](docs/ENGINEERING.md) for precise assumptions, dependencies and limits. Game art, executables and player saves are excluded. Review redistribution rights before making this repository public.
+BalanceLab 集成了[原版数值工坊](https://github.com/Crimson227/idle-balance-workshop/tree/a4e05625081b9ccaeb04f0e9ff5038a994473ebb)、固定版本的 Mac 游戏逻辑快照，以及从《深渊游蛇》中提取的少量方法。具体建模假设、依赖和限制见[工程说明](docs/ENGINEERING.md)。
+
+仓库不包含游戏美术资源、可执行文件或玩家存档。公开发布或再分发前，请确认相关代码和素材的授权范围。
