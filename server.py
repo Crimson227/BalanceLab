@@ -20,7 +20,7 @@ def execute(key, c):
         t.update(status="running")
         result = run(c, update)
         tmp = local / (key + ".tmp")
-        tmp.write_text(json.dumps(result, ensure_ascii=False))
+        tmp.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
         tmp.replace(local / (key + ".json"))
         t.update(status="complete")
     except Exception as e:

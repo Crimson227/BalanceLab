@@ -1,0 +1,45 @@
+name: Windows desktop portable build
+on:
+  push:
+    branches: ['release/windows-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - run: python -m pip install -r requirements.txt pyinstaller==6.22.3
+      - run: npm ci
+      - run: npm test
+      - run: python -m unittest -v
+      - run: python desktop/build_windows.py
+      - name: Extract and test distributed ZIP from directory with spaces and Chinese characters
+        shell: pwsh
+        run: |
+          $verify = Join-Path $env:RUNNER_TEMP '数值工坊 验收'
+          python -c "import zipfile,sys; zipfile.ZipFile('outputs/desktop-windows/BalanceLab-Windows-x64.zip').extractall(sys.argv[1])" $verify
+          node desktop/test_windows.cjs (Join-Path $verify 'BalanceLab')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BalanceLab-Windows-x64
+          path: outputs/desktop-windows/BalanceLab-Windows-x64.zip
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-verification
+          path: outputs/desktop-windows/windows-smoke.png
+          if-no-files-found: ignore
