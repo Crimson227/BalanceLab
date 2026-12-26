@@ -28,6 +28,12 @@ def execute(key, c):
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        # Revalidate both halves of the workshop together on each page load.
+        if self.path in ("/web/index.html", "/web/classic.html", "/web/app.js", "/web/style.css", "/web/parameters.js"):
+            self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     def respond(self, data, status=200):
         body = json.dumps(data, ensure_ascii=False).encode()
         self.send_response(status)

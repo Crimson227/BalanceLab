@@ -16,11 +16,47 @@ const { chromium } = require('playwright-core'),
     await p.goto('http://127.0.0.1:8765/');
     const editor = p.frameLocator('#studio');
     const frameClick = (sel) => editor.locator(sel).click();
-    await editor.locator('#labDemo').waitFor();
+    await editor.locator('#labDemo').waitFor({ state: 'attached' });
     await shot('home');
     await p.setViewportSize({ width: 390, height: 844 });
     await shot('mobile-home');
     await p.setViewportSize({ width: 1440, height: 960 });
+    // Exercise the real worker and polling loop with an isolated origin-private folder.
+    await editor.locator('#cgFolderHome').evaluate(async (button) => {
+      const win = button.ownerDocument.defaultView;
+      const root = await win.navigator.storage.getDirectory();
+      const folder = await root.getDirectoryHandle('fixture', { create: true });
+      win.showDirectoryPicker = async () => folder;
+      const file = await folder.getFileHandle('battle.json', { create: true });
+      const writer = await file.createWritable();
+      await writer.write(JSON.stringify({
+        player: { hp: 100, attack: 10, attackIntervalMs: 1000 },
+        enemy: { hp: 30, atk: 5, attacksPerSecond: 1 },
+      }));
+      await writer.close();
+    });
+    await frameClick('#cgFolderHome');
+    await frameClick('#cfChoose');
+    await editor.locator('#cfList').filter({ hasText: '获胜 · 3 秒' }).waitFor();
+    await frameClick('#cfClose');
+    await editor.locator('#cfIndicator').evaluate(async (button) => {
+      const root = await button.ownerDocument.defaultView.navigator.storage.getDirectory();
+      const folder = await root.getDirectoryHandle('fixture');
+      const file = await folder.getFileHandle('battle.json');
+      const data = JSON.parse(await (await file.getFile()).text());
+      data.player.attack = 100;
+      const writer = await file.createWritable();
+      await writer.write(JSON.stringify(data));
+      await writer.close();
+    });
+    await editor.locator('#cfIndicator').filter({ hasText: '1 项变化' }).waitFor({ timeout: 20000 });
+    await frameClick('#cfIndicator');
+    await frameClick('#cfFilters [data-mode="diff"]');
+    await editor.locator('#cfList').filter({ hasText: '缩短 2 秒' }).waitFor();
+    await frameClick('#cfPause');
+    await frameClick('#cfForget');
+    await frameClick('#cfClose');
+    await frameClick('.cg-quick-links > summary');
     await frameClick('#labDemo');
     await p.waitForSelector('#targetTime');
     assert.equal(await p.inputValue('#targetTime'), '4');

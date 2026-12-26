@@ -39,6 +39,18 @@ The launcher installs dependencies on first use and opens [localhost](http://127
 
 ![Candidate inspection](docs/frontier.png)
 
+### Watch a local game folder
+
+Click the persistent directory status to return to the monitor. Filter by warnings or the most recent numerical changes, search for files and fields, and expand each group to inspect its sources.
+
+Choose **自动检测目录 → 选择游戏目录** in the workshop. Desktop Chrome and Edge can remember a read-only folder handle and check for changes every five seconds while the page is open. Other browsers may offer a single scan. Use **立即复检** to force a refresh, **暂停** to pause, or **断开目录** to forget the folder.
+
+The scanner runs every configured workshop seed and distinguishes successful clears from target attainment. It checks Meridian 3.0 reports, battle replays, numeric tables (JSON, Excel, CSV, TSV) and static stage arrays in Rules.js. Unrecognized combat fields and conflicting units block estimates. Field coverage counts attributes and stage columns. The scanner never executes game scripts or changes an active project.
+
+Keep each version in its own folder. The scanner can combine player, enemy, stages, upgrades and economy inputs in the same folder or corresponding subfolders. Explicit stage values override enemy defaults. Conflicting versions and duplicate fields stop the merge. Use **另存为项目副本** for a separate editable copy when the editor can represent the progression exactly. Nonlinear rows are simulated directly. Automatic estimates use fixed physical damage, seed 42 and workshop defaults.
+
+The last two distinct valid results in the current connection show changes in clear time, battle win rate, longest stall, first failure and spending. Reloading resets the comparison. Limits are 20,000 entries, 500 candidate files and 15 MiB per file.
+
 ## How it works
 
 ```mermaid

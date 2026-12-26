@@ -1321,6 +1321,12 @@ function connectStudio() {
    #connected #labOutput .choices td[data-label]::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted)}
  }
  @media(max-width:600px){#connected #labModes{gap:0}#connected #labModes button{padding:0 8px;font-size:14px}}
+ #connected #labModes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 0;border:0}
+ #connected #labModes button{display:block;text-align:left;padding:12px;border:1px solid var(--line);font-weight:600;white-space:normal}
+ #connected #labModes button[aria-pressed=true]{background:var(--accent-tint);border-color:var(--accent);box-shadow:none}
+ #connected #labModes button:hover{background:var(--bg-subtle)}
+ #connected #labModes small{display:block;color:var(--ink-2);font-size:12px;font-weight:400;margin-top:4px}
+ @media(max-width:600px){#connected #labModes{grid-template-columns:1fr;gap:4px}#connected #labModes button{display:flex;justify-content:space-between;align-items:center;padding:8px}#connected #labModes small{margin:0}}
  #connected #labDemo{color:var(--accent);font-weight:600}
  #connected .cg-top .connected-nav{gap:16px}
  #connected .cg-top .connected-nav button:hover,#connected .cg-quick-links button:hover{transform:scale(1.02)}
@@ -1358,7 +1364,7 @@ function connectStudio() {
   const intro = doc.querySelector('#cgEmpty h2');
   intro.innerHTML = '<span>检查游戏数值</span><span>试出更合适的方案</span>';
   doc.querySelector('.cg-entry-lead > p').textContent =
-    '从已有项目继续，或导入你的游戏数据。第一次使用可以先试试下方的两关示例。';
+    '选择游戏目录，自动复检变动的配置、数值表和战报。也可以导入文件或手动建模。';
   doc.getElementById('cgResultsTab').textContent = '解决方案';
   const sol = doc.getElementById('cgSolutions'),
     bar = doc.getElementById('cgSolBar');
@@ -1391,9 +1397,18 @@ function connectStudio() {
       doc.getElementById('labTune').click();
     };
   });
+  modes.setAttribute('role','group');
+  modes.setAttribute('aria-label','解决方案操作');
+  for (const [id, hint] of [['labRepair','查看卡关与修复建议'],['labTune','设置时间与收益目标'],['labReport','打开上次调优报告']]) {
+    const control = doc.getElementById(id);
+    const caption = doc.createElement('small');
+    caption.textContent = hint;
+    control.append(caption);
+    if(id==='labTune')control.setAttribute('aria-haspopup','dialog');
+  }
   modes.insertAdjacentHTML(
     'afterend',
-    '<p id="labIntro">卡关了，先做整体检查，再查找解决方案。已经能通关，选「按目标调优」调整节奏和收益。</p>',
+    '<p id="labIntro">先做整体检查，再查找卡关原因。已能通关时，可按目标调优，完成后在深度分析中查看参数影响和复测结果。</p>',
   );
   reset();
   original.addEventListener('click', reset);

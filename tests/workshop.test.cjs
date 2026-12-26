@@ -230,3 +230,162 @@ test('重复消耗同一状态时在计算前提示规则错误', () => {
   assert.equal(Core.preflight(game).ready,true);
   Core.assertResultTrace(Core.run(game));
 });
+
+function makeFolderCheck() {
+  const ctx={ConnectedCore:Core,CONNECTED_EXAMPLE:ruins(),structuredClone,TextDecoder,self:{},
+    load:name=>{assert.equal(name,'./子午线.cjs');return Meridian;}};
+  return vm.runInNewContext(['connected-v2-editor.js','connected-intake.js','connected-folder-check.js']
+    .map(source).join('\n')+'\n(file,sheets,links)=>folderCheck({file,sheets,links,base:ConnectedV2.blank()})',ctx);
+}
+const folderFile=x=>new File([JSON.stringify(x)],'config.json');
+
+test('目录检测识别嵌套与平铺属性，缺失单位时停止估算',async()=>{
+  const check=makeFolderCheck();
+  const stats={player:{hp:100,attack:10,attackIntervalMs:1000},enemy:{hp:30,atk:5,attacksPerSecond:1}};
+  assert.match((await check(folderFile(stats))).summary,/获胜 · 3 秒 · 双方剩余生命 85/);
+  const flat={player_hp:100,player_attack:20,player_attack_interval_ms:1000,enemy_hp:30,enemy_atk:5,enemy_attacks_per_second:1};
+  assert.match((await check(folderFile(flat))).summary,/获胜 · 2 秒 · 双方剩余生命 90/);
+  stats.enemy.attackSpeed=1;
+  delete stats.enemy.attacksPerSecond;
+  const missing=await check(folderFile(stats));
+  assert.equal(missing.warning,true);
+  assert.match(missing.details[0],/单位/);
+  assert.equal(await check(folderFile({theme:'blue'})),null);
+  await assert.rejects(()=>check(new File(['{'],'unfinished.json')),/JSON格式有误/);
+});
+
+test('目录检测复算项目目标并核对改动后的战报',async()=>{
+  const check=makeFolderCheck();
+  const trial=structuredClone(ice);
+  trial.goals.maxCompletionSeconds='3';
+  const result=await check(folderFile(trial));
+  assert.match(result.summary,/通关 5 秒 · 未达目标/);
+  const {report}=Meridian.simulate({difficulty:'frontier',protocol:'aegis',strategy:'order',auto:true,offline:true,seed:42,physical:12,supplyRate:1});
+  const good=await check(folderFile(report));
+  assert.match(good.summary,/0 处差异/);
+  report.battles[0].turns[0].damage++;
+  const bad=await check(folderFile(report));
+  assert.equal(bad.warning,true);
+  assert.match(bad.details.join(' '),/damage/);
+});
+
+test('目录检测只读静态关卡，识别断号与非正生命',async()=>{
+  const check=makeFolderCheck();
+  const enemy={stage:1,hp:30,attack:2,interval:1000,reward:1,idle:1};
+  const extra={...enemy,stage:2,hp:60};
+  const src='throw Error("must not run");\nconst setup = '+JSON.stringify({enemies:[enemy]})+
+    ';\nsetup.enemies.push(...'+JSON.stringify([extra])+');';
+  assert.match((await check(new File([src],'Rules.js'))).summary,/2 关 · 0 处异常/);
+  const bad=await check(folderFile({stages:[enemy,{...extra,stage:3,hp:0}]}));
+  assert.match(bad.summary,/2 处异常/);
+  assert.equal(bad.open,false);
+  const sheets=[{name:'备注',rows:[['key','value'],['ui','blue']]},{name:'关卡',rows:[['stage','enemy_hp'],[1,40],[2,50]]}];
+  assert.match((await check(new File([],'data.xlsx'),sheets)).summary,/1 \/ 2 张匹配/);
+});
+
+const folderStats=()=>({player:{hp:100,attack:10,attackIntervalMs:1000},enemy:{hp:30,atk:5,attacksPerSecond:1}});
+test('百分数与绝对值、字段与时间单位冲突时禁止自动计算',async()=>{
+  const check=makeFolderCheck(),stats=folderStats();
+  stats.player.attack='10%';
+  const invalid=await check(folderFile(stats));
+  assert.match(invalid.details[0],/百分数/);
+  assert.equal(invalid.coverage.used,0);
+  const conflict=await check(new File([],'sample.xlsx'),[{name:'混用',rows:[['对象','属性','数值','单位'],['角色','attackIntervalMs',1000,'秒']]}]);
+  assert.match(conflict.details[0],/单位列冲突/);
+  const legal=folderStats();
+  legal.enemy.iceResist='50%';
+  assert.equal((await check(folderFile(legal))).warning,false);
+});
+
+test('关卡表识别中英文护甲和间隔，包含关卡表的 JSON 继续检查角色',async()=>{
+  const check=makeFolderCheck();
+  for(const rows of [[{stage:1,hp:60,armor:-100,interval:0}],[{关卡:1,生命:60,护甲:-100,攻击间隔:0}]]){
+    const report=await check(folderFile(rows));
+    assert.equal(report.warning,true);
+    assert.match(report.summary,/2 处异常/);
+    assert.match(report.details.join(' '),/armor/);
+    assert.match(report.details.join(' '),/interval/);
+  }
+  const mixed=await check(folderFile({player:{hp:-10},stages:[{stage:1,hp:100}]}));
+  assert.match(mixed.summary,/角色生命上限/);
+});
+
+test('未支持的战斗机制必须展示覆盖缺口，禁止给出胜负',async()=>{
+  const check=makeFolderCheck();
+  for(const name of ['dodge','闪避','invincible','未知增伤']){
+    const data=folderStats();
+    data.enemy[name]='100%';
+    const r=await check(folderFile(data));
+    assert.ok(r.warning && !r.metrics);
+    assert.equal(r.coverage.total,7);assert.equal(r.coverage.recognized,6);assert.equal(r.coverage.used,0);
+    assert.ok(r.details.join('').includes(name));
+    assert.doesNotMatch(r.summary,/获胜/);
+  }
+});
+
+test('按全部编号复算，通关和达标分别计数，调整顺序不改变结果',async()=>{
+  const check=makeFolderCheck(),trial=structuredClone(ice);
+  trial.simulation.seeds=[42,43,44,45,46,47,48,49];
+  trial.goals.maxCompletionSeconds='3';
+  trial.player.physicalMin='1';trial.player.physicalMax='10';
+  const r=await check(folderFile(trial));
+  assert.equal(r.metrics['达标组数'],'6 / 8');assert.equal(r.metrics['通关组数'],'8 / 8');
+  assert.equal(r.metrics['平均通关耗时'],'2.875 秒');
+  assert.equal(r.details.filter(line=>line.startsWith('编号 ')).length,8);
+  trial.simulation.seeds.reverse();
+  assert.equal((await check(folderFile(trial))).summary,r.summary);
+});
+
+test('逐击核对忽略对象键顺序，仍能定位实际值或事件顺序变化',async()=>{
+  const check=makeFolderCheck();
+  const replay=Core.replay(Core.run(ice,42),1,1);
+  const reorder=obj=>Array.isArray(obj)?obj.map(reorder):obj&&typeof obj==='object'?
+    Object.fromEntries(Object.entries(obj).reverse().map(([k,v])=>[k,reorder(v)])):obj;
+  const changed=reorder(replay);
+  assert.equal((await check(folderFile(changed))).warning,false);
+  changed.executed.steps.reverse();
+  assert.equal((await check(folderFile(changed))).warning,true);
+  changed.executed.steps.reverse();changed.executed.battle.playerHp='500';
+  assert.equal((await check(folderFile(changed))).warning,true);
+});
+
+test('五份来源联动按逐关原值推关，更新后重算，冲突时保留原文件',async()=>{
+  const check=makeFolderCheck(),stats=folderStats();
+  const stages=[{stage:1,hp:30,reward:10},{stage:2,hp:60,reward:12},{stage:3,hp:90,reward:14}];
+  const source=async(path,data)=>({path,parts:(await check(new File([JSON.stringify(data)],path))).parts});
+  const components=await Promise.all([source('player.json',stats.player),source('enemy.json',stats.enemy),
+    source('stages.json',stages),source('upgrades.json',{physical:{increment:10,maxLevel:1,costBase:10,costStep:0}}),
+    source('economy.json',{initialCoins:0,incomePerSecond:0})]);
+  const join=parts=>check(null,null,parts);
+  const single=await join(components.slice(0,2));
+  assert.match(single.summary,/获胜 · 3 秒/);
+  const before=await join(components);
+  assert.equal(before.metrics['平均通关耗时'],'13 秒');
+  assert.equal(before.coverage.recognized,15);
+  assert.equal(before.coverage.used,14);
+  assert.equal(before.overridden.length,1);
+  assert.match(before.overridden[0],/生命上限/);
+  assert.equal(before.metrics['平均支出'],'10 金币');
+  assert.equal(before.metrics['战斗胜率'],'100%');
+  assert.match(before.metrics['最长停滞'],/第 3 关/);
+  assert.equal(Core.run(before.model).completionSeconds,'13');
+  const conflict=await join([...components,components[0]]);
+  assert.ok(conflict.warning && !conflict.model);assert.match(conflict.summary,/冲突/);
+  stages[2].hp=50;components[2]=await source('stages.json',stages);
+  const nonlinear=await join(components);
+  assert.equal(nonlinear.metrics['平均通关耗时'],'11 秒');assert.equal(nonlinear.model,null);
+  stats.player.attack=20;components[0]=await source('player.json',stats.player);
+  const after=await join(components);
+  assert.equal(after.metrics['平均通关耗时'],'8 秒');
+  assert.equal(before.metrics['平均通关耗时'],'13 秒');
+});
+
+test('同目录的不同项目编号和版本不允许混合试算',async()=>{
+  const check=makeFolderCheck(),stats=folderStats();
+  const fragment=async(path,data)=>({path,parts:(await check(new File([JSON.stringify(data)],path))).parts});
+  const p=await fragment('player.json',{...stats.player,projectId:'alpha',version:'1'});
+  const e=await fragment('enemy.json',{...stats.enemy,projectId:'beta',version:'1'});
+  assert.match((await check(null,null,[p,e])).summary,/项目编号冲突/);
+  const e2=await fragment('enemy.json',{...stats.enemy,projectId:'alpha',version:'2'});
+  assert.match((await check(null,null,[p,e2])).summary,/版本冲突/);
+});

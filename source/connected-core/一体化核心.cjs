@@ -59,6 +59,17 @@ function upgradePrice(v,upgrade,level){
 }
 function run(game,seedOverride,controls={}){
  X.assertScope(game);const {v,behavior:b}=compile(game),seed=seedOverride??game.simulation.seeds[0],budget=v.simulation.observationSeconds,incomeSlots=schedule(b,budget),br=R.config(game)?.behavior,slots=R.actionSchedule(game,incomeSlots,budget),projects=new Map(v.upgrades.map(u=>[u.id,u])),incomeClock=I.create(game,incomeSlots,budget);int(seed,0,4294967295,'试算编号');
+ // A read-only directory preview can supply explicit per-stage stats instead of a linear curve.
+ if(controls.stageOverrides){
+  const rows=controls.stageOverrides;
+  if(!v.multi || !Array.isArray(rows) || rows.length!==v.stages.length)throw Error('逐关数据与总关数不一致');
+  v.stages=v.stages.map((s,i)=>{
+   const row=rows[i];
+   if(row.stage!==i+1)throw Error('关号必须从 1 开始连续排列');
+   return {enemy:N.actor({...s.enemy,...row.enemy},game,'第'+(i+1)+'关敌人'),
+     winReward:row.reward==null?s.winReward:finite(row.reward,0,1e12,'第'+(i+1)+'关奖励')};
+  });
+ }
  let t=Z,coins=v.economy.initialCoins.add(incomeClock.initial),earned=incomeClock.initial,rewards=Z,spent=Z,pointer=0,stage=1,needUpgrade=false,status='budget_exhausted',stopReason=null,firstBlock=null,slotIndex=0,ruleState=null,lastBattleEnd=Z;
  const levels=Object.fromEntries(v.upgrades.map(u=>[u.id,0])),events=[],battles=[],purchases=[],waits=[],visits=[],stageRows=v.stages.map((_,i)=>({stage:i+1,arrival:i?null:Z,passedAt:null,attempts:0,failures:0,combatSeconds:Z,waitingSeconds:Z,walletArrival:i?null:coins,walletClear:null,levelsArrival:i?null:{...levels},levelsClear:null,purchaseCount:0}));
  function emit(kind,data){const limit=Math.min(v.simulation.maxEvents,controls.maxEvents??v.simulation.maxEvents);if(events.length>=limit){const error=Error(controls.maxEvents!==undefined&&controls.maxEvents<=v.simulation.maxEvents?'搜索事件预算耗尽':'超过事件上限，未返回完整结论；请缩短观察期或提高上限');error.code=controls.maxEvents!==undefined&&controls.maxEvents<=v.simulation.maxEvents?'search_event_budget':'event_limit';error.eventsUsed=events.length;throw error;}events.push({kind,sequence:events.length+1,...data});if(coins.cmp(Z)<0||!coins.eq(v.economy.initialCoins.add(earned).add(rewards).sub(spent)))throw Error('金币收支不一致，已停止');}

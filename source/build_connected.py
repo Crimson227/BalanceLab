@@ -17,6 +17,13 @@ main+='const ConnectedValidation=(()=>{'+loader+'return load("./数值验证.cjs
 worker=make_loader(names+meridian_names)+(build/'connected-worker-tail.js').read_text(encoding='utf8')
 main+='const CONNECTED_ATTRS='+json.dumps([f for f in json.loads((build/'attribute-catalog.json').read_text(encoding='utf8'))['fields'] if f['page']=='battle'],ensure_ascii=False)+';\nconst CONNECTED_ICE_EXAMPLE='+json.dumps(json.loads((core/'冰霜手算案例.json').read_text(encoding='utf8')),ensure_ascii=False)+';\n'
 app=(build/'connected-app.js').read_text(encoding='utf8').replace('/*__CONNECTED_WORKSPACE__*/','\n'.join((build/name).read_text(encoding='utf8') for name in ['connected-workspace.js','connected-preflight.js','connected-projects.js','connected-intake-ui.js','connected-sample.js','connected-verification.js','connected-meridian.js']))
+folder_worker = '\n'.join([
+    "const ConnectedCore=load('./一体化核心.cjs');",
+    (build/'connected-intake.js').read_text(encoding='utf8'),
+    (build/'connected-folder-check.js').read_text(encoding='utf8')
+])
+folder_ui = 'const FOLDER_WORKER='+json.dumps(folder_worker,ensure_ascii=False)+';\n'+(build/'connected-folder.js').read_text(encoding='utf8')
+app=app.replace(" document.body.classList.add('connected-active');", folder_ui+"\n document.body.classList.add('connected-active');")
 script=main+'const CONNECTED_WORKER_SOURCE='+json.dumps(worker,ensure_ascii=False)+';\n'+(build/'connected-rules.js').read_text(encoding='utf8')+'\n'+(build/'connected-v2-editor.js').read_text(encoding='utf8')+'\n'+(build/'connected-lookup.js').read_text(encoding='utf8')+'\n'+(build/'connected-intake.js').read_text(encoding='utf8')+'\n'+(build/'connected-charts.js').read_text(encoding='utf8')+'\n'+app
 (build/'connected-bundle.js').write_text(script,encoding='utf8')
 data=json.loads(subprocess.check_output(['node','-e',"const C=require('./一体化核心.cjs'),D=require('./示例.cjs'),fs=require('fs'),vm=require('vm');const g=vm.runInNewContext(fs.readFileSync('../../_构建/connected-v2-editor.js','utf8')+';ConnectedV2.example()',{ConnectedCore:C,CONNECTED_EXAMPLE:D.ruins(),structuredClone});const r=C.run(g,42);console.log(JSON.stringify(r.visits))"],cwd=core,text=True,encoding='utf8'))

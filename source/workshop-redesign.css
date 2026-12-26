@@ -2169,3 +2169,87 @@ body.connected-active #connected > div#cgActionBar.cg-dock-hidden {
     animation: none !important;
   }
 }
+
+/* Keep the primary entry points ahead of examples, even on short screens. */
+#connected #cgEmpty #cgCreate { grid-column:auto; min-height:42px; font-size:13.5px; }
+#connected #cgEmpty #cgHomeImport, #connected #cgFolderHome { grid-column:1/-1; }
+#connected #cgEmpty #cgContinueProject { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block; }
+#connected #cgEmpty #cgContinueProject[hidden] { display:none; }
+#connected #cgEmpty .cg-quick-links { margin:22px 0 0; padding:0; border:0; border-top:1px solid var(--line); }
+#connected #cgEmpty .cg-quick-links summary { cursor:pointer; padding:14px 0; font-weight:600; font-size:14px; }
+#connected #cgEmpty .cg-project-row > div:first-child { min-width:0; overflow-wrap:anywhere; }
+#connected #cgEmpty .cg-project-row p { color:var(--ink-2); }
+@media(max-width:780px){
+  #connected #cgEmpty { padding-top:8px; }
+  #connected #cgEmpty .cg-entry { gap:12px; }
+  #connected #cgEmpty .cg-entry-lead > .actions { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  #connected #cgEmpty .cg-entry-lead > .actions button { padding:9px 6px; }
+  #connected #cgEmpty .cg-quick-links { margin-top:14px; }
+  #connected #cgEmpty .cg-entry-index { padding-top:16px; }
+}
+
+/* Directory workspace. Keep the editor mounted so drafts and scroll position survive. */
+#connected #cgFolder[hidden], #connected #cgFolder [hidden], #connected #cfIndicator[hidden],
+body.connected-active #connected.cf-active > :not(#cgFolder) {display:none!important}
+body.connected-active #connected.cf-active {padding:0 clamp(16px,5vw,72px) 64px}
+body.connected-active #connected.cf-connected:not(.cf-active) {margin-top:36px}
+#connected.cf-connected #cgForm > #cgSample {top:112px}
+#connected #cgTop #cfIndicator {
+  position:absolute; top:100%; left:0; width:100%; display:block;
+  background:var(--bg-subtle); color:var(--ink); font-size:13px; min-height:36px; height:36px;
+  padding:0 18px; border:0; border-block:1px solid var(--line);
+  overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:center;
+}
+#connected #cgTop #cfIndicator::before {content:'●';font-size:10px;margin-right:8px;color:var(--ok)}
+#connected #cgTop #cfIndicator.warn::before {color:var(--accent)}
+#connected #cgTop #cfIndicator:hover {background:var(--bg-hover)}
+#connected #cgFolderMore {margin-top:12px}
+#connected #cgFolder {max-width:1120px;width:100%;margin:0 auto;overflow:visible;font-variant-numeric:tabular-nums}
+#connected #cgFolder .cf-heading {display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;border-bottom:2px solid var(--ink);padding:25px 0 18px}
+#connected #cgFolder h2 {font-size:clamp(23px,3vw,32px);letter-spacing:.01em;margin:0;outline:none}
+#connected #cgFolder .actions {display:flex;gap:8px;flex-wrap:wrap;margin:0 0 0 auto}
+#connected #cgFolder button {font-size:13px;padding:8px 14px;min-height:38px}
+#connected #cgFolder #cfClose,#connected #cgFolder #cfForget {border:0;padding-inline:4px}
+#connected #cgFolder #cfForget {color:var(--accent)}
+#connected #cgFolder p {font-size:14px;line-height:1.8;margin:16px 0;max-width:72ch}
+#connected #cfState,#connected #cfCounts {font-size:13px;line-height:1.65;color:var(--ink-2);overflow-wrap:anywhere}
+#connected #cfState {margin:14px 0 2px}
+#connected #cfStats {position:sticky;top:0;z-index:4;padding:6px 0 12px;background:var(--bg);border-bottom:1px solid var(--ink)}
+#connected .cf-tools,#connected #cfFilters {display:flex;align-items:center;gap:8px}
+#connected .cf-tools {margin-top:10px;flex-wrap:wrap}
+#connected #cfSearch {margin-left:auto;min-width:0;width:clamp(220px,27vw,360px);height:38px;padding:6px 12px;font-size:14px}
+#connected #cfFilters button[aria-pressed=true] {background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#connected #cfList article {padding:18px 12px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;overflow-wrap:anywhere;scroll-margin-top:112px}
+#connected #cfList .cf-wide {grid-column:1/-1}
+#connected #cfList .cf-muted {font-size:13px;color:var(--ink-2);line-height:1.7;overflow-wrap:anywhere}
+#connected #cfList .cf-joined {background:var(--bg-input);border-left:3px solid var(--ink)}
+#connected #cfList .warn {border-left:3px solid var(--accent);background:var(--accent-tint)}
+#connected #cfList strong {font-size:17px;color:var(--ink);line-height:1.65}
+#connected #cfList small {font-size:13px;color:var(--ink-2);display:block;line-height:1.6;margin-bottom:4px}
+#connected #cfList .warn > div > small {color:var(--accent);font-weight:600}
+#connected #cfList .cf-compare {font-size:14px;line-height:1.7;margin:6px 0;border-top:1px solid var(--line);padding:10px 0 0}
+#connected #cfList .cf-input {margin:4px 0 8px;color:var(--ink-2)}
+#connected #cfList .cf-change {display:grid;grid-template-columns:1.2fr 1fr 20px 1fr 1.35fr;gap:10px;align-items:center;border-top:1px solid var(--line);padding:7px 0}
+#connected #cfList .cf-change span:nth-child(2) {text-align:right}
+#connected #cfList .cf-change span:nth-child(4) {font-weight:650}
+#connected #cfList .better {color:var(--ok)}
+#connected #cfList .worse {color:var(--accent)}
+#connected #cfList details,#connected #cfHelp {background:transparent;border:0;padding:0;margin:0;font-size:13px;line-height:1.7}
+#connected #cfList summary,#connected #cfHelp summary {font:inherit;cursor:pointer;padding:5px 0;scroll-margin-top:130px}
+#connected #cfList ul {padding-left:20px;line-height:1.8;margin:5px 0}
+#connected #cgFolder #cfHelp {margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+#connected #cfHelp summary {font-weight:600}
+@media(max-width:820px){
+  #connected #cgFolder .actions {margin-left:0;width:100%}
+  #connected #cfFilters {width:100%}
+  #connected #cfSearch {flex:1}
+  #connected #cgFolder .cf-heading {padding-top:14px}
+  #connected #cfList .cf-change {grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:4px}
+  #connected #cfList .cf-change span:first-child,#connected #cfList .cf-change span:last-child {grid-column:1/-1}
+  #connected #cfList .cf-change span:empty {display:none}
+  #connected #cfList article {grid-template-columns:minmax(0,1fr);padding:14px 10px}
+  #connected #cfList summary {scroll-margin-top:165px}
+  #connected #cgFolder button {padding:7px 9px;min-height:40px}
+  #connected #cfFilters button {flex:1 1 auto;padding-inline:3px}
+}
+@media(max-height:520px){#connected #cfStats{position:static}}

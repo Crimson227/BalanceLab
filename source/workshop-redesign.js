@@ -33,9 +33,9 @@
     const meridianBtn = document.getElementById('cgOpenMeridian');
     const exampleBtn = document.getElementById('cgExample');
     if (!lead.querySelector('.cg-quick-links')) {
-      const quick = document.createElement('div');
+      const quick = document.createElement('details');
       quick.className = 'cg-quick-links';
-      quick.innerHTML = '<h3>快捷入口</h3>';
+      quick.innerHTML = '<summary>内置示例与调参实验</summary><h3>工坊示例</h3>';
       if (meridianBtn) {
         meridianBtn.textContent = '子午线 3.0 战报与远征';
         quick.append(meridianBtn);
@@ -51,11 +51,16 @@
     const leadActions = lead.querySelector(':scope > .actions');
     const createBtn = document.getElementById('cgCreate');
     const continueBtn = document.getElementById('cgContinueProject');
-    if (leadActions && createBtn) {
-      leadActions.prepend(createBtn);
+    const folder = document.getElementById('cgFolderHome');
+    const upload = document.getElementById('cgHomeImport');
+    if (leadActions && createBtn && folder && upload) {
+      lead.querySelector('p').textContent = '选择游戏目录，配置、数值表和战报有变化时自动复检。也可以导入文件或手动建模。';
+      createBtn.classList.remove('primary');
+      createBtn.textContent = '手动验算单场';
+      folder.classList.add('primary');
+      upload.textContent = '导入数值表、项目或战报';
+      leadActions.prepend(continueBtn, folder, upload, createBtn);
     }
-    // Right column IS the live project list, so hide duplicate "继续上次项目" button
-    if (continueBtn) continueBtn.style.display = 'none';
 
     // Replace cluttered right column with "我的项目" directly above the fold!
     index.replaceChildren(recent);
@@ -432,8 +437,9 @@
       const isDirty = (state?.textContent || '').includes('未保存') || sText.includes('撤回');
       const inData = !document.getElementById('cgData')?.hidden;
 
-      // Show bottom dock ONLY when editing data, running/busy, previewing, or holding unsaved changes
-      const dockVisible = inData || isBusy || isPreview || isDirty;
+      // Keep table confirmation accessible even when the project editor is hidden.
+      const inIntake = document.getElementById('cgTableIntake')?.hidden === false;
+      const dockVisible = inIntake || inData || isBusy || isPreview || isDirty;
       bar.classList.toggle('cg-dock-hidden', !dockVisible);
 
       // Sync inline header button labels with real primary state, and hide duplicates when bottom dock is active
@@ -452,7 +458,7 @@
     syncBarVisibility();
     const obs = new MutationObserver(syncBarVisibility);
     obs.observe(bar, { childList: true, subtree: true, attributes: true, characterData: true });
-    for (const id of ['cgEmpty', 'cgData', 'cgSimulation', 'cgResults', 'cgSolutions']) {
+    for (const id of ['cgEmpty', 'cgData', 'cgSimulation', 'cgResults', 'cgSolutions', 'cgTableIntake']) {
       const el = document.getElementById(id);
       if (el) obs.observe(el, { attributes: true, attributeFilter: ['hidden'] });
     }
