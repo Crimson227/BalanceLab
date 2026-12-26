@@ -14,7 +14,7 @@ function fail(message) {
 function openWindow() {
   win = new BrowserWindow({
     title: 'BalanceLab · 数值工坊', width: 1390, height: 900,
-    minWidth: 760, minHeight: 540, backgroundColor: '#08090b',
+    minWidth: 760, minHeight: 540, backgroundColor: '#181819',
     webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true }
   });
   const wc = win.webContents;
@@ -46,7 +46,6 @@ function openWindow() {
   return async () => {
     await shown;
     if (quitting) return;
-    await view.executeJavaScript('window.engineReady?.()').catch(() => {});
     win.setBackgroundColor('#f6f4ee');
     await win.loadURL(url);
     await view.executeJavaScript('window.workshopReady?.()').catch(() => {});

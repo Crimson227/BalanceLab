@@ -12,6 +12,11 @@ const { chromium } = require('playwright-core'),
     await screen.waitFor({state:'detached',timeout:3000});
     await startup.reload();
     assert.equal(await screen.count(), 0);
+    await startup.setViewportSize({width:390,height:844});
+    await startup.goto('about:blank');
+    await startup.goto('http://127.0.0.1:8765/');
+    await screen.waitFor({state:'detached',timeout:6000});
+    await startup.frameLocator('#studio').locator('#cgFolderHome').waitFor({state:'visible',timeout:5000});
     await startup.close();
     const p = await browser.newPage({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce' });
     p.setDefaultTimeout(12000);
