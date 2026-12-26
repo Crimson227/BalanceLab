@@ -7,8 +7,10 @@ os.chdir(root)
 if sys.platform!='darwin' or platform.machine()!='arm64':
     raise SystemExit('Requires an Apple Silicon Mac')
 out=root/'outputs/desktop'
+release=out/'launch' if '--stage' in sys.argv else out
+release.mkdir(exist_ok=True,parents=True)
 out.mkdir(exist_ok=True,parents=True)
-app=out/'BalanceLab.app'
+app=release/'BalanceLab.app'
 version='45.8.2'
 archive=out/f'electron-v{version}-darwin-arm64.zip'
 if not archive.is_file():
@@ -34,12 +36,12 @@ for f in ['LICENSE','LICENSES.chromium.html']:
 info=contents/'Info.plist'
 meta=plistlib.loads(info.read_bytes())
 meta.update(CFBundleDisplayName='BalanceLab',CFBundleName='BalanceLab',CFBundleIdentifier='com.crimson227.balancelab',
-            CFBundleShortVersionString='1.1.0',CFBundleVersion='110',CFBundleExecutable='BalanceLab')
+            CFBundleShortVersionString='1.1.1',CFBundleVersion='111',CFBundleExecutable='BalanceLab')
 info.write_bytes(plistlib.dumps(meta))
 (contents/'MacOS/Electron').rename(contents/'MacOS/BalanceLab')
 (resources/'app').mkdir()
 shutil.copy2('desktop/main.cjs',resources/'app/main.cjs')
-(resources/'app/package.json').write_text(json.dumps({'name':'BalanceLab','version':'1.1.0','main':'main.cjs'}))
+(resources/'app/package.json').write_text(json.dumps({'name':'BalanceLab','version':'1.1.1','main':'main.cjs'}))
 shutil.copytree(out/'bin/BalanceEngine',resources/'BalanceEngine',symlinks=True)
 site=resources/'site'
 for d in ['web','configs','runs','game','source/connected-core']:
@@ -57,4 +59,4 @@ for points in [[(1,22),(10,4),(16,4),(7,22)],[(10,22),(19,4),(25,4),(16,22)],[(1
 icon.save(resources/'electron.icns',format='ICNS')
 run('codesign','--force','--deep','--sign','-',app)
 run('codesign','--verify','--deep','--strict',app)
-run('ditto','-c','-k','--keepParent',app,out/'BalanceLab-Mac-arm64.zip')
+run('ditto','-c','-k','--keepParent',app,release/'BalanceLab-Mac-arm64.zip')

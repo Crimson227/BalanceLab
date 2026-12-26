@@ -4,6 +4,15 @@ const { chromium } = require('playwright-core'),
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
+    const startup = await browser.newPage({ reducedMotion: 'no-preference' });
+    const screen = startup.locator('[aria-label="正在启动数值工坊"]');
+    await startup.goto('http://127.0.0.1:8765/', {waitUntil:'domcontentloaded'});
+    await screen.waitFor({state:'visible',timeout:3000});
+    await startup.keyboard.press('Escape');
+    await screen.waitFor({state:'detached',timeout:3000});
+    await startup.reload();
+    assert.equal(await screen.count(), 0);
+    await startup.close();
     const p = await browser.newPage({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce' });
     p.setDefaultTimeout(12000);
     const errors = [];
@@ -14,6 +23,7 @@ const { chromium } = require('playwright-core'),
       await p.screenshot({ path: 'docs/' + name + '.png', animations: 'disabled' });
     };
     await p.goto('http://127.0.0.1:8765/');
+    assert.equal(await p.locator('[aria-label="正在启动数值工坊"]').count(), 0);
     const editor = p.frameLocator('#studio');
     const frameClick = (sel) => editor.locator(sel).click();
     await editor.locator('#labDemo').waitFor({ state: 'attached' });

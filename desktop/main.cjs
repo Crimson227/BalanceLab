@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, dialog, Menu } = require('electron');
+const { app, BrowserWindow, WebContentsView, dialog, Menu } = require('electron');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -14,7 +14,7 @@ function fail(message) {
 function openWindow() {
   win = new BrowserWindow({
     title: 'BalanceLab · 数值工坊', width: 1390, height: 900,
-    minWidth: 760, minHeight: 540, backgroundColor: '#f6f4ee',
+    minWidth: 760, minHeight: 540, backgroundColor: '#08090b',
     webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true }
   });
   const wc = win.webContents;
@@ -23,7 +23,40 @@ function openWindow() {
   wc.session.on('will-download', (_, item) => {
     item.setSaveDialogOptions({title: '保存文件', defaultPath: path.join(app.getPath('downloads'), path.basename(item.getFilename()))});
   });
-  win.loadURL(url).catch(e => fail(e.message));
+  // Keep the startup layer visible while the local engine and editor load underneath.
+  const layer = new WebContentsView({webPreferences:{sandbox:true,contextIsolation:true}});
+  layer.setBackgroundColor('#00000000');
+  win.contentView.addChildView(layer);
+  const fit = () => {
+    const [width,height] = win.getContentSize();
+    layer.setBounds({x:0,y:0,width,height});
+  };
+  fit();
+  win.on('resize',fit);
+  const view = layer.webContents;
+  const forwardEscape = (event,input) => {
+    if (input.type === 'keyDown' && input.key === 'Escape' && !view.isDestroyed()) {
+      event.preventDefault();
+      view.executeJavaScript("window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))").catch(() => {});
+    }
+  };
+  wc.on('before-input-event',forwardEscape);
+  const shown = view.loadFile(path.join(site,'web','splash.html')).catch(() => {});
+  win.once('closed', () => { if (!view.isDestroyed()) view.close(); });
+  return async () => {
+    await shown;
+    if (quitting) return;
+    await view.executeJavaScript('window.engineReady?.()').catch(() => {});
+    win.setBackgroundColor('#f6f4ee');
+    await win.loadURL(url);
+    await view.executeJavaScript('window.workshopReady?.()').catch(() => {});
+    if (quitting || win.isDestroyed()) return;
+    wc.off('before-input-event',forwardEscape);
+    win.off('resize',fit);
+    win.contentView.removeChildView(layer);
+    view.close();
+    wc.focus();
+  };
 }
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
@@ -36,6 +69,8 @@ else {
       {label:'视图',submenu:[{role:'reload'},{role:'resetZoom'},{role:'zoomIn'},{role:'zoomOut'},{role:'togglefullscreen'}]},
       {role:'windowMenu'}
     ]));
+    const reveal = openWindow();
+    let started = false;
     const data = path.join(app.getPath('userData'), 'local');
     fs.mkdirSync(data,{recursive:true});
     const log = fs.openSync(path.join(app.getPath('userData'),'engine.log'),'a');
@@ -48,7 +83,11 @@ else {
     let output = '';
     engine.stdout.on('data',chunk=>{
       output=(output+chunk).slice(-512);
-      if (!win && output.includes(url)) {clearTimeout(timer);openWindow();}
+      if (!started && output.includes(url)) {
+        started = true;
+        clearTimeout(timer);
+        reveal().catch(e => fail(e.message));
+      }
     });
     engine.on('error',e=>fail(e.message));
     engine.on('exit',()=>fail('计算服务已停止。请检查本机 18765 端口或查看 '+app.getPath('userData')+'/engine.log'));

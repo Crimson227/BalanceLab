@@ -30,7 +30,7 @@ def execute(key, c):
 class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
         # Revalidate both halves of the workshop together on each page load.
-        if self.path in ("/web/index.html", "/web/classic.html", "/web/app.js", "/web/style.css", "/web/parameters.js"):
+        if self.path in ("/web/index.html", "/web/classic.html", "/web/app.js", "/web/style.css", "/web/parameters.js", "/web/splash.js"):
             self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
@@ -83,6 +83,7 @@ class Handler(SimpleHTTPRequestHandler):
         elif self.path in [
             "/",
             "/style.css",
+            "/splash.js",
             "/app.js",
             "/parameters.js",
             "/classic.html",
