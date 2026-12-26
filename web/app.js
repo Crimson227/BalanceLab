@@ -1388,7 +1388,7 @@ function connectStudio() {
  #connected .cg-top .connected-nav button:active{transform:scale(.98)}
  #connected:has(#cgEmpty:not([hidden])) #cgFiles{margin-left:auto}
  #connected #cgEmpty{max-width:1080px;padding-top:clamp(16px,calc(17vh - 78px),108px)}
- #connected #cgEmpty .cg-entry{--gutter:clamp(32px,5vw,74px);grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ #connected #cgEmpty .cg-entry{--gutter:clamp(32px,5vw,74px);gap:0;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
  #connected #cgEmpty .cg-entry-lead{padding:8px var(--gutter) 8px 0;min-width:0}
  #connected #cgEmpty .cg-entry-lead>p,#connected #cgEmpty .cg-entry-lead>.actions{max-width:none}
  #connected #cgEmpty .cg-entry-lead>.actions button{min-height:46px}

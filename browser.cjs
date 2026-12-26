@@ -39,7 +39,7 @@ const { chromium } = require('playwright-core'),
       const demo = await editor.locator('#labDemo').boundingBox();
       assert.ok(demo && demo.x >= right.x && demo.x + demo.width <= width + 1);
       assert.ok(Math.abs(left.x + right.x + right.width - width) < 2, 'Centered at ' + width);
-      if (width > 940) assert.ok(Math.abs(right.x - width/2) < 1);
+      if (width > 940) assert.ok(Math.abs(right.x - width/2) < 1, JSON.stringify({width,left,right}));
       else assert.ok(right.y >= left.y + left.height);
     }
     await p.setViewportSize({width:1440,height:960});
