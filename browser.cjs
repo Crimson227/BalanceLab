@@ -108,6 +108,10 @@ const { chromium } = require('playwright-core'),
     await frameClick('#labRepair');
     await editor.locator('#cgSearchState').waitFor();
     await frameClick('#cgHome');
+    await editor.locator('#cgEmpty').waitFor();
+    if (!(await editor.locator('.cg-quick-links').evaluate((details) => details.open))) {
+      await frameClick('.cg-quick-links > summary');
+    }
     await frameClick('#labNative');
     await p.waitForSelector('#points svg');
     await shot('overview');
