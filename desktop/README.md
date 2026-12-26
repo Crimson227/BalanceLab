@@ -31,3 +31,18 @@ npm ci
 产物位于 `outputs/desktop`。Electron 45.8.2 提供窗口和 Node 子进程。PyInstaller 将仿真后端封装成独立可执行文件。只打包内置实验、规则、静态文件和依赖，不复制个人的 local 目录。
 
 中文字体为 Noto Sans SC（[OFL](../web/fonts/OFL.txt)），Unity 文本解析使用 js-yaml 4.1.1（[MIT](../source/vendor/js-yaml.LICENSE)）。
+
+## Windows x64 便携版
+
+解压 `BalanceLab-Windows-x64.zip` 到任意文件夹，双击 `BalanceLab.exe`。请保留完整目录结构，计算引擎与依赖均随包提供。复用相同的启动动画、数值规则和功能。项目与任务结果保存在当前用户的 AppData 目录内，不随应用目录删除。当前为未签名构建，首次启动时系统可能显示安全提示。
+
+在 Windows x64、64 位 Python 3.11 和 Node.js 22 环境中执行：
+
+```powershell
+python -m pip install -r requirements.txt pyinstaller==6.22.3
+npm ci
+python desktop/build_windows.py
+node desktop/test_windows.cjs outputs/desktop-windows/BalanceLab
+```
+
+安装包位于 `outputs/desktop-windows/BalanceLab-Windows-x64.zip`。

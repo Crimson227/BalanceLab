@@ -1,11 +1,13 @@
 'use strict';
 const { app, BrowserWindow, WebContentsView, dialog, Menu } = require('electron');
-const { spawn } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const path = require('node:path');
 const fs = require('node:fs');
 const url = 'http://127.0.0.1:18765/';
 let engine, win, quitting = false;
 const site = path.join(process.resourcesPath, 'site');
+const windows = process.platform === 'win32';
+if (windows) app.setAppUserModelId('com.crimson227.balancelab');
 function fail(message) {
   if (quitting) return;
   dialog.showErrorBox('BalanceLab 启动失败', message);
@@ -15,6 +17,7 @@ function openWindow() {
   win = new BrowserWindow({
     title: 'BalanceLab · 数值工坊', width: 1390, height: 900,
     minWidth: 760, minHeight: 540, backgroundColor: '#181819',
+    ...(windows ? { icon: path.join(process.resourcesPath, 'BalanceLab.ico') } : {}),
     webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true }
   });
   const wc = win.webContents;
@@ -60,11 +63,17 @@ function openWindow() {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
-  app.on('before-quit', () => { quitting = true; if (engine) engine.kill(); });
+  app.on('before-quit', () => {
+    quitting = true;
+    if (engine && engine.pid && engine.exitCode === null) {
+      if (windows) spawnSync('taskkill', ['/PID', String(engine.pid), '/T', '/F'], {windowsHide:true, stdio:'ignore'});
+      else engine.kill();
+    }
+  });
   app.on('window-all-closed', () => app.quit());
   app.whenReady().then(() => {
     Menu.setApplicationMenu(Menu.buildFromTemplate([
-      { role: 'appMenu' }, { role: 'editMenu' },
+      windows ? {label:'文件',submenu:[{role:'quit',label:'退出'}]} : { role: 'appMenu' }, { role: 'editMenu' },
       {label:'视图',submenu:[{role:'reload'},{role:'resetZoom'},{role:'zoomIn'},{role:'zoomOut'},{role:'togglefullscreen'}]},
       {role:'windowMenu'}
     ]));
@@ -73,7 +82,8 @@ else {
     const data = path.join(app.getPath('userData'), 'local');
     fs.mkdirSync(data,{recursive:true});
     const log = fs.openSync(path.join(app.getPath('userData'),'engine.log'),'a');
-    engine = spawn(path.join(process.resourcesPath,'BalanceEngine','BalanceEngine'),[],{
+    engine = spawn(path.join(process.resourcesPath,'BalanceEngine',windows ? 'BalanceEngine.exe' : 'BalanceEngine'),[],{
+      windowsHide:true,
       cwd:site, env:{...process.env,BALANCE_DATA:data,BALANCE_NODE:process.execPath,BALANCE_PORT:'18765',PYTHONUTF8:'1'},
       stdio:['ignore','pipe',log]
     });

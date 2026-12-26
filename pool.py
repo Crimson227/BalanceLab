@@ -16,6 +16,7 @@ class Pool:
                 [os.environ.get("BALANCE_NODE", "node"), "worker.cjs"],
                 env={**os.environ, "ELECTRON_RUN_AS_NODE": "1"} if "BALANCE_NODE" in os.environ else None,
                 encoding="utf-8",
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 text=True,
