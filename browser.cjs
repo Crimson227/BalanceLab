@@ -32,6 +32,17 @@ const { chromium } = require('playwright-core'),
     const editor = p.frameLocator('#studio');
     const frameClick = (sel) => editor.locator(sel).click();
     await editor.locator('#labDemo').waitFor({ state: 'attached' });
+    for (const width of [2048, 1366, 1024, 941, 940, 768, 390, 320]) {
+      await p.setViewportSize({ width, height: 900 });
+      const left = await editor.locator('.cg-entry-lead').boundingBox();
+      const right = await editor.locator('.cg-home-projects-col').boundingBox();
+      const demo = await editor.locator('#labDemo').boundingBox();
+      assert.ok(demo && demo.x >= right.x && demo.x + demo.width <= width + 1);
+      assert.ok(Math.abs(left.x + right.x + right.width - width) < 2, 'Centered at ' + width);
+      if (width > 940) assert.ok(Math.abs(right.x - width/2) < 1);
+      else assert.ok(right.y >= left.y + left.height);
+    }
+    await p.setViewportSize({width:1440,height:960});
     await shot('home');
     await p.setViewportSize({ width: 390, height: 844 });
     await shot('mobile-home');
@@ -71,7 +82,6 @@ const { chromium } = require('playwright-core'),
     await frameClick('#cfPause');
     await frameClick('#cfForget');
     await frameClick('#cfClose');
-    await frameClick('.cg-quick-links > summary');
     await frameClick('#labDemo');
     await p.waitForSelector('#targetTime');
     assert.equal(await p.inputValue('#targetTime'), '4');

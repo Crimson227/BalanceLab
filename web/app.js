@@ -1382,13 +1382,40 @@ function connectStudio() {
  #connected #labModes button:hover{background:var(--bg-subtle)}
  #connected #labModes small{display:block;color:var(--ink-2);font-size:12px;font-weight:400;margin-top:4px}
  @media(max-width:600px){#connected #labModes{grid-template-columns:1fr;gap:4px}#connected #labModes button{display:flex;justify-content:space-between;align-items:center;padding:8px}#connected #labModes small{margin:0}}
- #connected #labDemo{color:var(--accent);font-weight:600}
  #connected .cg-top .connected-nav{gap:16px}
- #connected .cg-top .connected-nav button:hover,#connected .cg-quick-links button:hover{transform:scale(1.02)}
- #connected .cg-top .connected-nav button:active,#connected .cg-quick-links button:active{transform:scale(.98)}
- #connected .cg-top .connected-nav button,#connected .cg-quick-links button{transition:transform .15s,opacity .15s}
+ #connected .cg-top .connected-nav button{transition:transform .15s,opacity .15s}
+ #connected .cg-top .connected-nav button:hover{transform:scale(1.02)}
+ #connected .cg-top .connected-nav button:active{transform:scale(.98)}
+ #connected:has(#cgEmpty:not([hidden])) #cgFiles{margin-left:auto}
+ #connected #cgEmpty{max-width:1080px;padding-top:clamp(16px,calc(17vh - 78px),108px)}
+ #connected #cgEmpty .cg-entry{--gutter:clamp(32px,5vw,74px);grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ #connected #cgEmpty .cg-entry-lead{padding:8px var(--gutter) 8px 0;min-width:0}
+ #connected #cgEmpty .cg-entry-lead>p,#connected #cgEmpty .cg-entry-lead>.actions{max-width:none}
+ #connected #cgEmpty .cg-entry-lead>.actions button{min-height:46px}
+ #connected #cgEmpty .cg-home-projects-col{padding:8px 0 8px var(--gutter);min-width:0;border-top:none}
+ #connected #cgEmpty .cg-quick-links{max-width:none;margin:16px 0 0;counter-reset:sample}
+ #connected #cgEmpty .cg-quick-links summary{list-style:none;display:flex;align-items:center;justify-content:space-between;font:650 20px/1.4 var(--font-display);color:var(--ink);padding:17px 0 10px}
+ #connected #cgEmpty .cg-quick-links summary::-webkit-details-marker{display:none}
+ #connected #cgEmpty .cg-quick-links summary::after{content:'+';font:18px var(--font-mono);color:var(--ink-2)}
+ #connected #cgEmpty .cg-quick-links[open] summary::after{content:'−'}
+ #connected #cgEmpty .cg-quick-links>button{counter-increment:sample;display:flex;align-items:center;gap:14px;min-height:46px;padding:10px 0;font-size:14px;line-height:1.5;white-space:normal;justify-content:flex-start}
+ #connected #cgEmpty .cg-quick-links>button::before{content:counter(sample,decimal-leading-zero);font:12px var(--font-mono);color:var(--muted)}
+ #connected #cgEmpty .cg-quick-links>button::after{margin-left:auto}
+ #connected #cgEmpty #labDemo{color:var(--accent);font-weight:600}
  @media(max-width:1050px){#connected .cg-top-title{display:none}}
- @media(max-width:780px){#connected .cg-top .connected-nav{gap:4px;overflow:auto}#connected .cg-top .connected-nav button::before{display:none}#connected .cg-top .connected-nav button,#connected .cg-quick-links button{min-height:44px}}
+ @media(max-width:940px){
+   #connected #cgEmpty{max-width:580px;padding-top:14px}
+   #connected #cgEmpty .cg-entry{grid-template-columns:minmax(0,1fr);gap:24px}
+   #connected #cgEmpty .cg-entry-lead{padding:0}
+   #connected #cgEmpty .cg-home-projects-col{padding:20px 0 0;border-left:none;border-top:1px solid var(--line)}
+ }
+ @media(max-width:780px){#connected .cg-top .connected-nav{gap:4px;overflow:auto}#connected .cg-top .connected-nav button{min-height:44px}}
+ @media(max-width:540px){
+   #connected #cgEmpty h2{font-size:clamp(27px,8.6vw,34px)}
+   #connected #cgEmpty .cg-entry-lead>p{margin-bottom:20px}
+   #connected #cgEmpty .cg-project-row{grid-template-columns:minmax(0,1fr);gap:8px}
+   #connected #cgEmpty .cg-project-actions{flex-wrap:wrap}
+ }
  @media(prefers-reduced-motion:reduce){#connected button{transform:none!important;transition:none!important}}`;
   doc.head.append(style);
   const nav = doc.querySelector('.connected-nav'),
@@ -1604,7 +1631,9 @@ function connectStudio() {
       original.click();
       await tuneCurrent();
     });
-    quick.querySelector('h3').after(demo);
+    quick.querySelector('h3').replaceWith(demo);
+    doc.querySelector('.cg-home-projects-col').append(quick);
+    quick.open = true;
     button(quick, 'labNative', '子午线 · 查看 40 关调参实验', () => load('robust'));
     button(quick, 'labSnake', '深渊游蛇 · 查看摄食实验', () => load('snake'));
   }
