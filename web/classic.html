@@ -2329,6 +2329,55 @@ body.connected-active #connected.cf-connected:not(.cf-active) {margin-top:36px}
 }
 @media(max-height:520px){#connected #cfStats{position:static}}
 #connected #cfHistory{margin:16px 0; font-size:14px; overflow-wrap:anywhere} #connected #cfHistory li{padding:8px 0; border-top:1px solid var(--line)}
+
+/* Workspace motion follows the launch mark's 1:2 diagonal. */
+@keyframes cg-enter {
+  from { opacity:.35; translate:-3px 6px; }
+}
+@keyframes cg-rule {
+  from { transform:scaleX(0); }
+}
+@keyframes cg-veil {
+  from { opacity:0; }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  #connected { --cg-ease:cubic-bezier(.2,.75,.25,1); }
+  #connected :is(#cgData,#cgSimulation,#cgResults,#cgSolutions,#cgTableIntake):not([hidden]),
+  #connected #cgEmpty .cg-entry-lead,
+  #connected #cgEmpty .cg-home-projects-col {
+    animation:cg-enter 210ms var(--cg-ease) backwards;
+  }
+  #connected #cgEmpty .cg-home-projects-col { animation-delay:35ms; }
+  #connected dialog[open],
+  #connected .cg-quick-links[open] > :not(summary),
+  #connected .cg-stability-drawer[open] > :not(summary) {
+    animation:cg-enter 165ms var(--cg-ease) backwards;
+  }
+  #connected dialog[open]::backdrop { animation:cg-veil 150ms ease-out; }
+  #connected .cg-top .connected-nav button[aria-current="page"],
+  #connected .cg-subnav button[aria-pressed="true"] {
+    position:relative;
+    border-bottom-color:transparent;
+  }
+  #connected .connected-nav button[aria-current="page"]::after,
+  #connected .cg-subnav button[aria-pressed="true"]::after {
+    content:""; position:absolute; inset:auto 0 -2px; height:2px;
+    background:var(--accent); transform-origin:left;
+    animation:cg-rule 190ms var(--cg-ease);
+  }
+  #connected :is(.actions button,button.primary) {
+    transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease,
+               scale 135ms var(--cg-ease),translate 135ms var(--cg-ease);
+  }
+  #connected :is(.actions button,button.primary):active:enabled {
+    scale:.98; translate:0 1px; transition-duration:65ms;
+  }
+  @media (hover:hover) {
+    #connected .cg-entry-lead > .actions button:hover:enabled:not(:active) { translate:0 -2px; }
+    #connected .cg-wordmark::before { transition:transform 200ms var(--cg-ease); }
+    #connected .cg-wordmark:hover::before { transform:skewX(-26.565deg); }
+  }
+}
 </style></head><body class="growth-page connected-active"><a class="skip-link" href="#workspace">跳到主要内容</a><div class="app-shell"><aside class="sidebar" aria-label="工作台导航"><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 28h30M6 22l8-8 7 4 9-13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M5 22h3m20-17h4v4" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span class="brand-copy"><strong>数值工坊</strong><span>让每次改动有据可查</span></span></a><div class="tool-switch" aria-label="选择工具"></div><nav class="section-nav" aria-label="本页导航"><a href="#start"><span class="nav-index">01</span>推荐与对照</a><a href="#adjustments"><span class="nav-index">02</span>修改设置</a><a href="#results"><span class="nav-index">04</span>本次结果</a><a href="#diagnosis"><span class="nav-index">05</span>卡点与记录</a><a href="#storage"><span class="nav-index">06</span>保存与反馈</a><a href="#attributeFinder"><span class="nav-index">03</span>属性填哪里</a></nav><div class="sidebar-bottom"><span class="local-mark" aria-hidden="true"></span>计算在浏览器完成 · 设置可导出</div></aside><main class="workspace" id="workspace" tabindex="-1">
 <header class="workspace-header"><div><h1>让战斗、升级<br>和过关一起算。</h1><p>同一份游戏数据，查看实际过程，再比较改法。</p></div><figure class="editorial-preview"><svg viewBox="0 0 340 290" width="340" height="290" role="img" aria-label="遗迹守卫五通道示例编号42的实际回访进度"><rect x="38" y="166" width="66" height="84" rx="3" fill="var(--ink,#181a1f)"/><text x="71" y="152" fill="var(--ink,#181a1f)" text-anchor="middle" font-size="22" font-weight="600">24</text><text x="71" y="277" fill="var(--muted,#6f7580)" text-anchor="middle" font-size="13">第1次回访</text><rect x="134" y="78.5" width="66" height="171.5" rx="3" fill="var(--ink,#181a1f)"/><text x="167" y="64.5" fill="var(--ink,#181a1f)" text-anchor="middle" font-size="22" font-weight="600">49</text><text x="167" y="277" fill="var(--muted,#6f7580)" text-anchor="middle" font-size="13">第2次回访</text><rect x="230" y="40" width="66" height="210" rx="3" fill="var(--accent,#b83b2a)"/><text x="263" y="26" fill="var(--ink,#181a1f)" text-anchor="middle" font-size="22" font-weight="600">60</text><text x="263" y="277" fill="var(--muted,#6f7580)" text-anchor="middle" font-size="13">第3次回访</text></svg><figcaption>《遗迹守卫》v2（编号 42）· 0 / 5 / 12 小时回访累计通关</figcaption></figure></header>
 <section id="connected" aria-label="我的游戏数值工作台">
