@@ -21,7 +21,7 @@ function battleSampleKey(input){
 }
 function currentSampleInput(){if(formReady&&by('cgV2Editor'))return sampleInput();if(!ConnectedV2.is(game))throw Error('还没有当前战斗数据');return {format:'multi-exact-battle-v2',game:{types:game.types,mechanisms:game.mechanisms,...(game.ruleLibrary?{ruleLibrary:game.ruleLibrary}:{})},seed:game.simulation.seeds[0],player:game.player,enemy:game.world.enemy,rules:{armorK:effectiveSampleK(game),timeoutSeconds:game.rules.battleTimeoutSeconds}};}
 function staleSample(){if(!sampleResult)return;const stale=sampleOutdated();sampleSection.classList.toggle('cg-sample-stale',stale);by('cgSampleState').textContent=stale?'战斗数据已改，下面是上次算例。请重新计算再核对。':sampleStatusText;}
-function renderSample(input,result){by('cgCalculateSample').textContent='重新测算';const steps=result.steps,step=steps.find(s=>s.attacks.some(a=>a.side===0))||steps.find(s=>s.attacks.length),attacks=step?.attacks.filter(a=>a.side===0),hit=attacks?.[0]||step?.attacks[0];if(!hit){by('cgSampleOutput').innerHTML=battleConclusion(input,result)+'<p>本场没有直接伤害事件，可检查状态、行动与战斗时限。</p>';sampleStatusText='本场使用编号'+input.seed+'，按填写的当前属性计算。';by('cgSampleState').textContent=sampleStatusText;return;}
+function renderSample(input,result){by('cgCalculateSample').textContent='重新测算';const steps=result.steps,step=steps.find(s=>s.attacks.some(a=>a.side===0))||steps.find(s=>s.attacks.length),attacks=step?.attacks.filter(a=>a.side===0),hit=attacks?.[0]||step?.attacks[0];if(!hit){by('cgSampleOutput').innerHTML=battleConclusion(input,result)+'<p>本场没有直接伤害事件，可检查状态、行动与战斗时限。</p>';bindBattlePlot(input,result);sampleStatusText='本场使用编号'+input.seed+'，按填写的当前属性计算。';by('cgSampleState').textContent=sampleStatusText;return;}
  const sum=key=>ConnectedCore.multi.TYPES.reduce((n,t)=>ConnectedCore.offset(n,ConnectedCore.scaled(hit.channels[t]?.[key]||'0','-1')),'0'),g={...input.game,rules:input.rules};
  const mech=input.game.mechanisms,rule=ConnectedCore.rules.config(g),labels=[['本笔原始伤害',sum('raw')]];if(mech.bonuses)labels.push(['增强后',ConnectedCore.fraction(sum('boosted'),hit.criticalMultiplier)]);if(mech.armor&&hit.afterArmorBeforeCritical!==undefined){
   const enhancedTotal=ConnectedCore.fraction(sum('boosted'),hit.criticalMultiplier);
@@ -38,9 +38,10 @@ function renderSample(input,result){by('cgCalculateSample').textContent='重新�
  const hitSummary=by('cgSampleState').textContent;
  sampleStatusText='';by('cgSampleState').textContent='';
  by('cgSampleOutput').innerHTML=battleConclusion(input,result)+'<details><summary>核对第一笔伤害</summary><p class="hit-hint">'+escape(hitSummary)+'</p><ol class="cg-damage-chain">'+labels.map(([name,value])=>'<li><span>'+name+'</span><strong>'+f(value)+'</strong></li>').join('')+'</ol><div class="actions"><button type="button" data-sample-setting="cg-player-physicalMin">修改角色伤害</button><button type="button" data-sample-setting="cg-enemy-hp">修改敌人属性</button><button type="button" data-sample-rules>查看结算规则</button><button type="button" id="cgExportSample">导出这笔算例</button></div><details><summary>查看各类伤害和精确值</summary><p>'+escape(ConnectedCore.rules.describe(g))+'。实际顺序：基础伤害 → 增强 → 按所选顺序计算暴击与物理防御 → 抗性 → 格挡 → 取整 → 护盾 → 扣血。</p><p>本笔尝试伤害 '+f(hit.attempted)+'，实际扣血最多等于目标当时剩余生命；回血、吸血和命中后的效果随后结算。</p><div class="cg-table-scroll" tabindex="0"><table><thead><tr><th>类型</th><th>基础</th><th>增强与暴击（未计防御）</th><th>防御、暴击与抗性结算后</th><th>格挡与取整后</th><th>实际扣血</th></tr></thead><tbody>'+ConnectedCore.multi.TYPES.filter(t=>input.game.types[t]).map(t=>'<tr><th>'+escape(ConnectedCore.multi.NAMES[t])+'</th>'+['raw','boosted','mitigated','final','actualHpLost'].map(k=>'<td>'+escape(hit.channels[t][k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details></details>';
+ bindBattlePlot(input,result);
  by('cgExportSample').onclick=()=>download('当前战斗算例.json',{format:'idle-workshop-battle-sample-1',calculationRevision:ConnectedCore.CALCULATION_REVISION,input,result});
 }
-async function calculateSingleBattle(){if(sampleWorking||busy)return;sampleWorking=true;lock(true);by('cgCalculateSample').disabled=true;by('cgSampleState').textContent='正在按当前规则计算整场战斗…';try{clearFieldErrors();const input=sampleInput(),result=await callWorker({type:'singleBattle',input});sampleFingerprint=battleSampleKey(input);sampleResult={input,result,scope:'singleBattle'};renderSample(input,result);staleSample();sampleSection.scrollIntoView({block:'start',behavior:'instant'});await persistProject();}catch(error){clearSample();by('cgSampleState').textContent=error.message;showFieldError(error);}finally{sampleWorking=false;lock(false);by('cgCalculateSample').disabled=false;}}
+async function calculateSingleBattle(){if(sampleWorking||busy)return;sampleWorking=true;lock(true);by('cgCalculateSample').disabled=true;by('cgSampleState').textContent='正在按当前规则计算整场战斗…';try{clearFieldErrors();const input=sampleInput(),result=await callWorker({type:'singleBattle',input});sampleFingerprint=battleSampleKey(input);sampleResult={input,result,scope:'singleBattle'};renderSample(input,result);staleSample();window.labAudio?.play('done');sampleSection.scrollIntoView({block:'start',behavior:'instant'});await persistProject();}catch(error){window.labAudio?.play('warning');clearSample();by('cgSampleState').textContent=error.message;showFieldError(error);}finally{sampleWorking=false;lock(false);by('cgCalculateSample').disabled=false;}}
 by('cgCalculateSample').onclick=calculateSingleBattle;
 sampleSection.onclick=e=>{const b=e.target.closest('button');if(b?.dataset.sampleSetting){show('data');const firstType=ConnectedCore.multi.TYPES.find(t=>by('cg-player-'+(t==='physical'?'physicalMin':t))),fallback='cg-player-'+(firstType==='physical'?'physicalMin':firstType||'hp'),id=by(b.dataset.sampleSetting)?b.dataset.sampleSetting:fallback;revealField(id);}else if(b?.hasAttribute('data-sample-rules')){show('data');if(by('cgRule-damage-id'))revealField('cgRule-damage-id');else{const summary=by('cgV2Editor')?.querySelector('[data-panel="cgMechanisms"] summary');if(summary){summary.parentElement.open=true;summary.scrollIntoView({block:'center'});summary.focus();}}}};
 const showBeforeSample=show;show=function(view,options){showBeforeSample(view,options);if(['data','simulation'].includes(view)){(view==='data'?by('cgForm'):by('cgSimulation')).prepend(sampleSection);if(view==='simulation'&&game&&!formReady)drawForm(false);}if(view==='data'){refreshCompletion();syncEntryLayout();}};
@@ -75,12 +76,12 @@ function battleConclusion(input,result){
    const lines=start.map((v,i)=>{
      let d='M4 '+y(v);
      for(const p of points)d+='H'+x(p[0])+'V'+y(p[i+1]);
-     return '<g class="bl-team'+i+'"><path d="'+d+'"/><circle cx="296" cy="'+y(end[i])+'" r=".1"/></g>';
+     return '<defs><linearGradient class="bl-team'+i+'" id="wash'+i+'" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".13"/><stop offset="1" stop-color="currentColor" stop-opacity=".01"/></linearGradient></defs><path class="bl-team'+i+'" style="stroke:none;fill:url(#wash'+i+')" d="'+d+'V82H4Z"/><g class="bl-team'+i+'"><circle class="bl-probe" r=".1"/><path d="'+d+'"/><circle cx="296" cy="'+y(end[i])+'" r=".1"/></g>';
    }).join('');
-   graph='<svg viewBox="0 0 300 90" preserveAspectRatio="none" role="img" aria-label="双方生命随时间变化，纵轴从零到'+f(max)+'"><path class="guides" d="M4 6H296 M4 44H296 M4 82H296"/>'+lines+'</svg><div class="bl-axis"><span>0 秒</span><span>'+time(duration)+'</span></div>';
+   graph='<svg viewBox="0 0 300 90" preserveAspectRatio="none" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="'+duration+'" data-max="'+max+'" aria-label="左右方向键查看双方生命随时间变化，纵轴从零到'+f(max)+'"><path class="guides" d="M4 6H296 M4 44H296 M4 82H296"/>'+lines+'<line y1="4" y2="83"/></svg><div class="bl-axis"><span>0 秒</span><span>'+time(duration)+'</span></div>';
  }
  const legend=start.map((v,i)=>'<div class="bl-team'+i+'"><span>'+(i?'敌人':'角色')+'</span><b>'+f(end[i])+'</b> / '+f(v)+'</div>').join('');
- return '<section class="bl-sheet" aria-label="单场战斗结果"><header><strong>'+title+'</strong><b>'+time(duration)+'</b></header><div class="bl-label">剩余生命 / 初始生命</div><div class="bl-legend">'+legend+'</div>'+graph+'<small>试算编号 '+escape(input.seed)+' · 不含经济与离线周期</small></section>';
+ return '<section class="bl-sheet" aria-label="单场战斗结果"><header><strong>'+title+'</strong><b>'+time(duration)+'</b></header><div class="bl-label" aria-live="off">剩余生命 / 初始生命</div><div class="bl-legend" aria-live="off">'+legend+'</div>'+graph+'<small>试算编号 '+escape(input.seed)+' · 不含经济与离线周期</small></section>';
 }
 const entryModePanel=make('nav','cgEntryMode','<p id="cgEntryScope"></p><div class="actions"><button type="button" data-entry-mode="battle">单场战斗</button><button type="button" data-entry-mode="full">完整配置</button></div>');entryModePanel.setAttribute('aria-label','本次检查范围');completionSection.before(entryModePanel);
 const fieldFix=make('div','cgFieldFix');fieldFix.hidden=true;fieldFix.setAttribute('role','alert');by('cgForm').before(fieldFix);
@@ -119,3 +120,49 @@ function restoreSingleBattle(saved){if(!saved?.input||!saved?.result?.battle||!A
 const draftBeforeEntry=formDraft;formDraft=function(){const draft=draftBeforeEntry();if(draft&&sampleResult)draft.battleSample=copy(sampleResult);return draft;};
 const restoreDraftBeforeEntry=restoreFormDraft;restoreFormDraft=function(draft){restoreDraftBeforeEntry(draft);if(draft?.battleSample)restoreSingleBattle(draft.battleSample);syncEntryLayout();};
 const loadBeforeEntry=loadProject;loadProject=function(data){const value=loadBeforeEntry(data);if(data?.battleSample?.result?.battle)restoreSingleBattle(data.battleSample);syncEntryLayout();return value;};
+
+function bindBattlePlot(input,result){
+ const sheet=by('cgSampleOutput').querySelector('.bl-sheet');
+ const svg=sheet?.querySelector('svg');
+ if(!svg)return;
+ const values=sheet.querySelectorAll('.bl-legend b'), label=sheet.querySelector('.bl-label');
+ const cursor=svg.querySelector('line'), dots=svg.querySelectorAll('.bl-probe');
+ const duration=num(result.battle.time),max=Number(svg.dataset.max);
+ const rows=[[0,num(input.player.hp??input.player.maxHp),num(input.enemy.hp??input.enemy.maxHp)],...result.steps.map(s=>[num(s.time),num(s.after[0]),num(s.after[1])]),[duration,num(result.battle.playerHp),num(result.battle.enemyHp)]];
+ let index=rows.length-1;
+ function showAt(i,t,active){
+   index=i;
+   const x=4+292*t/duration;
+   cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);
+   svg.classList.toggle('inspecting',active);
+   label.textContent=active?time(+t.toFixed(2))+' · 当前生命 / 初始生命':'剩余生命 / 初始生命';
+   values.forEach((el,k)=>{
+     const hp=rows[i][k+1];
+     el.textContent=f(hp);
+     dots[k].setAttribute('cx',x);dots[k].setAttribute('cy',82-76*hp/max);
+   });
+   svg.setAttribute('aria-valuenow',t);
+   svg.setAttribute('aria-valuetext',time(t)+'，角色 '+values[0].textContent+'，敌人 '+values[1].textContent);
+ }
+ function inspect(e){
+   const box=svg.getBoundingClientRect(),t=duration*Math.max(0,Math.min(1,((e.clientX-box.left)*300/box.width-4)/292));
+   let l=0,r=rows.length;
+   while(l+1<r){const m=(l+r)>>1;if(rows[m][0]<=t)l=m;else r=m;}
+   showAt(l,t,true);
+ }
+ const reset=()=>showAt(rows.length-1,duration,false);
+ svg.onpointerdown=svg.onpointermove=inspect;
+ svg.onpointerleave=svg.onblur=reset;
+ svg.onkeydown=e=>{
+   if(e.key==='Escape')return reset();
+   const i={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:rows.length-1}[e.key];
+   if(i===undefined)return;
+   e.preventDefault();
+   let next=Math.max(0,Math.min(rows.length-1,i));
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+     while(next>0&&next<rows.length-1&&rows[next][0]===rows[index][0])next+=e.key==='ArrowLeft'?-1:1;
+   }
+   showAt(next,rows[next][0],true);
+ };
+ reset();
+}

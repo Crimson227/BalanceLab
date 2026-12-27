@@ -33,8 +33,9 @@
    if(!compare){baseGame=copy(game);baseRuns=[];candidateRuns=[];rejected=[];}else{const common=copy(baseGame);common.goals=copy(game.goals);common.simulation=copy(game.simulation);if(JSON.stringify(common)!==JSON.stringify(baseGame)){baseGame=common;baseRuns=[];}}
    const batches=compare?[['修改前',baseGame,baseRuns],['修改后',game,candidateRuns=[]]]:[['当前方案',game,baseRuns]];
    for(const[label,cfg,rows]of batches){if(rows.length===cfg.simulation.seeds.length)continue;for(const seed of cfg.simulation.seeds){by('cgProgress').textContent=`${label}：正在模拟编号${seed}，已完成${rows.length}/${cfg.simulation.seeds.length}次。`;try{rows.push(await callWorker({type:'run',game:cfg,seed}));}catch(e){failures.push({label,seed,error:e.message});if(e.message==='已停止')throw e;}}}
-   phase='display';selectedRun=candidateRuns[0]||baseRuns[0]||null;renderResults();show('results');by('cgProgress').textContent=failures.length?'有计算未完成，已保留完成部分和错误记录。':'模拟完成。';notice(failures.length?'计算中断与游戏在观察期内未通关是两回事，请查看中断记录。':'');
+   phase='display';selectedRun=candidateRuns[0]||baseRuns[0]||null;renderResults();show('results');window.labAudio?.play(failures.length?'warning':'done');by('cgProgress').textContent=failures.length?'有计算未完成，已保留完成部分和错误记录。':'模拟完成。';notice(failures.length?'计算中断与游戏在观察期内未通关是两回事，请查看中断记录。':'');
   }catch(e){
+   window.labAudio?.play(e.message==='已停止'?'off':'warning');
    if(phase==='display'){console.error(e);show('results');notice('计算记录已保留，但结果展示出错。可以导出本次完整结果复查：'+e.message,true);return;}
    if(!baseRuns.length&&!candidateRuns.length&&(previous.baseRuns.length||previous.candidateRuns.length)){history.push({type:'unfinished_attempt',game:copy(game),failures:copy(failures)});baseGame=previous.baseGame;baseRuns=previous.baseRuns;candidateRuns=previous.candidateRuns;failures=previous.failures;renderResults();show('results');notice('本次已停止，继续显示上次计算记录；停止的尝试保留在完整导出的历史记录中。');}
    else{renderResults();show('results');notice(e.message==='已停止'?'已停止。已算完的路线和停止记录均保留，未算出的样本不判断设计优劣。':e.message,e.message!=='已停止');}

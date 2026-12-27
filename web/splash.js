@@ -123,6 +123,19 @@
   screen.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:2147483647;background:'+ink;
   document.body.append(screen);
   const start=performance.now();
+  let cue;
+  if(!reduced && (native ? new URLSearchParams(location.search).get('sound')!=='off' : window.labAudio?.enabled)){
+    cue=new Audio('launch.wav');
+    cue.addEventListener('canplay',()=>{
+      if(!cue)return;
+      const elapsed=(performance.now()-start)/1000;
+      if(elapsed>.15)cue.currentTime=Math.min(elapsed,duration);
+      if(elapsed<.45)cue.play().catch(()=>{});
+    },{once:true});
+  }
+  function silence(){
+    if(cue){cue.pause();cue=null;}
+  }
   let ready=false, skipped=reduced, frame, timeout, resolve;
   const done=new Promise(r=>{resolve=r;});
   function paint(now) {
@@ -138,6 +151,7 @@
   }
   const resize=()=>{cancelAnimationFrame(frame);paint(performance.now());};
   function remove() {
+    silence();
     clearTimeout(timeout);
     cancelAnimationFrame(frame);
     window.removeEventListener('resize',resize);
@@ -146,6 +160,7 @@
     resolve();
   }
   function skip() {
+    silence();
     skipped=true;
     if(ready) remove();
     else resize();

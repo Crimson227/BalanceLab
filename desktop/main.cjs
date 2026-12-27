@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, WebContentsView, dialog, Menu } = require('electron');
+const { app, ipcMain, BrowserWindow, WebContentsView, dialog, Menu } = require('electron');
 const { spawn, spawnSync } = require('node:child_process');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -14,11 +14,21 @@ function fail(message) {
   app.quit();
 }
 function openWindow() {
+  const muteFile=path.join(app.getPath('userData'),'audio-muted');
+  const muted=fs.existsSync(muteFile);
+  ipcMain.on('bl-sound',(event,enabled)=>{
+    if(event.sender!==win?.webContents||event.senderFrame?.url!==url||typeof enabled!=='boolean')return;
+    try {
+      if(enabled)fs.rmSync(muteFile,{force:true});
+      else fs.writeFileSync(muteFile,'muted');
+    } catch(error){ console.warn('Sound preference:',error.message); }
+  });
   win = new BrowserWindow({
     title: 'BalanceLab · 数值工坊', width: 1390, height: 900,
     minWidth: 760, minHeight: 540, backgroundColor: '#181819',
     ...(windows ? { icon: path.join(process.resourcesPath, 'BalanceLab.ico') } : {}),
-    webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true }
+    webPreferences: { preload:path.join(site,'web','audio-preload.cjs'),
+      additionalArguments:muted?['--bl-muted']:[], nodeIntegration: false, contextIsolation: true, sandbox: true }
   });
   const wc = win.webContents;
   wc.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -27,7 +37,7 @@ function openWindow() {
     item.setSaveDialogOptions({title: '保存文件', defaultPath: path.join(app.getPath('downloads'), path.basename(item.getFilename()))});
   });
   // Keep the startup layer visible while the local engine and editor load underneath.
-  const layer = new WebContentsView({webPreferences:{sandbox:true,contextIsolation:true}});
+  const layer = new WebContentsView({webPreferences:{sandbox:true,contextIsolation:true,autoplayPolicy:'no-user-gesture-required'}});
   layer.setBackgroundColor('#00000000');
   win.contentView.addChildView(layer);
   const fit = () => {
@@ -44,7 +54,7 @@ function openWindow() {
     }
   };
   wc.on('before-input-event',forwardEscape);
-  const shown = view.loadFile(path.join(site,'web','splash.html')).catch(() => {});
+  const shown = view.loadFile(path.join(site,'web','splash.html'),{query:{sound:muted?'off':'on'}}).catch(() => {});
   win.once('closed', () => { if (!view.isDestroyed()) view.close(); });
   return async () => {
     await shown;

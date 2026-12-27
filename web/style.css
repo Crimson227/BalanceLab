@@ -1,17 +1,17 @@
 :root {
   --bg: #f6f4ee;
   --bg-input: #fffefa;
-  --paper-edge: #dbd6cb;
-  --paper-shadow: 0 2px 4px #38251306, 0 9px 24px -12px #38251323;
-  --control-radius: 7px;
-  --panel-radius: 14px;
+  --paper-edge: #e1ded6;
+  --paper-shadow: 0 1px 2px #30251d09,0 10px 28px -14px #4d382626,inset 0 1px 0 #fff;
+  --control-radius: 11px;
+  --panel-radius: 20px;
   --ink: #1a1917;
   --accent: #b83324;
   --line: #d9d4c7;
   --muted: #7d776b;
   --light: #edeae1;
-  --font-display: "Georgia", "Songti SC", "STSong", serif;
-  --font-sans: "Avenir Next", "Hiragino Sans GB", "PingFang SC", -apple-system, sans-serif;
+  --font-display: "Georgia", "Songti SC", "STSong", "SimSun", serif;
+  --font-sans: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font: 14px var(--font-sans);
   color: var(--ink);
@@ -676,3 +676,6 @@ input:not([type=checkbox]):not([type=radio]):focus-visible, textarea:focus-visib
   box-shadow: 0 0 0 4px #b8332410;
 }
 .panel td { font-variant-numeric: tabular-nums; }
+
+button.primary {color:white;background:linear-gradient(#cb4631,#b83120);border:1px solid #b93624;box-shadow:inset 0 1px #ffffff40,0 2px 4px #a9311c21}
+button.primary:hover:enabled {background:linear-gradient(#d64f39,#bf3725);color:white}

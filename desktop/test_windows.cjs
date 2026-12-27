@@ -15,6 +15,24 @@ const path = require('node:path');
     await editor.locator('#labDemo').waitFor({state:'visible', timeout:30000});
     const errors = [];
     win.on('pageerror', err => errors.push(err.message));
+    assert.equal(await win.evaluate(() => window.desktopAudio?.enabled),true);
+    for (const name of ['launch','controls']) {
+      const response=await win.request.get('http://127.0.0.1:18765/'+name+'.wav');
+      assert.equal(response.status(),200);
+      assert.equal((await response.body()).subarray(0,4).toString(),'RIFF');
+    }
+    await editor.locator('#cgFiles').click();
+    const sound=editor.getByRole('switch',{name:'界面音效'});
+    await sound.click();
+    const mutePath=path.join(await app.evaluate(({app})=>app.getPath('userData')),'audio-muted');
+    const checkMute=async expected=>{
+      for(let i=0;i<50&&fs.existsSync(mutePath)!==expected;i++)await new Promise(r=>setTimeout(r,40));
+      assert.equal(fs.existsSync(mutePath),expected);
+    };
+    await checkMute(true);
+    await sound.click();
+    await checkMute(false);
+    await editor.locator('#cgFileClose').click();
     await editor.locator('#cgFolderHome').evaluate(async button => {
       const w = button.ownerDocument.defaultView;
       const root = await w.navigator.storage.getDirectory();

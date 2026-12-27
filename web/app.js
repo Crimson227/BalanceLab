@@ -862,12 +862,14 @@ async function submit(config, complete = load) {
   const poll = async () => {
     const task = (await refresh())[data.key];
     if (task.status === 'failed') {
+      window.labAudio?.play('warning');
       notice(
         task.error.replace('经典工坊观察时长与规则', '「游戏数据」中的观察时长和战斗规则，再运行整体检查'),
       );
       return;
     }
     if (task.status === 'complete') {
+      window.labAudio?.play('done');
       el('notice').hidden = true;
       if (config.projectId && config.budget > 1)
         localStorage.setItem('lab-result:' + config.projectId, data.key);

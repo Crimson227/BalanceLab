@@ -26,10 +26,12 @@
 
 ## 快速开始
 
-**桌面版（Mac / Windows）**　[下载数值工坊 1.3.0](https://github.com/Crimson227/BalanceLab/releases/tag/v1.3.0)。
+在单场战斗曲线上移动指针，或聚焦后按左右方向键，可查看双方当时的生命值。在「文件 / 更多」中可以试听启动音或关闭全部界面音效。
 
-- 苹果芯片 Mac：[下载 Mac 安装包](https://github.com/Crimson227/BalanceLab/releases/download/v1.3.0/BalanceLab-Mac-arm64.zip)，解压后将应用拖入「应用程序」并双击。
-- Windows x64：[下载 Windows 便携版](https://github.com/Crimson227/BalanceLab/releases/download/v1.3.0/BalanceLab-Windows-x64.zip)，完整解压后双击 `BalanceLab.exe`。
+**桌面版（Mac / Windows）**　[下载数值工坊 1.4.0](https://github.com/Crimson227/BalanceLab/releases/tag/v1.4.0)。
+
+- 苹果芯片 Mac：[下载 Mac 安装包](https://github.com/Crimson227/BalanceLab/releases/download/v1.4.0/BalanceLab-Mac-arm64.zip)，解压后将应用拖入「应用程序」并双击。
+- Windows x64：[下载 Windows 便携版](https://github.com/Crimson227/BalanceLab/releases/download/v1.4.0/BalanceLab-Windows-x64.zip)，完整解压后双击 `BalanceLab.exe`。
 
 两版均无需另装运行环境，沿用相同的界面和启动动画。参见[桌面版说明与打包步骤](desktop/README.md)。桌面版与浏览器版的本地项目各自保存，可用项目 JSON 迁移。
 
