@@ -181,6 +181,28 @@ const { chromium } = require('playwright-core'),
     assert.equal(report.baseline.metrics.clock, 5);
     await p.goto('http://127.0.0.1:8765/classic.html');
     assert(await p.evaluate(() => typeof XLSX === 'object'));
+    // Exercise the same editor used by both desktop builds.
+    await p.setViewportSize({width: 1366, height: 900});
+    await p.locator('.cg-quick-links > summary').click();
+    await click('#cgExample');
+    await click('#cgDataTab');
+    await click('[data-entry-mode="battle"]');
+    await click('#cgCalculateSample');
+    const sheet = p.locator('#cgSample .bl-sheet');
+    await sheet.locator('header b').filter({hasText: '2秒'}).waitFor();
+    assert.equal(await sheet.locator('svg g path').count(), 2);
+    await click('#cgSampleOutput > details > summary');
+    await p.locator('#cgSampleOutput .hit-hint').waitFor();
+    await p.fill('#cg-enemy-hp', '150');
+    await p.locator('#cgSample.cg-sample-stale').waitFor();
+    await click('#cgCalculateSample');
+    await sheet.locator('header b').filter({hasText: '7秒'}).waitFor();
+    assert.equal(await p.locator('#cgSample.cg-sample-stale').count(), 0);
+    for (const width of [1366, 940, 390, 320]) {
+      await p.setViewportSize({width, height: 844});
+      assert(await sheet.evaluate(e => e.scrollWidth <= e.clientWidth + 1), 'Readout overflow at ' + width);
+      assert(await sheet.locator('svg').isVisible());
+    }
     assert.deepEqual(errors, []);
     console.log('All views, mobile, import, validation, execution, export and Classic passed');
   } finally {

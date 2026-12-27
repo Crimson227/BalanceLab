@@ -15,7 +15,11 @@
   --bg: #f6f4ee;
   --bg-subtle: #edeae1;
   --bg-hover: #e5e1d5;
-  --bg-input: #fbfaf6;
+  --bg-input: #fffefa;
+  --paper-edge: #dbd6cb;
+  --paper-shadow: 0 2px 4px #38251306, 0 9px 24px -12px #38251323;
+  --control-radius: 7px;
+  --panel-radius: 14px;
   --ink: #1a1917;
   --ink-2: #524e46;
   --muted: #7d776b;
@@ -536,8 +540,8 @@ body.connected-active #connected > div#cgActionBar {
   min-height: 36px;
   padding: 0 10px;
   border: 1px solid var(--line);
-  border-bottom-color: var(--ink-2);
-  border-radius: 0;
+  border-color: var(--paper-edge);
+  border-radius: var(--control-radius);
   background: var(--bg-input);
   color: var(--ink);
   font-family: var(--font-mono);
@@ -1045,21 +1049,6 @@ body.connected-active #connected > div#cgActionBar {
   margin: 0 0 12px;
 }
 #connected .cg-sample-stale #cgSampleOutput { opacity: 0.6; }
-#connected .cg-single-result {
-  padding: 12px 0 12px 14px;
-  margin: 12px 0;
-  border-left: 3px solid var(--accent);
-}
-#connected .cg-single-result h4 {
-  font-family: var(--font-display);
-  font-size: 16.5px;
-  margin: 0 0 6px;
-}
-#connected .cg-single-scope {
-  font-size: 11.5px;
-  color: var(--muted);
-  margin-bottom: 0;
-}
 #connected .cg-damage-chain {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2253,3 +2242,81 @@ body.connected-active #connected.cf-connected:not(.cf-active) {margin-top:36px}
   #connected #cfFilters button {flex:1 1 auto;padding-inline:3px}
 }
 @media(max-height:520px){#connected #cfStats{position:static}}
+
+/* Shared surfaces for the editor, simulation and report. */
+#connected :is(.actions,.cg-file-actions,.cg-dialog-head,.cg-project-row,.cg-table-scroll) button,
+#connected button.primary, #connected #cgTop > button:not(.cg-wordmark),
+#connected #cgActionBar button {border-radius:var(--control-radius)}
+#connected :is(.cg-sim-specs,.cg-kpi-strip,.cg-stability-drawer,.cg-charts>div:not(:empty)),
+#connected #cgForm>#cgSample, #connected #cgSimulation>#cgSample {
+  background:var(--bg-input);
+  border:1px solid var(--paper-edge);
+  border-radius:var(--panel-radius);
+  box-shadow:var(--paper-shadow);
+}
+#connected .cg-charts {border:0;padding:0;gap:18px}
+#connected .cg-charts>div:not(:empty), #connected .cg-stability-drawer {padding:16px}
+#connected .cg-page-head, #connected .cg-dialog-head {border-bottom:1px solid var(--line)}
+#connected dialog {
+  border:1px solid var(--paper-edge);
+  border-radius:var(--panel-radius);
+  background:var(--bg-input);
+  box-shadow:0 16px 52px #251d1633;
+}
+#connected #cgNotice:not(:empty) {background:var(--bg-subtle);color:var(--ink-2);border:0;border-radius:var(--control-radius)}
+#connected :is(#cgFieldFix,#cgPendingIntake,#cgIntakeIssues,#cgError) {border-radius:var(--control-radius)}
+#connected #cgDataHead {border:0;padding-bottom:0}
+#connected #cgEntryMode .actions {background:#ebe8df;padding:3px;border-radius:8px;gap:2px}
+#connected #cgEntryMode button {border:0;border-radius:6px;padding:6px 12px;color:#6c665c}
+#connected #cgEntryMode button[aria-pressed=true] {background:var(--bg-input);color:var(--ink);box-shadow:0 1px 3px #32271720}
+#connected .cg-actors-entry {border:0}
+#connected .cg-actors-entry >details >summary {font:600 15px/1.6 var(--font-sans)}
+#connected .cg-actors-entry input:not([type=checkbox]):not([aria-invalid=true]):focus {border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+
+/* Single-battle readout */
+#connected #cgForm>#cgSample, #connected #cgSimulation>#cgSample {
+  padding:16px 20px;scroll-margin-top:88px;overflow-wrap:anywhere;min-width:0;
+}
+#connected #cgSample .cg-section-heading {margin:0;min-height:32px;flex-wrap:wrap;gap:6px}
+#connected #cgSample h3 {font:600 14px var(--font-sans);letter-spacing:.02em;color:#494339}
+#connected #cgSample #cgCalculateSample {
+  border-radius:var(--control-radius);background:#f8eae4;color:#a93220;
+  border:none;padding:6px 10px;font-size:12px;gap:6px;
+}
+#connected #cgSample #cgCalculateSample:hover:enabled {background:#f5ddd4}
+#connected #cgCalculateSample::before {content:"";width:8px;height:10px;clip-path:polygon(5% 0,100% 50%,5% 100%);background:currentColor}
+#connected #cgSampleState {margin:6px 0 0;color:#696356;line-height:1.65;font-size:13px}
+#connected #cgSampleState:empty {display:none}
+#connected #cgSample.cg-sample-stale #cgSampleState {color:var(--warn);font-weight:600}
+#connected #cgSample.cg-sample-stale #cgSampleOutput {opacity:.75}
+#connected .bl-sheet {margin:18px 0 12px}
+#connected .bl-sheet header {display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#connected .bl-sheet header strong {font:650 23px/1.25 var(--font-display)}
+#connected .bl-sheet header b {font:600 21px var(--font-mono);letter-spacing:-.04em}
+#connected .bl-label {margin:16px 0 7px;color:#716b62;font-size:11.5px}
+#connected .bl-legend {display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:#716b62;font:12px var(--font-mono)}
+#connected .bl-legend span {color:var(--ink-2);font:12px var(--font-sans);margin-right:8px}
+#connected .bl-legend span:before {content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--team);margin-right:5px}
+#connected .bl-legend b {font-size:14px;color:var(--ink)}
+#connected .bl-team0 {--team:#22766a}
+#connected .bl-team1 {--team:var(--accent)}
+#connected .bl-sheet svg {display:block;width:100%;max-height:134px;margin-top:12px}
+#connected .bl-sheet svg path {fill:none;stroke:var(--team);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-linecap:round}
+#connected .bl-sheet svg circle {fill:var(--team);stroke:var(--team);stroke-width:6px;vector-effect:non-scaling-stroke}
+#connected .bl-sheet svg .guides {stroke:#dfdbd1;stroke-width:1;stroke-dasharray:3 3}
+#connected .bl-axis {display:flex;justify-content:space-between;font:11px var(--font-mono);color:#706a5e;margin-bottom:8px}
+#connected .bl-sheet small, #connected .hit-hint {display:block;color:#756e62;font-size:12px}
+#connected #cgSampleOutput>details {border-top:1px solid #e9e5db;padding:12px 0 0;margin:0}
+#connected #cgSampleOutput>details>summary {font:500 13px var(--font-sans);color:#514b43}
+@media(max-width:940px) {
+  #connected #cgForm>#cgSample {grid-row:1;scroll-margin-top:122px}
+  #connected .bl-sheet svg {aspect-ratio:5/1}
+  #connected .cg-data-head {gap:10px;flex-wrap:wrap}
+}
+@media(max-width:540px) {
+  #connected #cgForm>#cgSample {padding:14px}
+  #connected .cg-sim-spec {border-right:0}
+  #connected .cg-kpi:nth-child(even) {border-right:0}
+  #connected .cg-kpi {padding:12px}
+  #connected .cg-file-actions {grid-template-columns:1fr}
+}

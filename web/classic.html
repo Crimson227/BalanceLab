@@ -90,7 +90,11 @@ canvas{display:block;width:100%;height:290px;margin:24px 0 12px;border:1px solid
   --bg: #f6f4ee;
   --bg-subtle: #edeae1;
   --bg-hover: #e5e1d5;
-  --bg-input: #fbfaf6;
+  --bg-input: #fffefa;
+  --paper-edge: #dbd6cb;
+  --paper-shadow: 0 2px 4px #38251306, 0 9px 24px -12px #38251323;
+  --control-radius: 7px;
+  --panel-radius: 14px;
   --ink: #1a1917;
   --ink-2: #524e46;
   --muted: #7d776b;
@@ -611,8 +615,8 @@ body.connected-active #connected > div#cgActionBar {
   min-height: 36px;
   padding: 0 10px;
   border: 1px solid var(--line);
-  border-bottom-color: var(--ink-2);
-  border-radius: 0;
+  border-color: var(--paper-edge);
+  border-radius: var(--control-radius);
   background: var(--bg-input);
   color: var(--ink);
   font-family: var(--font-mono);
@@ -1120,21 +1124,6 @@ body.connected-active #connected > div#cgActionBar {
   margin: 0 0 12px;
 }
 #connected .cg-sample-stale #cgSampleOutput { opacity: 0.6; }
-#connected .cg-single-result {
-  padding: 12px 0 12px 14px;
-  margin: 12px 0;
-  border-left: 3px solid var(--accent);
-}
-#connected .cg-single-result h4 {
-  font-family: var(--font-display);
-  font-size: 16.5px;
-  margin: 0 0 6px;
-}
-#connected .cg-single-scope {
-  font-size: 11.5px;
-  color: var(--muted);
-  margin-bottom: 0;
-}
 #connected .cg-damage-chain {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2328,6 +2317,84 @@ body.connected-active #connected.cf-connected:not(.cf-active) {margin-top:36px}
   #connected #cfFilters button {flex:1 1 auto;padding-inline:3px}
 }
 @media(max-height:520px){#connected #cfStats{position:static}}
+
+/* Shared surfaces for the editor, simulation and report. */
+#connected :is(.actions,.cg-file-actions,.cg-dialog-head,.cg-project-row,.cg-table-scroll) button,
+#connected button.primary, #connected #cgTop > button:not(.cg-wordmark),
+#connected #cgActionBar button {border-radius:var(--control-radius)}
+#connected :is(.cg-sim-specs,.cg-kpi-strip,.cg-stability-drawer,.cg-charts>div:not(:empty)),
+#connected #cgForm>#cgSample, #connected #cgSimulation>#cgSample {
+  background:var(--bg-input);
+  border:1px solid var(--paper-edge);
+  border-radius:var(--panel-radius);
+  box-shadow:var(--paper-shadow);
+}
+#connected .cg-charts {border:0;padding:0;gap:18px}
+#connected .cg-charts>div:not(:empty), #connected .cg-stability-drawer {padding:16px}
+#connected .cg-page-head, #connected .cg-dialog-head {border-bottom:1px solid var(--line)}
+#connected dialog {
+  border:1px solid var(--paper-edge);
+  border-radius:var(--panel-radius);
+  background:var(--bg-input);
+  box-shadow:0 16px 52px #251d1633;
+}
+#connected #cgNotice:not(:empty) {background:var(--bg-subtle);color:var(--ink-2);border:0;border-radius:var(--control-radius)}
+#connected :is(#cgFieldFix,#cgPendingIntake,#cgIntakeIssues,#cgError) {border-radius:var(--control-radius)}
+#connected #cgDataHead {border:0;padding-bottom:0}
+#connected #cgEntryMode .actions {background:#ebe8df;padding:3px;border-radius:8px;gap:2px}
+#connected #cgEntryMode button {border:0;border-radius:6px;padding:6px 12px;color:#6c665c}
+#connected #cgEntryMode button[aria-pressed=true] {background:var(--bg-input);color:var(--ink);box-shadow:0 1px 3px #32271720}
+#connected .cg-actors-entry {border:0}
+#connected .cg-actors-entry >details >summary {font:600 15px/1.6 var(--font-sans)}
+#connected .cg-actors-entry input:not([type=checkbox]):not([aria-invalid=true]):focus {border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+
+/* Single-battle readout */
+#connected #cgForm>#cgSample, #connected #cgSimulation>#cgSample {
+  padding:16px 20px;scroll-margin-top:88px;overflow-wrap:anywhere;min-width:0;
+}
+#connected #cgSample .cg-section-heading {margin:0;min-height:32px;flex-wrap:wrap;gap:6px}
+#connected #cgSample h3 {font:600 14px var(--font-sans);letter-spacing:.02em;color:#494339}
+#connected #cgSample #cgCalculateSample {
+  border-radius:var(--control-radius);background:#f8eae4;color:#a93220;
+  border:none;padding:6px 10px;font-size:12px;gap:6px;
+}
+#connected #cgSample #cgCalculateSample:hover:enabled {background:#f5ddd4}
+#connected #cgCalculateSample::before {content:"";width:8px;height:10px;clip-path:polygon(5% 0,100% 50%,5% 100%);background:currentColor}
+#connected #cgSampleState {margin:6px 0 0;color:#696356;line-height:1.65;font-size:13px}
+#connected #cgSampleState:empty {display:none}
+#connected #cgSample.cg-sample-stale #cgSampleState {color:var(--warn);font-weight:600}
+#connected #cgSample.cg-sample-stale #cgSampleOutput {opacity:.75}
+#connected .bl-sheet {margin:18px 0 12px}
+#connected .bl-sheet header {display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#connected .bl-sheet header strong {font:650 23px/1.25 var(--font-display)}
+#connected .bl-sheet header b {font:600 21px var(--font-mono);letter-spacing:-.04em}
+#connected .bl-label {margin:16px 0 7px;color:#716b62;font-size:11.5px}
+#connected .bl-legend {display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:#716b62;font:12px var(--font-mono)}
+#connected .bl-legend span {color:var(--ink-2);font:12px var(--font-sans);margin-right:8px}
+#connected .bl-legend span:before {content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--team);margin-right:5px}
+#connected .bl-legend b {font-size:14px;color:var(--ink)}
+#connected .bl-team0 {--team:#22766a}
+#connected .bl-team1 {--team:var(--accent)}
+#connected .bl-sheet svg {display:block;width:100%;max-height:134px;margin-top:12px}
+#connected .bl-sheet svg path {fill:none;stroke:var(--team);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-linecap:round}
+#connected .bl-sheet svg circle {fill:var(--team);stroke:var(--team);stroke-width:6px;vector-effect:non-scaling-stroke}
+#connected .bl-sheet svg .guides {stroke:#dfdbd1;stroke-width:1;stroke-dasharray:3 3}
+#connected .bl-axis {display:flex;justify-content:space-between;font:11px var(--font-mono);color:#706a5e;margin-bottom:8px}
+#connected .bl-sheet small, #connected .hit-hint {display:block;color:#756e62;font-size:12px}
+#connected #cgSampleOutput>details {border-top:1px solid #e9e5db;padding:12px 0 0;margin:0}
+#connected #cgSampleOutput>details>summary {font:500 13px var(--font-sans);color:#514b43}
+@media(max-width:940px) {
+  #connected #cgForm>#cgSample {grid-row:1;scroll-margin-top:122px}
+  #connected .bl-sheet svg {aspect-ratio:5/1}
+  #connected .cg-data-head {gap:10px;flex-wrap:wrap}
+}
+@media(max-width:540px) {
+  #connected #cgForm>#cgSample {padding:14px}
+  #connected .cg-sim-spec {border-right:0}
+  #connected .cg-kpi:nth-child(even) {border-right:0}
+  #connected .cg-kpi {padding:12px}
+  #connected .cg-file-actions {grid-template-columns:1fr}
+}
 #connected #cfHistory{margin:16px 0; font-size:14px; overflow-wrap:anywhere} #connected #cfHistory li{padding:8px 0; border-top:1px solid var(--line)}
 
 /* Workspace motion follows the launch mark's 1:2 diagonal. */
@@ -10709,7 +10776,7 @@ async function applyIntake(battleOnly=false){const s=tableIntake;if(!s||busy)ret
 by('cgApplyTable').onclick=()=>applyIntake(false);applyBattleTable.onclick=()=>applyIntake(true);
 
 let sampleWorking=false,sampleFingerprint='',sampleResult=null,sampleStatusText='';
-const sampleSection=make('section','cgSample','<div class="cg-section-heading"><h3>单场战斗测算</h3><button type="button" id="cgCalculateSample">计算这场战斗</button></div><p id="cgSampleState" role="status">按当前双方属性与规则即时验算。</p><div id="cgSampleOutput"></div>');sampleSection.className='cg-battle-sample';by('cgData').querySelector('h2').after(sampleSection);
+const sampleSection=make('section','cgSample','<div class="cg-section-heading"><h3>单场战斗测算</h3><button type="button" id="cgCalculateSample">开始测算</button></div><p id="cgSampleState" role="status">按当前双方属性与规则即时验算。</p><div id="cgSampleOutput" aria-live="polite"></div>');sampleSection.className='cg-battle-sample';by('cgData').querySelector('h2').after(sampleSection);
 const completionSection=make('nav','cgDataCompletion');completionSection.setAttribute('aria-label','填写进度');completionSection.className='cg-data-completion';sampleSection.before(completionSection);
 function refreshCompletion(){if(!formReady||workspaceView!=='data')return;const groups=[['角色和敌人',['cgActor-player','cgActor-enemy'],'cg-player-hp'],['关卡和升级',['cgStageRules','cgUpgradeRules'],'cg-stageCount'],['奖励和回访',[],'cg-income']];completionSection.innerHTML=groups.map(([name,panels,focus])=>{const inputs=panels.length?panels.flatMap(panel=>Array.from(by('cgForm').querySelectorAll('[data-panel="'+panel+'"] input:not([type=checkbox]),[data-panel="'+panel+'"] select[id$="-rank"]'))):['cg-rewardBase','cg-rewardStep','cg-initialCoins','cg-income','cg-session','cg-cap','cg-hours'].map(by).filter(Boolean),missing=inputs.filter(e=>!e.disabled&&e.value.trim()==='').length;return '<button type="button" data-completion="'+focus+'"><span>'+name+'</span><strong>'+(missing?'还缺'+missing+'项':'已填写，可检查')+'</strong></button>';}).join('');}
 completionSection.onclick=e=>{const b=e.target.closest('[data-completion]');if(b)revealField(b.dataset.completion);};
@@ -10731,7 +10798,7 @@ function battleSampleKey(input){
 }
 function currentSampleInput(){if(formReady&&by('cgV2Editor'))return sampleInput();if(!ConnectedV2.is(game))throw Error('还没有当前战斗数据');return {format:'multi-exact-battle-v2',game:{types:game.types,mechanisms:game.mechanisms,...(game.ruleLibrary?{ruleLibrary:game.ruleLibrary}:{})},seed:game.simulation.seeds[0],player:game.player,enemy:game.world.enemy,rules:{armorK:effectiveSampleK(game),timeoutSeconds:game.rules.battleTimeoutSeconds}};}
 function staleSample(){if(!sampleResult)return;const stale=sampleOutdated();sampleSection.classList.toggle('cg-sample-stale',stale);by('cgSampleState').textContent=stale?'战斗数据已改，下面是上次算例。请重新计算再核对。':sampleStatusText;}
-function renderSample(input,result){const steps=result.steps,step=steps.find(s=>s.attacks.some(a=>a.side===0))||steps.find(s=>s.attacks.length),attacks=step?.attacks.filter(a=>a.side===0),hit=attacks?.[0]||step?.attacks[0];if(!hit){by('cgSampleOutput').innerHTML=battleConclusion(input,result)+'<p>本场没有直接伤害事件，可检查状态、行动与战斗时限。</p>';sampleStatusText='本场使用编号'+input.seed+'，按填写的当前属性计算。';by('cgSampleState').textContent=sampleStatusText;return;}
+function renderSample(input,result){by('cgCalculateSample').textContent='重新测算';const steps=result.steps,step=steps.find(s=>s.attacks.some(a=>a.side===0))||steps.find(s=>s.attacks.length),attacks=step?.attacks.filter(a=>a.side===0),hit=attacks?.[0]||step?.attacks[0];if(!hit){by('cgSampleOutput').innerHTML=battleConclusion(input,result)+'<p>本场没有直接伤害事件，可检查状态、行动与战斗时限。</p>';sampleStatusText='本场使用编号'+input.seed+'，按填写的当前属性计算。';by('cgSampleState').textContent=sampleStatusText;return;}
  const sum=key=>ConnectedCore.multi.TYPES.reduce((n,t)=>ConnectedCore.offset(n,ConnectedCore.scaled(hit.channels[t]?.[key]||'0','-1')),'0'),g={...input.game,rules:input.rules};
  const mech=input.game.mechanisms,rule=ConnectedCore.rules.config(g),labels=[['本笔原始伤害',sum('raw')]];if(mech.bonuses)labels.push(['增强后',ConnectedCore.fraction(sum('boosted'),hit.criticalMultiplier)]);if(mech.armor&&hit.afterArmorBeforeCritical!==undefined){
   const enhancedTotal=ConnectedCore.fraction(sum('boosted'),hit.criticalMultiplier);
@@ -10745,10 +10812,12 @@ function renderSample(input,result){const steps=result.steps,step=steps.find(s=>
  }
  if(mech.resistance)labels.push(['各类抗性后',sum('mitigated')]);if(mech.block)labels.push(['格挡后',hit.rounding?.before||hit.attempted]);if(hit.rounding)labels.push(['取整后',hit.attempted]);if(hit.shieldAbsorbed||rule?.shield&&(num(rule.shield.player)>0||num(rule.shield.enemy)>0))labels.push(['护盾吸收',hit.shieldAbsorbed||'0']);labels.push(['实际扣血',hit.actualHpLost]);
  by('cgSampleState').textContent=(hit.side===0?'角色造成的这笔伤害':'角色出手前已倒下，展示敌人第一笔伤害')+'：第'+f(step.time)+'秒，编号'+input.seed+'。'+(hit.critical?'这次暴击。':'这次未暴击。')+(hit.blocked?'对方触发格挡。':'')+(attacks?.length>1?'同一时刻有'+attacks.length+'笔角色伤害，下列展示第一笔。':'');
- sampleStatusText=by('cgSampleState').textContent;by('cgSampleOutput').innerHTML=battleConclusion(input,result)+'<details><summary>核对第一笔伤害</summary><ol class="cg-damage-chain">'+labels.map(([name,value])=>'<li><span>'+name+'</span><strong>'+f(value)+'</strong></li>').join('')+'</ol><div class="actions"><button type="button" data-sample-setting="cg-player-physicalMin">修改角色伤害</button><button type="button" data-sample-setting="cg-enemy-hp">修改敌人属性</button><button type="button" data-sample-rules>查看结算规则</button><button type="button" id="cgExportSample">导出这笔算例</button></div><details><summary>查看各类伤害和精确值</summary><p>'+escape(ConnectedCore.rules.describe(g))+'。实际顺序：基础伤害 → 增强 → 按所选顺序计算暴击与物理防御 → 抗性 → 格挡 → 取整 → 护盾 → 扣血。</p><p>本笔尝试伤害 '+f(hit.attempted)+'，实际扣血最多等于目标当时剩余生命；回血、吸血和命中后的效果随后结算。</p><div class="cg-table-scroll" tabindex="0"><table><thead><tr><th>类型</th><th>基础</th><th>增强与暴击（未计防御）</th><th>防御、暴击与抗性结算后</th><th>格挡与取整后</th><th>实际扣血</th></tr></thead><tbody>'+ConnectedCore.multi.TYPES.filter(t=>input.game.types[t]).map(t=>'<tr><th>'+escape(ConnectedCore.multi.NAMES[t])+'</th>'+['raw','boosted','mitigated','final','actualHpLost'].map(k=>'<td>'+escape(hit.channels[t][k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details></details>';
+ const hitSummary=by('cgSampleState').textContent;
+ sampleStatusText='';by('cgSampleState').textContent='';
+ by('cgSampleOutput').innerHTML=battleConclusion(input,result)+'<details><summary>核对第一笔伤害</summary><p class="hit-hint">'+escape(hitSummary)+'</p><ol class="cg-damage-chain">'+labels.map(([name,value])=>'<li><span>'+name+'</span><strong>'+f(value)+'</strong></li>').join('')+'</ol><div class="actions"><button type="button" data-sample-setting="cg-player-physicalMin">修改角色伤害</button><button type="button" data-sample-setting="cg-enemy-hp">修改敌人属性</button><button type="button" data-sample-rules>查看结算规则</button><button type="button" id="cgExportSample">导出这笔算例</button></div><details><summary>查看各类伤害和精确值</summary><p>'+escape(ConnectedCore.rules.describe(g))+'。实际顺序：基础伤害 → 增强 → 按所选顺序计算暴击与物理防御 → 抗性 → 格挡 → 取整 → 护盾 → 扣血。</p><p>本笔尝试伤害 '+f(hit.attempted)+'，实际扣血最多等于目标当时剩余生命；回血、吸血和命中后的效果随后结算。</p><div class="cg-table-scroll" tabindex="0"><table><thead><tr><th>类型</th><th>基础</th><th>增强与暴击（未计防御）</th><th>防御、暴击与抗性结算后</th><th>格挡与取整后</th><th>实际扣血</th></tr></thead><tbody>'+ConnectedCore.multi.TYPES.filter(t=>input.game.types[t]).map(t=>'<tr><th>'+escape(ConnectedCore.multi.NAMES[t])+'</th>'+['raw','boosted','mitigated','final','actualHpLost'].map(k=>'<td>'+escape(hit.channels[t][k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details></details>';
  by('cgExportSample').onclick=()=>download('当前战斗算例.json',{format:'idle-workshop-battle-sample-1',calculationRevision:ConnectedCore.CALCULATION_REVISION,input,result});
 }
-async function calculateSingleBattle(){if(sampleWorking||busy)return;sampleWorking=true;lock(true);by('cgCalculateSample').disabled=true;by('cgSampleState').textContent='正在按当前规则计算整场战斗…';try{clearFieldErrors();const input=sampleInput(),result=await callWorker({type:'singleBattle',input});sampleFingerprint=battleSampleKey(input);sampleResult={input,result,scope:'singleBattle'};renderSample(input,result);staleSample();sampleSection.scrollIntoView({block:'start',behavior:'instant'});await persistProject();}catch(error){sampleResult=null;by('cgSampleOutput').textContent='';by('cgSampleState').textContent=error.message;showFieldError(error);}finally{sampleWorking=false;lock(false);by('cgCalculateSample').disabled=false;}}
+async function calculateSingleBattle(){if(sampleWorking||busy)return;sampleWorking=true;lock(true);by('cgCalculateSample').disabled=true;by('cgSampleState').textContent='正在按当前规则计算整场战斗…';try{clearFieldErrors();const input=sampleInput(),result=await callWorker({type:'singleBattle',input});sampleFingerprint=battleSampleKey(input);sampleResult={input,result,scope:'singleBattle'};renderSample(input,result);staleSample();sampleSection.scrollIntoView({block:'start',behavior:'instant'});await persistProject();}catch(error){clearSample();by('cgSampleState').textContent=error.message;showFieldError(error);}finally{sampleWorking=false;lock(false);by('cgCalculateSample').disabled=false;}}
 by('cgCalculateSample').onclick=calculateSingleBattle;
 sampleSection.onclick=e=>{const b=e.target.closest('button');if(b?.dataset.sampleSetting){show('data');const firstType=ConnectedCore.multi.TYPES.find(t=>by('cg-player-'+(t==='physical'?'physicalMin':t))),fallback='cg-player-'+(firstType==='physical'?'physicalMin':firstType||'hp'),id=by(b.dataset.sampleSetting)?b.dataset.sampleSetting:fallback;revealField(id);}else if(b?.hasAttribute('data-sample-rules')){show('data');if(by('cgRule-damage-id'))revealField('cgRule-damage-id');else{const summary=by('cgV2Editor')?.querySelector('[data-panel="cgMechanisms"] summary');if(summary){summary.parentElement.open=true;summary.scrollIntoView({block:'center'});summary.focus();}}}};
 const showBeforeSample=show;show=function(view,options){showBeforeSample(view,options);if(['data','simulation'].includes(view)){(view==='data'?by('cgForm'):by('cgSimulation')).prepend(sampleSection);if(view==='simulation'&&game&&!formReady)drawForm(false);}if(view==='data'){refreshCompletion();syncEntryLayout();}};
@@ -10756,7 +10825,7 @@ const drawBeforeSample=drawForm;drawForm=function(...args){const value=drawBefor
 by('cgForm').addEventListener('input',()=>{staleSample();refreshCompletion();});by('cgForm').addEventListener('change',()=>{staleSample();refreshCompletion();});by('cgForm').addEventListener('click',e=>{if(e.target.closest('button'))queueMicrotask(refreshCompletion);});
 function sampleOutdated(){try{return battleSampleKey(currentSampleInput())!==sampleFingerprint;}catch{return true;}}
 const projectBeforeSample=project;project=function(includeResults=false){return {...projectBeforeSample(includeResults),...(sampleResult?{battleSample:{...copy(sampleResult),stale:sampleOutdated(),version:'battle-sample-1.0.0'}}:{})};};
-function clearSample(){sampleResult=null;sampleFingerprint='';sampleStatusText='';by('cgSampleOutput').textContent='';by('cgSampleState').textContent='按当前双方属性与规则即时验算。';sampleSection.classList.remove('cg-sample-stale');}
+function clearSample(){by('cgCalculateSample').textContent='开始测算';sampleResult=null;sampleFingerprint='';sampleStatusText='';by('cgSampleOutput').textContent='';by('cgSampleState').textContent='按当前双方属性与规则即时验算。';sampleSection.classList.remove('cg-sample-stale');}
 const resetBeforeSample=resetWorkspace;resetWorkspace=function(...args){clearSample();return resetBeforeSample(...args);};
 const installBeforeSample=install;install=function(...args){clearSample();return installBeforeSample(...args);};
 let checkedConflict='',pendingConflictRun=false;
@@ -10769,9 +10838,26 @@ const showBeforeScheduleNotice=show;show=function(view,options){showBeforeSchedu
 by('cgForm').addEventListener('input',e=>{if(/^cgGoal|^cgWait|^cg-(behavior|hours|session|budget)/.test(e.target.id))checkDraftSchedule();});by('cgForm').addEventListener('change',checkDraftSchedule);
 
 function battleConclusion(input,result){
- if(result.battle.outcome==='interrupted_budget')return '<p>已恢复旧版单击算例；整场战斗尚未计算，点击计算查看能否通过。</p>';
- const b=result.battle,meaning=b.outcome==='win'?'能过这场战斗':b.outcome==='death'?'这场会先死亡':b.outcome==='draw'?'双方同归于尽，未通过':'限时内打不赢',reason=b.outcome==='win'?'击倒敌人时，角色剩余'+f(b.playerHp)+'点生命。':b.outcome==='death'?'角色生命先降到0，敌人仍剩'+f(b.enemyHp)+'点生命。':b.outcome==='draw'?'双方在同一时刻生命降到0。':'到'+time(input.rules.timeoutSeconds)+'战斗时限，敌人仍剩'+f(b.enemyHp)+'点生命；本次输出未能在限时内击倒敌人。';
- return '<section class="cg-single-result" aria-label="单场战斗结果"><h4>'+meaning+'</h4><p>'+escape(reason)+'</p><p>耗时 <strong>'+time(b.time)+'</strong> · 剩余生命 '+f(b.playerHp)+' / '+f(b.enemyHp)+'</p><p class="cg-single-scope">单场算例（编号 '+input.seed+'），不含经济与离线周期。</p></section>';
+ const b=result.battle;
+ if(b.outcome==='interrupted_budget')return '<p>已恢复旧版单击算例，重新测算可查看整场战斗。</p>';
+ const title={win:'角色获胜',death:'角色阵亡',draw:'同归于尽'}[b.outcome]||'战斗超时';
+ const start=[input.player,input.enemy].map(a=>num(a.hp??a.maxHp));
+ const end=[num(b.playerHp),num(b.enemyHp)], duration=num(b.time);
+ // Share one absolute HP scale. Post-event samples include recovery and life steal.
+ const points=[[0,...start],...result.steps.map(s=>[num(s.time),num(s.after?.[0]),num(s.after?.[1])]),[duration,...end]];
+ let graph='';
+ if(duration>0&&points.length>2&&points.every(p=>p.every(Number.isFinite))){
+   const max=points.reduce((m,p)=>Math.max(m,p[1],p[2]),1);
+   const x=t=>4+292*t/duration,y=h=>82-76*h/max;
+   const lines=start.map((v,i)=>{
+     let d='M4 '+y(v);
+     for(const p of points)d+='H'+x(p[0])+'V'+y(p[i+1]);
+     return '<g class="bl-team'+i+'"><path d="'+d+'"/><circle cx="296" cy="'+y(end[i])+'" r=".1"/></g>';
+   }).join('');
+   graph='<svg viewBox="0 0 300 90" preserveAspectRatio="none" role="img" aria-label="双方生命随时间变化，纵轴从零到'+f(max)+'"><path class="guides" d="M4 6H296 M4 44H296 M4 82H296"/>'+lines+'</svg><div class="bl-axis"><span>0 秒</span><span>'+time(duration)+'</span></div>';
+ }
+ const legend=start.map((v,i)=>'<div class="bl-team'+i+'"><span>'+(i?'敌人':'角色')+'</span><b>'+f(end[i])+'</b> / '+f(v)+'</div>').join('');
+ return '<section class="bl-sheet" aria-label="单场战斗结果"><header><strong>'+title+'</strong><b>'+time(duration)+'</b></header><div class="bl-label">剩余生命 / 初始生命</div><div class="bl-legend">'+legend+'</div>'+graph+'<small>试算编号 '+escape(input.seed)+' · 不含经济与离线周期</small></section>';
 }
 const entryModePanel=make('nav','cgEntryMode','<p id="cgEntryScope"></p><div class="actions"><button type="button" data-entry-mode="battle">单场战斗</button><button type="button" data-entry-mode="full">完整配置</button></div>');entryModePanel.setAttribute('aria-label','本次检查范围');completionSection.before(entryModePanel);
 const fieldFix=make('div','cgFieldFix');fieldFix.hidden=true;fieldFix.setAttribute('role','alert');by('cgForm').before(fieldFix);
@@ -10787,7 +10873,7 @@ function syncEntryLayout(){
  by('cgData').classList.toggle('cg-single-mode',single);completionSection.hidden=single;by('cgEntryScope').textContent=single?'仅填战斗属性，快速验算单场胜负与耗时。':'含关卡成长、强化经济与回访节奏。';
  for(const button of entryModePanel.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.entryMode===entryMode()));
  const nameLabel=by('cgName').closest('label');nameLabel.firstChild.textContent=single?'项目名称（可空，不参与单场计算）':'游戏名称';
- let namePanel=by('cgProjectName');if(!namePanel){namePanel=make('details','cgProjectName','<summary>项目名称（可选）</summary>');by('cgFieldGroups').after(namePanel);}namePanel.hidden=!single;if(single){namePanel.append(nameLabel);namePanel.after(sampleSection);}else{by('cgFieldGroups').before(nameLabel);by('cgForm').prepend(sampleSection);}
+ let namePanel=by('cgProjectName');if(!namePanel){namePanel=make('details','cgProjectName','<summary>项目名称（可选）</summary>');by('cgFieldGroups').after(namePanel);}namePanel.hidden=!single;if(single){namePanel.append(nameLabel);if(namePanel.nextElementSibling!==sampleSection)namePanel.after(sampleSection);}else{by('cgFieldGroups').before(nameLabel);if(by('cgForm').firstElementChild!==sampleSection)by('cgForm').prepend(sampleSection);}
  by('cgData').querySelector('h2').textContent=single?'先查一场战斗':'我的游戏数据';
  const pending=projectMeta.intake?.pending||[];pendingIntakeNote.hidden=!pending.length;by('cgPendingIntakeText').textContent=pending.length+'项导入信息待确认：'+pending.filter(x=>x.affects==='combat').length+'项影响单场战斗，其余仅影响长期检查。';
 }

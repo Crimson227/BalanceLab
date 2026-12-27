@@ -17,7 +17,7 @@ os.chdir(ROOT)
 OUT = ROOT / 'outputs' / 'desktop-windows'
 OUT.mkdir(parents=True, exist_ok=True)
 VERSION = '45.8.2'
-APP_VERSION = '1.2.2'
+APP_VERSION = '1.3.0'
 ARCHIVE = OUT / f'electron-v{VERSION}-win32-x64.zip'
 SHA256 = '995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3'
 if not ARCHIVE.is_file():
@@ -60,7 +60,7 @@ draw.rounded_rectangle((65, 65, 959, 959), radius=198, fill='#f6f4ee')
 for points in [[(1,22),(10,4),(16,4),(7,22)],[(10,22),(19,4),(25,4),(16,22)],[(19,22),(24,12),(29,22)]]:
     draw.polygon([(x*26+122, y*26+174) for x, y in points], fill='#b83324')
 icon.save(resources / 'BalanceLab.ico', format='ICO', sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])
-(app / '使用说明.txt').write_text('数值工坊 1.2.2 · Windows x64 便携版\n请完整解压此文件夹，双击 BalanceLab.exe 启动；不可只复制 EXE。\n启动动画和功能与 Mac 版一致，无需另外安装 Python 或 Node.js。\n本地项目及任务数据保存在用户的 AppData 目录。\n本版本未进行 Windows 代码签名，系统可能显示安全提示。\n', encoding='utf-8-sig')
+(app / '使用说明.txt').write_text('数值工坊 1.3.0 · Windows x64 便携版\n请完整解压此文件夹，双击 BalanceLab.exe 启动；不可只复制 EXE。\n启动动画和功能与 Mac 版一致，无需另外安装 Python 或 Node.js。\n本地项目及任务数据保存在用户的 AppData 目录。\n本版本未进行 Windows 代码签名，系统可能显示安全提示。\n', encoding='utf-8-sig')
 archive = OUT / 'BalanceLab-Windows-x64.zip'
 with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=6, allowZip64=True) as z:
     for p in sorted(app.rglob('*')):
