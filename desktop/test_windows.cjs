@@ -8,9 +8,16 @@ const path = require('node:path');
   const executablePath = path.join(appDir, 'BalanceLab.exe');
   const app = await electron.launch({executablePath, timeout:60000});
   try {
-    const win = await app.firstWindow({timeout:60000});
-    // The packaged Electron window must show the real backend's page, rather than a dev server.
-    await win.waitForURL('http://127.0.0.1:18765/', {timeout:90000});
+    // The splash WebContentsView may appear before the editor and closes on startup.
+    const url='http://127.0.0.1:18765/';
+    const deadline=Date.now()+90000;
+    let win;
+    while(!win && Date.now()<deadline){
+      win=app.windows().find(page=>!page.isClosed() && page.url()===url);
+      if(!win)await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    assert.ok(win,'Editor failed to load. Windows: '+app.windows().map(p=>p.url()).join(', '));
+    await win.waitForLoadState('load');
     const editor = win.frameLocator('#studio');
     await editor.locator('#labDemo').waitFor({state:'visible', timeout:30000});
     const errors = [];
