@@ -123,7 +123,7 @@ function plot(id, config) {
     color: ['#1a1917', '#b83324', '#1d6356'],
     textStyle: { fontFamily: getComputedStyle(document.body).fontFamily, color: '#524e46' },
     grid: { left: 53, right: 26, top: 52, bottom: 38 },
-    legend: { left: 12, top: 7, itemWidth: 16, itemHeight: 8 },
+    legend: { type:'scroll',left: 12,right:12, top: 7, itemWidth: 18, itemHeight: 8, textStyle:{color:'#554f46',fontSize:13} },
     tooltip: {
       trigger: 'axis',
       renderMode: 'richText',
@@ -136,7 +136,14 @@ function plot(id, config) {
   return ch;
 }
 window.addEventListener('resize', () => charts.forEach((c) => c.resize()));
-const axis = { type: 'value', splitLine: { lineStyle: { color: '#dfd9cc', type: 'dashed' } } };
+function axisNumber(v){
+  const n=Math.abs(v);
+  if(n && (n<.001 || n>=1e16))return v.toExponential(1);
+  for(const [unit,label] of [[1e12,'万亿'],[1e8,'亿'],[1e4,'万']])
+    if(n>=unit)return +(v/unit).toPrecision(5)+label;
+  return String(v);
+}
+const axis = { type: 'value',axisLabel:{formatter:axisNumber,hideOverlap:true,color:'#625d54',fontSize:12}, splitLine: { lineStyle: { color: '#dfd9cc', type: 'dashed' } } };
 function line(id, key, a, b) {
   const old = echarts.getInstanceByDom(el(id));
   if (old) {
@@ -562,8 +569,10 @@ function render() {
 }
 function switchTo(i) {
   page = i;
-  if (document.startViewTransition) document.startViewTransition(render);
-  else render();
+  render();
+  el('tabs').children[i]?.scrollIntoView({block:'nearest',inline:'nearest'});
+  if(matchMedia('(prefers-reduced-motion: no-preference)').matches)
+    el('view').animate([{opacity:.55,translate:'0 4px'},{opacity:1,translate:'0 0'}],{duration:165,easing:'ease-out'});
 }
 async function load(key) {
   const builtin = Object.hasOwn(names, key);
@@ -603,6 +612,8 @@ async function load(key) {
   document.body.classList.remove('editing');
   window.scrollTo(0, 0);
   el('history').value = key;
+  el('history').title=el('history').selectedOptions[0]?.textContent || '实验记录';
+  if(C.game==='workshop')el('title').querySelector('h1').textContent=C.model.name+' · '+C.n+' 关';
   if (C.projectId && C.budget > 1 && !localStorage.getItem('lab-result:' + C.projectId))
     localStorage.setItem('lab-result:' + C.projectId, key);
   describeResult();
@@ -934,19 +945,34 @@ function describeResult(box = el('summary'), result = R, key = historyKey) {
   const check = result.checks.unseen;
   const heading = document.createElement('h2');
   heading.textContent = model.name + ' · ' + C.n + ' 关';
+  if(box===el('summary'))heading.textContent='调优结果';
   box.append(heading);
   const text = document.createElement('p');
-  text.textContent =
-    '换一批种子复测，通关用时从 ' +
-    fmt(check[0].metrics.clock) +
-    ' 秒变为 ' +
-    fmt(check[1].metrics.clock) +
-    ' 秒，剩余金币从 ' +
-    fmt(check[0].metrics.wallet) +
-    ' 变为 ' +
-    fmt(check[1].metrics.wallet) +
-    '。';
+  text.className='replay-delta';
+  for(const [label,metric,unit] of [['通关用时','clock',' 秒'],['剩余金币','wallet','']]){
+    const item=document.createElement('span');
+    const caption=document.createElement('small');
+    caption.textContent='新种子复测 · '+label;
+    const value=document.createElement('strong');
+    value.textContent=fmt(check[1].metrics[metric])+unit;
+    item.append(caption,fmt(check[0].metrics[metric])+unit+'变为 ',value);
+    text.append(item);
+  }
   box.append(text);
+  if(box===el('summary')){
+    const metrics=document.createElement('div');
+    metrics.className='report-metrics';
+    metrics.append(heading,text);
+    if(C.clockMode && C.clockMode!=='exact' && C.objectives.clock){
+      const loss=check[1].loss?.[Object.keys(C.objectives).indexOf('clock')];
+      if(Number.isFinite(loss)){
+        const goal=document.createElement('p');
+        goal.textContent='时间目标 '+timeGoal(C)+' 秒 · '+(loss===0?'已达标':'未达标');
+        metrics.append(goal);
+      }
+    }
+    box.append(metrics);
+  }
   const before = workshopParams.catalog(model),
     after = workshopParams.catalog(converted);
   const changed = Object.keys(params).filter(
@@ -1034,6 +1060,14 @@ function describeResult(box = el('summary'), result = R, key = historyKey) {
         ? incompleteReport(result.checks.strategy)
         : '<h3>额外策略复测 · 通关秒数</h3>' + policies(...result.checks.strategy),
     );
+  if(box===el('summary')){
+    const rationale=document.createElement('div');
+    rationale.className='report-rationale';
+    const title=document.createElement('h2');
+    title.textContent='参数对照';
+    rationale.append(title,...Array.from(box.children).slice(1));
+    box.append(rationale);
+  }
   const buttons = document.createElement('div');
   buttons.className = 'bar';
   box.append(buttons);
@@ -1207,8 +1241,8 @@ async function guide(source, metrics) {
     `
  <h2 id="name"></h2><p id="base"></p>
  <div class="guided"><label>平均通关时间目标<select id="clockMode"><option value="max">不超过</option><option value="exact">尽量接近</option><option value="min">不少于</option><option value="range">落在区间内</option></select></label>
- <label id="lowerBox" hidden>下限（秒）<input id="clockLower" type="number" min="0" step="any"></label></div>
- <div class="guided"><label><span id="clockLabel">上限（秒）</span><input id="targetTime" type="number" min="0.001" step="any"></label><label>通关时希望剩多少金币<input id="targetCoins" min="0" step="any" type="number"></label></div>
+ <label id="lowerBox" hidden>下限（秒）<input id="clockLower" type="number" min="0" step="any"></label>
+ <label><span id="clockLabel">上限（秒）</span><input id="targetTime" type="number" min="0.001" step="any"></label><label>通关时希望剩多少金币<input id="targetCoins" min="0" step="any" type="number"></label></div>
  <p id="tip"></p>
  <details open><summary>允许修改的参数 · 倍率 1 表示原值</summary>
  <div id="knobs"><small>名称 / 当前值</small><small>最低倍率</small><small>最高倍率</small></div>
@@ -1246,7 +1280,7 @@ async function guide(source, metrics) {
     el('clockLabel').textContent = (({min:'下限',exact:'期望耗时'})[mode.value] || '上限')+'（秒）';
   };
   mode.onchange();
-  el('tip').insertAdjacentHTML('afterend','<p>按路线均值评分。满足时间上下限或区间要求后，时间偏差为零。搜索还会权衡金币结余，复测时单独显示时间是否达标。</p>');
+  el('tip').insertAdjacentHTML('afterend','<details class="score-help"><summary>时间与金币如何评分？</summary><p>按路线均值评分。满足时间上下限或区间要求后，时间偏差为零。搜索还会权衡金币结余，复测时单独显示时间是否达标。</p></details>');
   for (const [k, item] of map) {
     const checked = Object.hasOwn(c.ranges, k) && (k !== 'costScale' || g.upgrades.some((u) => u.enabled));
     if (k === 'costScale' && !checked) continue;
@@ -1335,6 +1369,49 @@ async function tuneCurrent() {
   await guide(source, workspace().baseline(source.model));
 }
 let showSolution;
+function buildWorkspaceHome(doc) {
+  const home = doc.getElementById('cgEmpty');
+  const entry = home.querySelector('.cg-entry');
+  const lead = entry.querySelector('.cg-entry-lead');
+  const hero = doc.createElement('div');
+  hero.className = 'workshop-title';
+  const title = lead.querySelector('h2');
+  title.textContent = '数值工坊';
+  const description = lead.querySelector('p');
+  description.textContent = '验算战斗伤害，模拟关卡成长，比较调参方案。';
+  const text = doc.createElement('div');
+  text.append(title,description);
+  hero.append(text);
+  entry.before(hero);
+
+  // Orthographic projection of a continuous surface. Fade the distant grid into the paper.
+  const point = (i,j) => {
+    const u=i/64,v=j/28;
+    const hill=(x,y,w,d)=>Math.exp(-(((u-x)/w)**2+((v-y)/d)**2));
+    const z=97*hill(.56,.44,.146,.29)+46*hill(.23,.68,.135,.26)+38*hill(.87,.22,.15,.26);
+    return [(36+u*500+(1-v)*114).toFixed(1),(108+v*59-u*13-z).toFixed(1)].join(',');
+  };
+  const lines = (count,steps,flip) => Array.from({length:count+1},(_,i)=>
+    '<polyline points="'+Array.from({length:steps+1},(_,j)=>flip?point(j,i):point(i,j)).join(' ')+'"/>').join('');
+  const peak=point(36,12).split(',');
+  hero.insertAdjacentHTML('beforeend','<svg viewBox="0 0 700 176" aria-hidden="true" focusable="false">'+
+    '<defs><linearGradient id="terrain-ink"><stop stop-color="#ae3824" stop-opacity="0"/><stop offset=".25" stop-color="#c25436" stop-opacity=".65"/><stop offset=".56" stop-color="#b6321c"/><stop offset=".86" stop-color="#bd482e" stop-opacity=".6"/><stop offset="1" stop-color="#bf4928" stop-opacity="0"/></linearGradient></defs>'+
+    '<g fill="none" stroke="url(#terrain-ink)" stroke-width=".78"><g opacity=".46">'+lines(64,28,false)+'</g>'+lines(28,64,true)+'</g>'+
+    '<circle fill="#b83324" stroke="#f6f4ee" stroke-width="2" cx="'+peak[0]+'" cy="'+peak[1]+'" r="4.2"/></svg>');
+  lead.insertAdjacentHTML('afterbegin','<h3>开始工作</h3>');
+  const actions = [
+    ['cgFolderHome','检测目录','跟踪配置、数值表和战报的变化','M3 8V5h7l2 3h9v11H3z M3 11h18'],
+    ['cgHomeImport','导入文件','从数值表、项目或战报开始','M4 14v6h16v-6 M12 3v12m-5-5 5 5 5-5'],
+    ['cgCreate','单场验算','输入双方属性，逐击核对伤害','M3 12h5l3-8 4 16 3-8h3'],
+    ['cgCreateFull','新建完整配置','设置关卡、升级与离线收益','M12 3 2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5']
+  ];
+  for(const [id,label,hint,path] of actions){
+    const button=doc.getElementById(id);
+    button.classList.remove('primary');
+    button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg><span>'+label+'<small>'+hint+'</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>';
+  }
+}
+
 function connectStudio() {
   const doc = studio.contentDocument;
   if (!workspace() || doc.getElementById('labTune')) return;
@@ -1343,7 +1420,7 @@ function connectStudio() {
 
  #connected .cg-wordmark::before{display:none}
  #connected .cg-wordmark{gap:6px}
- #connected button.primary{border-radius:5px}
+
 
  #connected .cg-top .connected-nav{overflow-x:auto;min-width:0}
  #connected .cg-top .connected-nav button{flex-shrink:0}
@@ -1351,13 +1428,12 @@ function connectStudio() {
  @media(max-width:1150px){#connected .cg-top .connected-nav button::before{display:none}}
  @media(max-width:780px){#connected input,#connected textarea,#connected select{font-size:16px}}
  
- #connected #labModes {display:flex;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;flex-wrap:wrap}
- #connected #labModes button{background:none;border:0;border-radius:0;min-height:44px;transition:transform .15s}
- #connected #labModes button:active{transform:scale(.98)}
- #connected #labModes button[aria-pressed=true]{color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
- #connected #labIntro{font-size:14px;margin:14px 0 24px}
  #connected #cgSolutions.labActive > :not(#labModes,#labOutput,#cgSolBar),#connected #cgSolutions.labActive #cgSolBar .actions,#connected:has(#cgSolutions.labActive:not([hidden])) #cgActionBar{display:none!important}
- #connected #labOutput{padding:20px 0}
+ #connected #labOutput{padding:8px 0}
+ #connected #labOutput .replay-delta {display:flex;flex-wrap:wrap;gap:18px 55px;margin:20px 0 24px;color:var(--ink-2);font-size:15px}
+ #connected #labOutput .replay-delta small {display:block;color:var(--muted);margin-bottom:5px;font-size:12px}
+ #connected #labOutput .replay-delta strong {font:600 21px var(--font-mono);color:var(--accent);margin-left:5px}
+ @media(max-width:600px){#connected #labOutput .replay-delta {gap:14px 24px;font-size:13px}#connected #labOutput .replay-delta strong{font-size:17px}}
  #connected #labOutput .table{overflow:auto}
  #connected #labOutput .bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
  #connected #labOutput h3{margin:22px 0 8px}
@@ -1377,47 +1453,84 @@ function connectStudio() {
    #connected #labOutput .choices td:last-child{grid-column:3;grid-row:1}
    #connected #labOutput .choices td[data-label]::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted)}
  }
- @media(max-width:600px){#connected #labModes{gap:0}#connected #labModes button{padding:0 8px;font-size:14px}}
- #connected #labModes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 0;border:0}
- #connected #labModes button{display:block;text-align:left;padding:12px;border:1px solid var(--line);font-weight:600;white-space:normal}
- #connected #labModes button[aria-pressed=true]{background:var(--accent-tint);border-color:var(--accent);box-shadow:none}
- #connected #labModes button:hover{background:var(--bg-subtle)}
- #connected #labModes small{display:block;color:var(--ink-2);font-size:12px;font-weight:400;margin-top:4px}
- @media(max-width:600px){#connected #labModes{grid-template-columns:1fr;gap:4px}#connected #labModes button{display:flex;justify-content:space-between;align-items:center;padding:8px}#connected #labModes small{margin:0}}
+ #connected #labModes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:0 0 22px}
+ #connected #labModes button {position:relative;display:block;padding:8px 0 16px;text-align:left;white-space:normal;font:600 16px var(--font-sans);border-radius:0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);box-shadow:none}
+ #connected #labModes button::after {position:absolute;content:"";left:0;bottom:-1px;width:0;height:2px;background:var(--accent)}
+ #connected #labModes button[aria-pressed=true]::after {width:64px}
+ #connected #labModes button:hover,#connected #labModes button[aria-pressed=true] {color:var(--accent)}
+ #connected #labModes small {display:block;color:#726c61;font:400 13px/1.55 var(--font-sans);margin-top:6px}
+ @media(prefers-reduced-motion:no-preference){#connected #labModes button::after{transition:width .22s ease}}
+ @media(max-width:600px){#connected #labModes{gap:8px}#connected #labModes button{font-size:14px;padding:8px 0 12px}#connected #labModes small{display:none}}
  #connected .cg-top .connected-nav{gap:16px}
  #connected .cg-top .connected-nav button{transition:transform .15s,opacity .15s}
  #connected .cg-top .connected-nav button:hover{transform:scale(1.02)}
  #connected .cg-top .connected-nav button:active{transform:scale(.98)}
  #connected:has(#cgEmpty:not([hidden])) #cgFiles{margin-left:auto}
- #connected #cgEmpty{max-width:1080px;padding-top:clamp(16px,calc(17vh - 78px),108px)}
- #connected #cgEmpty .cg-entry{--gutter:clamp(32px,5vw,74px);gap:0;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
- #connected #cgEmpty .cg-entry-lead{padding:8px var(--gutter) 8px 0;min-width:0}
- #connected #cgEmpty .cg-entry-lead>p,#connected #cgEmpty .cg-entry-lead>.actions{max-width:none}
- #connected #cgEmpty .cg-entry-lead>.actions button{min-height:46px}
- #connected #cgEmpty .cg-home-projects-col{padding:8px 0 8px var(--gutter);min-width:0;border-top:none}
- #connected #cgEmpty .cg-quick-links{max-width:none;margin:16px 0 0;counter-reset:sample}
- #connected #cgEmpty .cg-quick-links summary{list-style:none;display:flex;align-items:center;justify-content:space-between;font:650 20px/1.4 var(--font-display);color:var(--ink);padding:17px 0 10px}
- #connected #cgEmpty .cg-quick-links summary::-webkit-details-marker{display:none}
- #connected #cgEmpty .cg-quick-links summary::after{content:'+';font:18px var(--font-mono);color:var(--ink-2)}
- #connected #cgEmpty .cg-quick-links[open] summary::after{content:'−'}
- #connected #cgEmpty .cg-quick-links>button{counter-increment:sample;display:flex;align-items:center;gap:14px;min-height:46px;padding:10px 0;font-size:14px;line-height:1.5;white-space:normal;justify-content:flex-start}
- #connected #cgEmpty .cg-quick-links>button::before{content:counter(sample,decimal-leading-zero);font:12px var(--font-mono);color:var(--muted)}
- #connected #cgEmpty .cg-quick-links>button::after{margin-left:auto}
- #connected #cgEmpty #labDemo{color:var(--accent);font-weight:600}
+ #connected #cgEmpty {max-width:1060px;padding-top:clamp(4px,4vh,46px);--soft:#736e65;--rule:#dedbd3}
+ #connected #cgEmpty .workshop-title {display:flex;align-items:center;position:relative;min-height:clamp(152px,21vh,206px);border-bottom:1px solid var(--line);margin-bottom:36px}
+ #connected #cgEmpty .workshop-title h2 {font:700 clamp(40px,4vw,56px)/1.24 var(--font-display);letter-spacing:.04em;margin:0 0 12px}
+ #connected #cgEmpty .workshop-title p {margin:0;font:14px/1.7 var(--font-sans);color:#625e56}
+ #connected #cgEmpty .workshop-title svg {position:absolute;right:-2%;width:63%;bottom:9%;pointer-events:none}
+ #connected #cgEmpty .cg-entry {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;align-items:start;--gap:clamp(22px,4vw,58px)}
+ #connected #cgEmpty .cg-entry-lead {padding:0 var(--gap) 0 0;min-width:0}
+ #connected #cgEmpty .cg-home-projects-col {padding:0 0 0 var(--gap);border:none;min-width:0}
+ #connected #cgEmpty :is(.cg-entry-lead>h3,.cg-projects-head h3,.cg-quick-links>summary) {font:650 21px/1.5 var(--font-display);margin:0;color:var(--ink)}
+ #connected #cgEmpty .cg-entry-lead>.actions {display:flex;flex-direction:column;gap:0;max-width:none;margin:12px 0 0}
+ #connected #cgEmpty .cg-entry-lead>.actions>button:not([hidden]) {
+   display:grid;grid-template-columns:26px minmax(0,1fr) 22px;gap:18px;align-items:center;text-align:left;
+   padding:17px 5px;width:100%;min-height:76px;border:0;border-bottom:1px solid var(--rule);border-radius:0;
+   background:none;box-shadow:none;color:var(--ink);font:600 15px/1.45 var(--font-sans);translate:none;scale:1;transform:none
+ }
+ #connected #cgEmpty .cg-entry-lead>.actions>button:last-child {border-bottom:0}
+ #connected #cgEmpty .cg-entry-lead button small {display:block;font:400 12.5px/1.6 var(--font-sans);color:var(--soft);margin-top:3px}
+ #connected #cgEmpty .cg-entry-lead button svg {width:23px;height:23px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+ #connected #cgEmpty .cg-entry-lead button svg:last-child {width:18px;stroke:#8a857c;transition:translate .18s}
+ #connected #cgEmpty .cg-entry-lead>.actions>button:is(:hover,:focus-visible):enabled {color:var(--accent);background:none;box-shadow:none}
+ #connected #cgEmpty .cg-entry-lead button:is(:hover,:focus-visible) svg:last-child {translate:4px;stroke:var(--accent)}
+ #connected #cgEmpty .cg-projects-head {margin:0 0 12px;align-items:center}
+ #connected #cgEmpty #cgProjectListState {font:13px/1.8 var(--font-sans);margin:0;padding:16px 0;color:var(--soft)}
+ #connected #cgEmpty .cg-project-row {display:grid;position:relative;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:17px 0;border:0;border-bottom:1px solid var(--rule);background:none}
+ #connected #cgEmpty .cg-project-row:last-child {border-bottom:none}
+ #connected #cgEmpty .cg-project-row h4 {font:600 15px/1.45 var(--font-sans);margin:0 0 4px}
+ #connected #cgEmpty .cg-project-row p {font:12px/1.6 var(--font-sans);color:var(--soft);margin:0}
+ #connected #cgEmpty .cg-project-actions {gap:10px;flex-wrap:nowrap}
+ #connected #cgEmpty .cg-project-actions button {position:static;transform:none;translate:none;scale:1;padding:4px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--accent);font:550 13px var(--font-sans)}
+ #connected #cgEmpty .cg-project-actions [data-project]:hover {position:static;transform:none;translate:none;scale:1}
+ #connected #cgEmpty .cg-project-row {cursor:pointer}
+ #connected #cgEmpty .cg-project-actions [data-delete-project] {position:relative;color:var(--soft);font-size:12px;font-weight:400}
+ #connected #cgEmpty .cg-project-actions [data-delete-project]:hover,#connected #cgEmpty .cg-project-row:hover:not(:has([data-delete-project]:hover)) h4 {color:var(--accent)}
+ #connected #cgEmpty .cg-quick-links {max-width:none;margin:26px 0 0;padding:0;border:none;counter-reset:sample}
+ #connected #cgEmpty .cg-quick-links>summary {list-style:none;display:flex;align-items:center;justify-content:space-between;padding:0 0 12px}
+ #connected #cgEmpty .cg-quick-links summary::-webkit-details-marker {display:none}
+ #connected #cgEmpty .cg-quick-links summary::after {content:'+';font:18px var(--font-mono);color:var(--soft)}
+ #connected #cgEmpty .cg-quick-links[open] summary::after {content:'−'}
+ #connected #cgEmpty .cg-quick-links>button {counter-increment:sample;display:flex;align-items:center;gap:14px;min-height:43px;padding:9px 0;font:500 13.5px/1.5 var(--font-sans);white-space:normal;justify-content:flex-start;border-bottom:1px solid var(--rule);background:none}
+ #connected #cgEmpty .cg-quick-links>button:last-child {border:0}
+ #connected #cgEmpty .cg-quick-links>button::before {content:counter(sample,decimal-leading-zero);font:11px var(--font-mono);color:var(--soft)}
+ #connected #cgEmpty .cg-quick-links>button::after {margin-left:auto;content:'↗'}
  @media(max-width:1050px){#connected .cg-top-title{display:none}}
  @media(max-width:940px){
-   #connected #cgEmpty{max-width:580px;padding-top:14px}
-   #connected #cgEmpty .cg-entry{grid-template-columns:minmax(0,1fr);gap:24px}
-   #connected #cgEmpty .cg-entry-lead{padding:0}
-   #connected #cgEmpty .cg-home-projects-col{padding:20px 0 0;border-left:none;border-top:1px solid var(--line)}
+   #connected #cgEmpty {max-width:640px;padding-top:0}
+   #connected #cgEmpty .workshop-title {min-height:138px;margin-bottom:24px}
+   #connected #cgEmpty .workshop-title svg {width:56%;right:-3%;bottom:auto}
+   #connected #cgEmpty .workshop-title p {max-width:17em;font-size:13px}
+   #connected #cgEmpty .cg-entry {grid-template-columns:minmax(0,1fr);gap:28px}
+   #connected #cgEmpty .cg-entry-lead,#connected #cgEmpty .cg-home-projects-col {padding:0;border:none}
+   #connected #cgEmpty .cg-entry-lead>.actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+   #connected #cgEmpty .cg-entry-lead>.actions>button:is(#cgHomeImport,#cgFolderHome,#cgCreate,#cgCreateFull):not([hidden]) {grid-column:auto;grid-template-columns:22px 1fr;gap:12px;padding:13px 0;border:0}
+   #connected #cgEmpty .cg-entry-lead button svg:last-child {display:none}
  }
  @media(max-width:780px){#connected .cg-top .connected-nav{gap:4px;overflow:auto}#connected .cg-top .connected-nav button{min-height:44px}}
- @media(max-width:540px){
-   #connected #cgEmpty h2{font-size:clamp(27px,8.6vw,34px)}
-   #connected #cgEmpty .cg-entry-lead>p{margin-bottom:20px}
-   #connected #cgEmpty .cg-project-row{grid-template-columns:minmax(0,1fr);gap:8px}
-   #connected #cgEmpty .cg-project-actions{flex-wrap:wrap}
+ @media(max-width:560px){
+   #connected #cgEmpty .workshop-title {min-height:115px}
+   #connected #cgEmpty .workshop-title h2 {font-size:32px;margin:0}
+   #connected #cgEmpty .workshop-title svg {right:-2%;width:54%}
+   #connected #cgEmpty .workshop-title p,#connected #cgEmpty .cg-entry-lead button small {display:none}
+   #connected #cgEmpty .cg-entry-lead>.actions>button:is(#cgHomeImport,#cgFolderHome,#cgCreate,#cgCreateFull):not([hidden]) {min-height:50px;gap:8px;font-size:14px}
+   #connected #cgEmpty .cg-entry-lead button svg {width:19px}
+   #connected #cgEmpty .cg-project-actions {gap:4px}
  }
+ @media(prefers-reduced-motion:reduce){#connected #cgEmpty .cg-entry-lead button svg:last-child{transition:none;translate:none}}
  @media(prefers-reduced-motion:reduce){#connected button{transform:none!important;transition:none!important}}`;
   doc.head.append(style);
   const nav = doc.querySelector('.connected-nav'),
@@ -1445,10 +1558,7 @@ function connectStudio() {
   const brand = doc.getElementById('cgHome');
   brand.textContent = 'BalanceLab';
   brand.prepend(el('brand').querySelector('svg').cloneNode(true));
-  const intro = doc.querySelector('#cgEmpty h2');
-  intro.innerHTML = '<span>检查游戏数值</span><span>试出更合适的方案</span>';
-  doc.querySelector('.cg-entry-lead > p').textContent =
-    '选择游戏目录，自动复检变动的配置、数值表和战报。也可以导入文件或手动建模。';
+  buildWorkspaceHome(doc);
   doc.getElementById('cgResultsTab').textContent = '解决方案';
   const sol = doc.getElementById('cgSolutions'),
     bar = doc.getElementById('cgSolBar');
@@ -1474,7 +1584,7 @@ function connectStudio() {
     if (key && Object.hasOwn(await refresh(), key)) return load(key);
     modal(
       '深度分析',
-      '<p>这个项目还没有调优记录。先按目标调优，就可以查看每个参数的影响、方案取舍和换种子复测结果。</p><button class="primary" id="toTune">按目标调优</button>',
+      '<section class="report-empty"><h3>还没有调优记录</h3><p>设定通关时间和金币目标，完成首次调优后，这里会显示参数变化、方案对照和新种子复测结果。</p><button class="primary" id="toTune">按目标调优</button></section>',
     );
     el('toTune').onclick = () => {
       $('dialog').close();
@@ -1490,10 +1600,6 @@ function connectStudio() {
     control.append(caption);
     if(id==='labTune')control.setAttribute('aria-haspopup','dialog');
   }
-  modes.insertAdjacentHTML(
-    'afterend',
-    '<p id="labIntro">先做整体检查，再查找卡关原因。已能通关时，可按目标调优，完成后在深度分析中查看参数影响和复测结果。</p>',
-  );
   reset();
   original.addEventListener('click', reset);
   new MutationObserver(() => {
@@ -1635,6 +1741,7 @@ function connectStudio() {
     });
     quick.querySelector('h3').replaceWith(demo);
     doc.querySelector('.cg-home-projects-col').append(quick);
+    quick.querySelector('summary').textContent='示例与实验';
     quick.open = true;
     button(quick, 'labNative', '子午线 · 查看 40 关调参实验', () => load('robust'));
     button(quick, 'labSnake', '深渊游蛇 · 查看摄食实验', () => load('snake'));

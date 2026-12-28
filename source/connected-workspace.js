@@ -207,11 +207,16 @@ const gapBox=make('section','cgGapSummary');gapBox.className='cg-gap-summary';ga
 const gapDefinition=make('small','cgGapDefinition','按整段未推进时间判断，包含计划离线、在线等待与战斗。');by('cgGoalGap').closest('label').append(gapDefinition);
 function gapParts(p){const keys=['plannedOffline','onlineFunding','combat',...Object.keys(p.totals).filter(k=>!['plannedOffline','onlineFunding','combat'].includes(k)&&num(p.totals[k])>0)];return keys.map(k=>p.labels[k]+' '+gapTime(p.totals[k])).join('；')+'。合计 '+gapTime(p.accounted)+'，分项互不重复。';}
 function gapTimeline(p){const rows=[(p.lastProgress.initial?'开始游戏':'通过第'+p.lastProgress.stage+'关')+'：'+gapTime(p.from)];for(const e of p.timeline)rows.push(e.kind==='planned_logout'?gapTime(e.time)+'按计划下线':e.kind==='already_offline'?(e.plannedLogout?gapTime(e.plannedLogout)+'已按计划下线':'该段开始时已处于计划离线'):gapTime(e.time)+(num(e.time)===0?'首次上线':'实际再次上线'));rows.push(p.nextProgress?gapTime(p.to)+'通过第'+p.stage+'关':gapTime(p.to)+'观察结束，尚未通过第'+p.stage+'关');if(p.afterReturnSeconds!==null)rows.push('回来后 '+gapTime(p.afterReturnSeconds)+' 推进');return rows.join('；')+'。';}
-function gapEvidence(p){return '<p>'+escape(gapParts(p))+'</p><p>'+escape(gapTimeline(p))+'</p><details class="cg-gap-events"><summary>查看这段时间的事件依据</summary><div class="cg-table-scroll" tabindex="0" aria-label="事件时间记录"><table><thead><tr><th>开始 → 结束</th><th>时长</th><th>当时在做什么</th><th>依据</th></tr></thead><tbody>'+p.segments.map(s=>'<tr><td>'+escape(gapTime(s.start)+' → '+gapTime(s.end))+'</td><td>'+escape(gapTime(s.seconds))+'</td><td>'+escape(s.label)+'</td><td>'+escape(s.evidence.map(e=>(e.collection==='battles'?'战斗':'等待')+'记录第'+(e.index+1)+'条').join('、')||(s.category==='plannedOffline'?'配置中的回访安排':'记录有缺口，待定位'))+'</td></tr>').join('')+'</tbody></table></div>'+p.loginFunding.map(w=>'<p>'+escape(gapTime(w.affordableAt)+'已攒够下一笔升级；这段积累发生在离线期间，不另加到在线攒钱。')+'</p>').join('')+(num(p.overlap.plannedOfflineCombatSeconds)>0?'<p>'+escape('有'+gapTime(p.overlap.plannedOfflineCombatSeconds)+'战斗跨过计划下线时刻，已只计入战斗。')+'</p>':'')+'</details>';}
+function gapEvidence(p){return '<details class="cg-gap-events"><summary>查看时间明细与事件依据</summary><p>'+escape(gapParts(p))+'</p><p>'+escape(gapTimeline(p))+'</p><div class="cg-table-scroll" tabindex="0" aria-label="事件时间记录"><table><thead><tr><th>开始 → 结束</th><th>时长</th><th>当时在做什么</th><th>依据</th></tr></thead><tbody>'+p.segments.map(s=>'<tr><td>'+escape(gapTime(s.start)+' → '+gapTime(s.end))+'</td><td>'+escape(gapTime(s.seconds))+'</td><td>'+escape(s.label)+'</td><td>'+escape(s.evidence.map(e=>(e.collection==='battles'?'战斗':'等待')+'记录第'+(e.index+1)+'条').join('、')||(s.category==='plannedOffline'?'配置中的回访安排':'记录有缺口，待定位'))+'</td></tr>').join('')+'</tbody></table></div>'+p.loginFunding.map(w=>'<p>'+escape(gapTime(w.affordableAt)+'已攒够下一笔升级；这段积累发生在离线期间，不另加到在线攒钱。')+'</p>').join('')+(num(p.overlap.plannedOfflineCombatSeconds)>0?'<p>'+escape('有'+gapTime(p.overlap.plannedOfflineCombatSeconds)+'战斗跨过计划下线时刻，已只计入战斗。')+'</p>':'')+'</details>';}
 function renderGapSummary(rows){if(!rows.length){gapBox.hidden=true;return;}const r=rows.reduce((a,b)=>num(b.longestGap.seconds)>num(a.longestGap.seconds)?b:a),p=ConnectedCore.progressGap(r);gapBox.hidden=false;gapBox.innerHTML='<p><strong>'+escape(p.summary)+'</strong> <span>第'+p.stage+'关前，编号'+r.seed+'</span></p>'+gapEvidence(p)+'<button type="button" data-cg-gap="'+p.stage+'">查看这段的战斗与购买</button>';gapBox.querySelector('button').onclick=()=>{const side=candidateRuns.includes(r)?'candidate':'base',index=(side==='candidate'?candidateRuns:baseRuns).indexOf(r);by('cgRunSelect').value=side+':'+index;selectRun();showDiagnosis(p.stage);by('cgBlockTitle').scrollIntoView({block:'start',behavior:'instant'});};}
 
+function stalledStages(rows){
+ const stages=rows.filter(r=>r.status!=='completed').map(r=>r.highest+1);
+ const min=Math.min(...stages), max=Math.max(...stages);
+ return min===max?String(min):min+'–'+max;
+}
 function summarizeResults(){const rows=candidateRuns.length?candidateRuns:baseRuns;if(!rows.length){gapBox.hidden=true;return;}const resultGame=rows[0].inputGame,s=ConnectedSearch.stats(rows),budget=resultGame.simulation.observationSeconds,stage=resultGame.world.stageCount,planned=resultGame.simulation.seeds.length;
- by('cgWhat').textContent=(rows.length<planned?'已算出'+rows.length+'/'+planned+'个编号；':'')+(s.completed===rows.length?stage+'关全部完成，最慢'+time(s.time):time(budget)+'内，'+s.completed+'/'+rows.length+'完成；停在第'+(s.lowest+1)+(s.highest!==s.lowest?'–'+(s.highest+1):'')+'关')+'；最长未推进时间'+gapTime(s.gap)+'。';
+ by('cgWhat').textContent=(rows.length<planned?'已算出'+rows.length+'/'+planned+'个编号；':'')+(s.completed===rows.length?stage+'关全部完成，最慢'+time(s.time):time(budget)+'内，'+s.completed+'/'+rows.length+'完成；停在第'+stalledStages(rows)+'关')+'；最长未推进时间'+gapTime(s.gap)+'。';
  by('cgWhy').textContent=resultGoalsText(rows);renderGapSummary(rows);
  if(candidateRuns.length){const resultBase=baseRuns[0]?.inputGame||baseGame,grade=ConnectedSearch.evaluate(baseRuns,candidateRuns,resultGame),a=grade.before,b=grade.after,changes=diffs(resultBase,resultGame),row=searchRecord?.rows.find(x=>x.verified&&fingerprint(x.game)===fingerprint(resultGame)),cost=designTradeoff(resultBase,resultGame)+onlineChange(resultBase,resultGame);
   by('cgResultTitle').textContent=!grade.paired?'试算不匹配，需重新检查':grade.hasGoals&&!grade.allMet?'有变化，仍有目标未达到':!grade.effective&&!grade.allMet?'这次改动没有明显收益，建议保持':grade.allMet?'这次改动达到所填目标':'发现实际改善，请确认新的节奏';
@@ -230,7 +235,22 @@ const renderWithCoverage=renderResults;renderResults=function(){renderWithCovera
 const resultsBeforeApplicationFeedback=renderResults;renderResults=function(){resultsBeforeApplicationFeedback();renderApplicationFeedback();};
 const diagnosisCore=showDiagnosis;showDiagnosis=function(stage){diagnosisCore(stage);if(selectedRun){const d=ConnectedCore.diagnose(selectedRun,stage);if(!d.unreached){const p=d.progress;by('cgBlockWhat').textContent=(d.passed?'这关已通过。':time(selectedRun.inputGame.simulation.observationSeconds)+'内未通过。')+'失败'+d.failures+'场，未推进'+gapTime(p.seconds)+'。';by('cgBlockWhy').textContent=p.summary+'。'+(d.actualBattle?' 本关实际挑战：'+outcome[d.actualBattle.outcome]+'，角色/敌人剩血 '+f(d.actualBattle.playerHp)+' / '+f(d.actualBattle.enemyHp)+'。':'')+(d.rules?' 按'+d.rules+'结算。':'');by('cgTimeRows').innerHTML=gapEvidence(p);const suggestions=by('cgSuggestions');if(!p.flags.hasResourceBlock)suggestions.querySelector('[data-cg-suggest=cost]')?.remove();if(!p.flags.hasBattleBlock)suggestions.querySelector('[data-cg-suggest=life]')?.remove();}}updateChrome();};
 const lockCore=lock;lock=function(value){lockCore(value);updateChrome();};by('cgForm').addEventListener('input',e=>{clearFieldErrors(e.target);by('cgError').hidden=true;by('cgError').textContent='';by('cgNotice').textContent='';by('cgProgress').textContent='';lastFeedback='';updateChrome();});
-const noticeCore=notice;notice=function(s,error=false){noticeCore(s,error);lastFeedback=s;if(filesDialog.open)by('cgFileState').textContent=s;updateChrome();};
+const noticeCore=notice;
+let noticeTimer;
+notice=function(s,error=false){
+ clearTimeout(noticeTimer);
+ const brief=!error && /^(已恢复项目|新项目已建立|已删除项目|已清空全部本地项目)/.test(s);
+ const banner=by('cgNotice');
+ banner.classList.toggle('cg-brief',brief);
+ noticeCore(s,error);
+ lastFeedback='';
+ if(filesDialog.open)by('cgFileState').textContent=s;
+ if(brief)noticeTimer=setTimeout(()=>{
+   if(banner.textContent===s)banner.textContent='';
+   banner.classList.remove('cg-brief');
+ },2800);
+ updateChrome();
+};
 const saveCore=saveForm;saveForm=function(){clearTransient();const before=game?copy(game):null,ok=saveCore();if(ok){savedWorkspace=false;scrollPlaces.results=0;const changed=!before||fingerprint(before)!==fingerprint(game);if(changed){appliedUndo=null;appliedName='';}}else if(by('cgForm').querySelector('[aria-invalid=true]')){by('cgError').hidden=true;by('cgError').textContent='';lastFeedback='请修改标出的字段。';}updateChrome();return ok;};
 const shortInput=x=>String(Number(Number(x).toPrecision(12)));
 const drawWorkspace=drawForm;drawForm=function(...args){drawWorkspace(...args);ConnectedV2.refreshRules();by('cgDataIntro').textContent='';for(const id of ['cg-budget','cg-session','cgGoalMin','cgGoalMax','cgGoalGap'])if(by(id)?.value!=='')by(id).value=shortInput(by(id).value);};
@@ -286,7 +306,55 @@ async function startSearch(resume=false,{confirmStack=false}={}){if(busy||dirty|
  finally{clearTimeout(timer);searching=false;lock(false);savedWorkspace=false;by('cgSearchProgress').hidden=true;renderSearch();show('solutions');}}
 function changeText(row){return row.path.map(p=>{const k=searchRecord.knobs.find(k=>k.id===p.id);if(k.template)return k.label+'：'+JSON.stringify(k.template);const ratio=k.current?p.value/k.current:null,amount=ratio!==null&&(ratio>=1.5||ratio<=2/3)?'（'+(ratio<.01?'降至原来的'+pretty(ratio*100)+'%':pretty(ratio)+'倍')+'）':'';if(k.id==='enemy_hp')return '敌人生命 '+pretty(searchRecord.game.world.enemy.hp)+' → '+pretty(row.game.world.enemy.hp)+amount+(searchRecord.game.world.steps.hp!==undefined?'；每关增加 '+pretty(searchRecord.game.world.steps.hp)+' → '+pretty(row.game.world.steps.hp):'');if(k.fields?.length===2)return '物理伤害 '+k.fields.map(f=>pretty(searchRecord.game.player[f])).join('–')+' → '+k.fields.map(f=>pretty(row.game.player[f])).join('–')+amount;return (k.id==='cost'?'原卡点同笔升级':k.label)+' '+pretty(k.current*((k.id.startsWith('resist_')||k.id==='armor'&&ConnectedCore.rules.defense(game)==='ratio')?100:1))+' → '+pretty(p.value*((k.id.startsWith('resist_')||k.id==='armor'&&ConnectedCore.rules.defense(game)==='ratio')?100:1))+((k.id.startsWith('resist_')||k.id==='armor'&&ConnectedCore.rules.defense(game)==='ratio')?'%':'')+amount;}).join('；');}
 function tradeoffText(row){const out=[paceText(row.grade.before,row.grade.after)],rs=[...row.discovery,...row.validation],range=key=>{const a=rs.map(r=>num(r[key]));return pretty(Math.min(...a))+(Math.min(...a)!==Math.max(...a)?'–'+pretty(Math.max(...a)):'');};for(const p of row.path){const k=searchRecord.knobs.find(k=>k.id===p.id);if(k.template)out.push(k.label+'曲线替换；逐级收益或价格按新规则重算');else if(k.id==='cost')out.push('金币换等级的门槛降低');else if(k.id==='income')out.push('本轮固定发币 '+range('passiveEarned'));else if(k.id==='reward')out.push('本轮首通发币 '+range('rewardsEarned'));else if(k.id==='hp'||k.id==='armor')out.push('生存压力降低');else if(k.fields)out.push(p.value>k.current?'基础输出提高':'每击输出降低');else if(k.id==='enemy_hp')out.push(p.value>k.current?'每关血量要求提高':'每关血量要求降低');else if(k.id==='frequency')out.push('每次出手 '+time(1/k.current)+' → '+time(1/p.value));else if(k.id==='visits')out.push('每天多打开'+(p.value-k.current)+'次，总在线分钟不变');else if(k.upgrade)out.push('同一次升级获得更多属性');else if(k.field)out.push('敌人抗性降低');}return out.join('；');}
+const overview=make('section','cgSolutionOverview','');
+overview.setAttribute('aria-label','当前方案概览');
+by('cgSearchState').before(overview);
+function showScope(){
+ const label=by('cgScopeNote');
+ if(!label)return;
+ const all=Array.from(by('cgSearchBounds').querySelectorAll('[data-search-allow]'));
+ const names=all.filter(b=>b.checked).map(b=>b.closest('label').textContent.trim());
+ label.textContent=all.length?names.length+' / '+all.length+' 项可调整'+(names.length?' · '+names.slice(0,3).join('、')+(names.length>3?' 等':''):''):'暂无可调整参数';
+}
+by('cgSearchBounds').addEventListener('change',showScope);
+function renderOverview(){
+ overview.replaceChildren();
+ overview.hidden=!game||dirty||!!searchRecord;
+ if(overview.hidden)return;
+ const rows=currentRuns();
+ const left=make('div','cgBaseline',''),right=make('div','cgBreakdown','');
+ overview.append(left,right);
+ const add=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;};
+ add(left,'small',rows.length?'当前方案 · '+game.world.stageCount+' 关':'待检查 · '+game.name);
+ if(!rows.length){
+   add(left,'h3',game.world.stageCount+' 关 · '+game.simulation.seeds.length+' 个试算编号');
+   add(left,'p','观察时长 '+gapTime(game.simulation.observationSeconds));
+   add(right,'small','整体检查');
+   add(right,'h3','先查看通关情况和停留时间');
+   add(right,'p','检查后会列出耗时最长的一段，以及可调整的参数。');
+   return;
+ }
+ prepareBounds();
+ const worst=rows.reduce((a,b)=>num(a.longestGap.seconds)>=num(b.longestGap.seconds)?a:b);
+ const gap=ConnectedCore.progressGap(worst);
+ add(left,'h3',rows.filter(r=>r.status==='completed').length+' / '+rows.length+' 条路线通关');
+ add(left,'p',gap.summary);
+ add(left,'p','').id='cgScopeNote';
+ showScope();
+ add(right,'small','最长未推进 · 第 '+gap.stage+' 关前 · 编号 '+worst.seed);
+ add(right,'h3',gapTime(gap.accounted));
+ const track=add(right,'div','');track.className='cg-time-share';track.setAttribute('aria-hidden','true');
+ const key=add(right,'div','');key.className='cg-time-key';
+ const colors=['#ae3927','#47736b','#ad8046','#68615b','#897890'];
+ Object.keys(gap.totals).filter(k=>num(gap.totals[k])>0).sort((a,b)=>num(gap.totals[b])-num(gap.totals[a])).forEach((k,i)=>{
+   const band=add(track,'i',''),label=add(key,'span',gap.labels[k]+' '+gapTime(gap.totals[k]));
+   band.style.flexGrow=num(gap.totals[k]);
+   band.style.backgroundColor=colors[i%colors.length];
+   label.style.setProperty('--dot',colors[i%colors.length]);
+ });
+}
 function renderSearch(){
+ renderOverview();
  renderingSearch=true;
  try{
  conflictBox.hidden=true;

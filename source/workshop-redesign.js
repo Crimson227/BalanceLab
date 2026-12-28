@@ -99,15 +99,44 @@
     else if (entryMode) entryMode.after(subnav);
     else form.before(subnav);
 
+    const density=document.createElement('button');
+    density.type='button';
+    density.id='cgDensity';
+    density.textContent='紧凑排列';
+    density.title='缩小表单间距，保留全部字段';
+    subnav.append(density);
+    function setDensity(compact){
+      form.classList.toggle('cg-compact',compact);
+      density.setAttribute('aria-pressed',String(compact));
+    }
+    setDensity(false);
+    try {setDensity(localStorage.getItem('bl:compact')==='1');} catch {}
+    density.onclick=()=>{
+      setDensity(!form.classList.contains('cg-compact'));
+      try {localStorage.setItem('bl:compact',form.classList.contains('cg-compact')?'1':'0');} catch {}
+    };
+    let counterpart=null;
+    form.addEventListener('focusin',e=>{
+      const match=/^cg-(player|enemy)-(.+)$/.exec(e.target.id);
+      if(!match)return;
+      const opposite=match[1]==='player'?'enemy':'player';
+      counterpart=document.getElementById('cg-'+opposite+'-'+match[2])?.closest('label');
+      counterpart?.classList.add('cg-counterpart');
+    });
+    form.addEventListener('focusout',()=>{
+      counterpart?.classList.remove('cg-counterpart');
+      counterpart=null;
+    });
     let activeTab = 'combat';
 
     function classifyPanels() {
+      density.hidden=activeTab==='verify';
       const single = dataView.classList.contains('cg-single-mode');
       const econBtn = subnav.querySelector('[data-subtab="economy"]');
       if (econBtn) econBtn.hidden = single;
       if (single && activeTab === 'economy') activeTab = 'combat';
 
-      for (const btn of subnav.querySelectorAll('button')) {
+      for (const btn of subnav.querySelectorAll('[data-subtab]')) {
         btn.setAttribute('aria-pressed', String(btn.dataset.subtab === activeTab));
       }
 
@@ -185,8 +214,11 @@
     subnav.addEventListener('click', e => {
       const btn = e.target.closest('button[data-subtab]');
       if (!btn) return;
+      if(activeTab===btn.dataset.subtab)return;
       activeTab = btn.dataset.subtab;
       classifyPanels();
+      if(matchMedia('(prefers-reduced-motion: no-preference)').matches)
+        form.animate([{opacity:.65},{opacity:1}],{duration:145,easing:'ease-out'});
     });
 
     // Auto-switch to the right sub-tab if validation/completion focuses a field in another tab
@@ -253,25 +285,62 @@
       summary.after(grid);
     }
 
+    const day=document.createElement('section');
+    day.id='cgDay';
+    day.hidden=true;
+    grid.after(day);
+    function displayDay(){
+      day.hidden=true;
+      if(!summary.dataset.schedule)return;
+      const [mode,hours,minutes]=JSON.parse(summary.dataset.schedule);
+      const duration=String(minutes).split('/').map(Number).reduce((a,b)=>a/b);
+      const continuous=mode==='continuous';
+      if(!continuous && (!Array.isArray(hours)||!hours.length))return;
+      day.innerHTML='<h3>每日上线安排</h3><p></p><div class="day-track" aria-hidden="true"></div><div class="day-axis" aria-hidden="true"></div>';
+      day.querySelector('p').textContent=continuous?'持续在线，直到通关或观察结束。':'每天 '+hours.join('、')+' 时上线，每次 '+minutes+' 分钟。';
+      const track=day.querySelector('.day-track');
+      for(const start of continuous?[0]:hours){
+        const segment=document.createElement('i');
+        segment.style.left=(100*start/24)+'%';
+        segment.style.width=(continuous?100:100*duration/1440)+'%';
+        segment.title=continuous?'持续在线':start+' 时上线，持续 '+minutes+' 分钟';
+        track.append(segment);
+      }
+      for(let hour=0;hour<=24;hour+=3){
+        const label=document.createElement('span');
+        label.textContent=String(hour).padStart(2,'0')+':00';
+        day.lastElementChild.append(label);
+      }
+      day.hidden=false;
+    }
     let lastSummary = '';
     function syncSpecs() {
       const text = (summary.textContent || '').trim();
       if (text === lastSummary) return;
       lastSummary = text;
-      if (!text) { grid.hidden = true; return; }
+      if (!text) { grid.hidden = day.hidden = true; return; }
+      displayDay();
       const sentences = text.split(/[。；]/).map(s => s.trim()).filter(Boolean);
       const firstParts = (sentences[0] || '').split('·').map(s => s.trim()).filter(Boolean);
       const items = [];
       if (firstParts[0]) items.push(['关卡规模', firstParts[0]]);
-      if (firstParts[1]) items.push(['观察周期', firstParts[1]]);
-      if (firstParts[2]) items.push(['试算编号', firstParts[2]]);
-      if (sentences[1]) items.push(['回访节奏', sentences[1]]);
-      if (sentences[2]) items.push(['体验目标', sentences.slice(2).join('；')]);
+      if (firstParts[1]) items.push(['观察周期', firstParts[1].replace(/^观察/,'').replace(/小时0分$/,'小时')]);
+      if (firstParts[2]) items.push(['试算编号', firstParts[2].replace('个编号',' 个')]);
+      if (sentences[1]) {
+        const schedule=summary.dataset.schedule && JSON.parse(summary.dataset.schedule);
+        items.push(['回访节奏',schedule?.[0]==='visits'?('每天 '+schedule[1].length+' 次'):sentences[1]]);
+      }
+      if (sentences[2]) items.push(['体验目标', sentences.slice(2).join('；').replace(/^目标：/,'')]);
       if (!items.length) { grid.hidden = true; return; }
       grid.hidden = false;
-      grid.innerHTML = items.map(([k, v]) =>
-        `<div class="cg-sim-spec"><span>${k}</span><strong>${v}</strong></div>`
-      ).join('');
+      grid.replaceChildren(...items.map(([key,value])=>{
+        const item=document.createElement('div');
+        item.className='cg-sim-spec';
+        item.innerHTML='<span></span><strong></strong>';
+        item.firstChild.textContent=key;
+        item.lastChild.textContent=value;
+        return item;
+      }));
     }
     syncSpecs();
     new MutationObserver(syncSpecs).observe(summary, { childList: true, characterData: true, subtree: true });
@@ -297,7 +366,7 @@
       const headEl = document.getElementById('cgSimHead') || sim.querySelector(':scope > h2');
       const progress = document.getElementById('cgProgress');
       const notice = document.getElementById('cgScheduleNotice');
-      const anchor = [headEl, notice, summary, grid, progress].filter(el => el && el.parentElement === sim);
+      const anchor = [headEl, notice, summary, grid, progress, day].filter(el => el && el.parentElement === sim);
       if (anchor.every((el, idx) => sim.children[idx] === el)) return;
       reordering = true;
       simObserver.disconnect();
@@ -345,41 +414,39 @@
       what.before(kpis);
     }
 
-    let lastWhat = '';
     function syncKpis() {
       const text = (what.textContent || '').trim();
-      if (text === lastWhat) return;
-      lastWhat = text;
-      if (!text) { kpis.hidden = true; results.classList.remove('cg-has-kpis'); return; }
-
-      const doneMatch = text.match(/(\d+关全部完成)/);
-      const stopMatch = text.match(/(停在第[^；。]+关)/);
-      const timeMatch = text.match(/最慢([^；。]+)/);
-      const gapMatch = text.match(/最长未推进时间([^；。]+)/);
-
-      const stageRows = document.querySelectorAll('#cgStageRows tr');
-      let totalFail = 0;
-      for (const tr of stageRows) {
-        const failCell = tr.children[3]?.textContent?.trim();
-        const n = Number(failCell);
-        if (Number.isFinite(n)) totalFail += n;
+      const gap = text.match(/最长未推进时间([^；。]+)/);
+      if (!gap) {
+        kpis.hidden=true;
+        results.classList.remove('cg-has-kpis');
+        return;
       }
-      const purchaseRows = document.querySelectorAll('#cgPurchaseRows tr').length;
-
-      const cards = [
-        ['推进进度', doneMatch ? doneMatch[1] : (stopMatch ? stopMatch[1] : '已运行'), false],
-        ['通关耗时', timeMatch ? timeMatch[1] : '观察期内未通关', false],
-        ['最长未推进', gapMatch ? gapMatch[1] : '—', true],
-        ['失败 / 购买', `${totalFail} 场失败 · ${purchaseRows} 笔购买`, false]
+      const record=JSON.parse(what.dataset.recordStats || 'null');
+      const completed=text.match(/(\d+关全部完成)/);
+      const partial=text.match(/(\d+\/\d+完成)/);
+      const slowest=text.match(/最慢([^；。]+)/);
+      const stop=text.match(/(停在第[^；。]+关)/);
+      const cards=[
+        ['推进进度',completed?.[1] || partial?.[1] || '已运行'],
+        [stop?'停留关卡':'最慢通关',stop?.[1] || slowest?.[1] || '—'],
+        ['最长未推进',gap[1]],
+        ['失败 / 购买'+(record?' · 编号 '+record.seed:''),record?record.failures+' 场 / '+record.purchases+' 笔':'—']
       ];
-      kpis.hidden = false;
-      results.classList.add('cg-has-kpis');
-      kpis.innerHTML = cards.map(([k, v, accent]) =>
-        `<div class="cg-kpi${accent ? ' cg-kpi-accent' : ''}"><span>${k}</span><strong>${v}</strong></div>`
-      ).join('');
+      kpis.hidden=false;
+      results.classList.toggle('cg-has-kpis',!text.startsWith('已算出'));
+      kpis.replaceChildren(...cards.map(([key,value],index)=>{
+        const item=document.createElement('div');
+        item.className='cg-kpi'+(index===2?' cg-kpi-accent':'');
+        item.innerHTML='<span></span><strong></strong>';
+        item.firstChild.textContent=key;
+        item.lastChild.textContent=value;
+        return item;
+      }));
     }
     syncKpis();
-    new MutationObserver(syncKpis).observe(what, { childList: true, characterData: true, subtree: true });
+    new MutationObserver(syncKpis).observe(what,{childList:true,characterData:true,subtree:true,attributeFilter:['data-record-stats']});
+
   }
 
   /* ========================================================================

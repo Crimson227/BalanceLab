@@ -2427,17 +2427,6 @@ body.connected-active #connected.cf-connected:not(.cf-active) {margin-top:36px}
   content:"";width:30px;height:30px;border-radius:10px;
   background:#faebe4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b83324' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 3v17h18M7 14l4-5 4 3 6-7'/%3E%3C/svg%3E") center/17px no-repeat
 }
-#connected .actions button:not(.primary,[aria-pressed],[aria-current],[data-entry-mode]):not(:hover),
-#connected #cgSecondary:not(:hover),#connected .cg-file-actions button:not(.primary,:hover){
-  border-color:#dedad2;background:linear-gradient(white,#fbfaf7);box-shadow:0 1px 2px #3d2e180d
-}
-#connected #cgSample #cgCalculateSample,#connected #cgActionBar button.primary,#connected button.primary {
-  color:white;background:linear-gradient(#cb4631,#b83120);border:1px solid #b93624;
-  box-shadow:inset 0 1px #ffffff40,0 2px 4px #a9311c21,0 5px 12px -6px #a9311c45;font-weight:600
-}
-#connected #cgSample #cgCalculateSample:hover:enabled,#connected #cgActionBar button.primary:hover:enabled,#connected button.primary:hover:enabled {
-  background:linear-gradient(#d64f39,#bf3725);color:white;box-shadow:0 3px 8px #a9311c2b
-}
 #connected .bl-sheet header strong {font:700 26px/1.35 var(--font-display)}
 #connected .bl-sheet header b {font:600 25px/1.3 var(--font-mono);letter-spacing:-.045em}
 #connected .bl-legend b {font:600 14px var(--font-mono)}
@@ -2466,6 +2455,258 @@ body.connected-active #connected.cf-connected:not(.cf-active) {margin-top:36px}
   #connected :is(#cgActionBar,.actions,#cgSample) button:active:enabled {scale:.975}
 }
 @media(forced-colors:active){#connected .cg-switch input[type=checkbox]{appearance:auto}#connected .cg-switch input[type=checkbox]:after{display:none}}
+
+/* Workspace controls share the paper and ink palette of the start screen. */
+#connected :is(#cgSimulation,#cgData,#cgResults,#cgSolutions,#cgFolder,#cgTableIntake,dialog) button:not(.primary,[aria-pressed],[aria-selected],[role=switch],.listen,#cgCalculateSample) {
+  border-radius:8px;box-shadow:none
+}
+#connected :is(.actions,.cg-file-actions,.cg-dialog-head) button:not(.primary,[aria-pressed],[aria-current],[data-entry-mode]):not(:hover),
+#connected #cgSecondary:not(:hover) {background:transparent;box-shadow:none;border-color:var(--line)}
+#connected :is(.cg-page-head,.cg-dialog-head) .actions button:not(.primary):not(:disabled),
+#connected #cgFileClose,#connected #cgFolder #cfClose {
+  background:transparent;border-color:transparent;box-shadow:none;color:var(--ink-2);padding-inline:10px
+}
+#connected :is(.cg-page-head,.cg-dialog-head) .actions button:not(.primary):hover:enabled,
+#connected #cgFileClose:hover,#connected #cgFolder #cfClose:hover {background:var(--bg-subtle);color:var(--accent)}
+#connected #cgActionBar .primary,#connected #cgFolder button.primary,#connected .cg-page-head .primary,
+#connected #cgSample #cgCalculateSample,#connected button.primary {
+  background:var(--accent);border:1px solid transparent;color:white;box-shadow:none;border-radius:8px;
+  font-weight:550;transition:background-color .16s,color .16s
+}
+#connected #cgActionBar .primary:hover:enabled,#connected #cgFolder button.primary:hover:enabled,
+#connected #cgSample #cgCalculateSample:hover:enabled,#connected button.primary:hover:enabled {background:#98291e;box-shadow:none;color:white;border-color:transparent}
+#connected #cgSample #cgCalculateSample {background:none;color:var(--accent);padding:5px 8px;border:0}
+#connected #cgSample #cgCalculateSample:hover:enabled {background:var(--accent-tint);color:var(--accent)}
+#connected #cgActionBar #cgPrimary {min-width:0;padding-inline:21px}
+#connected #cgForm>#cgSample,#connected #cgSimulation>#cgSample,#connected .cg-actors-entry,#connected .cg-charts>div:not(:empty) {
+  background:var(--bg-input);border-radius:15px;box-shadow:0 3px 12px #3e2e1905
+}
+#connected .cg-switch input:checked,#connected .bl-sound [aria-checked=true] i {background:var(--accent)}
+#connected :is(#cgData,#cgSolutions,#cgResults,#cgFolder,#cgFileDialog) summary {list-style:none;font-weight:550}
+#connected :is(#cgData,#cgSolutions,#cgResults,#cgFolder,#cgFileDialog) summary::-webkit-details-marker {display:none}
+#connected :is(#cgData,#cgSolutions,#cgResults,#cgFolder,#cgFileDialog) summary::before {
+  content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;
+  rotate:45deg;margin:0 11px 2px 2px;color:#81786c
+}
+#connected :is(#cgData,#cgSolutions,#cgResults,#cgFolder,#cgFileDialog) details[open]>summary::before {rotate:135deg;translate:0 -2px;color:var(--accent)}
+#connected #cgResultBar #cgResultTitle {padding:0;margin:0;border:0}
+#connected .cg-page-head {align-items:center}
+#connected .cg-page-head .actions .primary {order:1}
+#connected :is(#cgSimSpecs,#cgResultKpis) {background:none;border:0;box-shadow:none;border-radius:0;padding:8px 0 16px;gap:12px 0}
+#connected :is(.cg-sim-spec,.cg-kpi) {padding:2px clamp(12px,2vw,30px)}
+#connected :is(.cg-sim-spec,.cg-kpi):first-child {padding-left:0}
+#connected .cg-sim-spec strong {font-size:17px;font-weight:600;line-height:1.55}
+#connected :is(.cg-sim-spec,.cg-kpi) span {font-size:12px;font-weight:450;color:#716b61;margin-bottom:8px}
+#connected #cgDay {border-top:1px solid var(--line);padding:24px 0 12px;margin:0 0 12px}
+#connected #cgDay h3 {font:650 19px var(--font-display);margin:0 0 8px}
+#connected #cgDay p {font-size:13px;color:var(--ink-2);margin:0}
+#connected #cgDay .day-track {position:relative;height:50px;margin:32px 16px 0;background:repeating-linear-gradient(to right,#dcd7cd 0 1px,transparent 1px calc(100% / 24));border-right:1px solid #dcd7cd}
+#connected #cgDay .day-track::before {content:"";position:absolute;inset:45% 0;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+#connected #cgDay i {position:absolute;top:calc(50% - 6px);height:12px;min-width:4px;background:var(--accent);border-radius:3px}
+#connected #cgDay i::before {content:"";position:absolute;left:0;bottom:100%;height:19px;border-left:1px dashed #b8332466}
+#connected #cgDay i::after {content:"";position:absolute;left:-2px;bottom:calc(100% + 17px);width:5px;height:5px;border-radius:50%;background:var(--accent)}
+#connected #cgDay .day-axis {display:flex;justify-content:space-between;color:#746f64;font:11px var(--font-mono);margin:10px 0 12px}
+#connected #cgGapSummary {background:none;padding:22px 0 18px;border:0;border-block:1px solid var(--line);margin-bottom:18px}
+#connected #cgGapSummary>p:first-child {font:650 19px/1.6 var(--font-display);margin-top:0}
+#connected #cgGapSummary>p:first-child span {display:inline-block;font-weight:400}
+#connected #cgGapSummary button:not(.primary) {color:var(--accent);border:0;padding:3px 0;background:none}
+#connected #cgGapSummary button:hover {text-decoration:underline;text-underline-offset:4px}
+#connected #cgSearchState {background:none;border:0;padding:0;font-size:14px;margin:16px 0 24px;color:var(--ink-2)}
+#connected #cgSolutions>:is(.cg-search-tuning,.cg-search-audit,.cg-stability-drawer) {margin:0;padding:14px 0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:none}
+#connected #cgSolutions>details>summary {font:550 14px/1.6 var(--font-sans);padding:5px 0}
+#connected #cgSolutions #cgSearchCards:empty {display:none}
+#connected .cg-dialog-head {border-top:0;background:transparent;padding:14px 22px}
+#connected .cg-dialog-head h2 {font-size:21px}
+#connected #cgFileDialog .cg-dialog-body {padding:18px 24px 24px}
+#connected #cgFileState:empty {display:none}
+#connected #cgFileImport {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#connected #cgFileImport .connected-open-file {margin:0;flex:1;min-width:min(245px,100%)}
+#connected #cgFileImport #cgImport {display:block;padding:0;width:100%;min-width:0;font-size:12px;color:var(--muted);margin-top:8px}
+#connected #cgFileImport #cgImport::file-selector-button,#connected #cgFileImport #cgFolderMore {font:500 13px var(--font-sans);border:1px solid var(--line);background:none;border-radius:8px;color:var(--ink);padding:7px 12px;min-height:36px}
+#connected #cgFileImport #cgFolderMore {align-self:flex-end;margin:0}
+#connected #cgFileImport #cgImport:hover::file-selector-button,#connected #cgFileImport #cgFolderMore:hover {color:var(--accent);background:var(--bg-subtle)}
+#connected #cgFileDialog .bl-sound {background:none;border-block:1px solid var(--line);border-radius:0;padding:15px 0;margin:20px 0 8px}
+#connected #cgFileActions {display:flex;flex-direction:column;gap:0;margin:0 0 12px}
+#connected #cgFileActions button {border:0;background:none;padding:8px 0;box-shadow:none;min-height:38px;justify-content:space-between;border-radius:0}
+#connected #cgFileActions button::after {content:"→";color:var(--muted)}
+#connected #cgFileActions button:hover:enabled {color:var(--accent)}
+#connected #cgRulesHome {border-top:1px solid var(--line);padding-top:10px}
+#connected #cgFileDialog summary {font-size:13px;padding:8px 0}
+#connected #cgFolder .cf-heading {border-bottom:1px solid var(--line)}
+#connected #cgFolder #cfStats {border-color:var(--line)}
+#connected #cgFolder .cf-body:has(#cfIntro:not([hidden])) {max-width:810px;margin:clamp(30px,8vh,95px) auto 0}
+#connected #cgFolder #cfIntro {max-width:none;margin:0 0 14px;font-size:15px}
+#connected #cfGuide {display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin:28px 0 32px}
+#connected #cfGuide div {border-top:1px solid var(--line);padding-top:14px}
+#connected #cfGuide b {display:block;font:650 18px/1.4 var(--font-display);margin-bottom:8px}
+#connected #cfGuide b::before {content:attr(data-index);margin-right:10px;color:var(--accent);font:12px var(--font-mono)}
+#connected #cfGuide span {font:13px/1.7 var(--font-sans);color:var(--ink-2)}
+#connected #cfStart[hidden]~#cfGuide {display:none}
+@media(max-width:940px){
+  #connected .cg-page-head {align-items:flex-start}
+  #connected #cgSimSpecs {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #connected :is(.cg-sim-spec,.cg-kpi):nth-child(odd) {padding-left:0}
+  #connected :is(.cg-sim-spec,.cg-kpi):nth-child(even) {border:0}
+}
+@media(max-width:600px){
+  #connected #cfGuide {grid-template-columns:1fr;gap:16px;margin:22px 0}
+  #connected #cgFolder .cf-body:has(#cfIntro:not([hidden])) {margin-top:20px}
+  #connected .cg-sim-spec strong {font-size:14px}
+  #connected #cgFileDialog .cg-dialog-body {padding:14px 18px}
+  #connected #cgDay .day-axis {font-size:10px}
+  #connected #cgDay .day-track {margin-inline:14px}
+  #connected #cgDay .day-axis span:nth-child(even) {display:none}
+}
+
+@media(max-width:940px){
+  #connected #cgResultKpis .cg-kpi {border:0}
+  #connected :is(#cgResultBar,#cgSimHead,#cgSolBar)>.actions {width:100%;display:flex;gap:4px;align-items:center}
+  #connected :is(#cgResultBar,#cgSimHead,#cgSolBar)>.actions>button {flex:0 0 auto;width:auto;min-width:0;padding-inline:9px}
+  #connected :is(#cgResultBar,#cgSimHead,#cgSolBar)>.actions>.primary {margin-left:auto}
+}
+@media(max-width:480px){
+  #connected #cgResultKpis .cg-kpi strong {font-size:16px}
+  #connected #cgResultKpis .cg-kpi span {font-size:11px}
+  #connected #cgResultKpis .cg-kpi {padding-right:4px}
+  #connected :is(#cgResultBar,#cgSimHead,#cgSolBar)>.actions>button {padding-inline:6px;font-size:12px}
+}
+
+/* Project feedback and workspace typography */
+#connected #cgNotice.cg-brief:not(:empty) {
+ position:fixed;inset:auto 50% 72px auto;transform:translateX(50%);z-index:120;
+ width:max-content;max-width:calc(100vw - 32px);margin:0;padding:10px 16px;
+ color:#fffefa;background:#383630;font:500 13px/1.6 var(--font-sans);pointer-events:none
+}
+#connected :is(#cgForm,#cgSample,#cgResults,#cgSolutions,#cgSimulation) small,
+#connected #cgForm .fields .hint,#connected #cgProjectList article p,
+#connected :is(.cg-sim-spec,.cg-kpi) span,#connected #cgGapSummary>p span,
+#connected .cg-charts>p,#connected #cgActionState {font-size:13px;color:#655f56}
+#connected #cgForm small:empty {display:none}
+#connected #cgResults #cgResultBar {margin:0 0 14px;padding-bottom:12px}
+#connected #cgResults #cgResultKpis {margin:0;padding:4px 0 16px}
+#connected #cgResults #cgGapSummary {
+ display:grid;grid-template-columns:1fr auto;align-items:start;gap:6px 20px;
+ padding:14px 0;margin:0 0 10px
+}
+#connected #cgResults #cgGapSummary[hidden] {display:none}
+#connected #cgResults #cgGapSummary>p:first-child {grid-column:1/-1;margin:0;font-size:18px}
+#connected #cgGapSummary>.cg-gap-events {padding:0;margin:0;border:0;min-width:0}
+#connected #cgGapSummary>.cg-gap-events>summary {padding:5px 0;line-height:1.6;font-size:13px}
+#connected #cgGapSummary>.cg-gap-events[open] {grid-column:1/-1}
+#connected #cgGapSummary>button:not(.primary) {min-height:30px;justify-self:start}
+#connected #cgResults #cgWhy {margin:6px 0;font-size:13px;color:#615c53}
+#connected #cgResults>.actions:has(#cgRunSelect) {margin:10px 0 14px;align-items:center}
+#connected #cgResults>.actions label:has(#cgRunSelect) {display:flex;flex-direction:row;align-items:center;gap:10px}
+#connected #cgResults #cgRunSelect {margin:0;min-width:0}
+#connected #cgResults .cg-charts {margin-top:12px}
+#connected #cgSolutionOverview:not([hidden]) {
+ display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;
+ padding:12px 0 24px;margin:0 0 14px;border-bottom:1px solid var(--line)
+}
+#connected #cgSolutionOverview>div {min-width:0;overflow-wrap:anywhere}
+#connected #cgBreakdown {border-left:1px solid var(--line);padding-left:32px}
+#connected #cgSolutionOverview h3 {font:650 clamp(20px,2vw,26px)/1.4 var(--font-display);margin:9px 0 12px}
+#connected #cgBreakdown h3 {color:var(--accent)}
+#connected #cgSolutionOverview p {margin:6px 0 0;line-height:1.65}
+#connected #cgSolutionOverview #cgScopeNote {font-size:13px;color:#605a50}
+#connected .cg-time-share {display:flex;gap:0;height:7px;border-radius:4px;overflow:hidden;margin:16px 0 12px}
+#connected .cg-time-share i {flex-basis:0}
+#connected .cg-time-key {display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#514c44}
+#connected .cg-time-key span:before {content:'';display:inline-block;background:var(--dot);width:7px;height:7px;border-radius:50%;margin:0 6px 1px 0}
+@media(max-width:760px){
+ #connected #cgSolutionOverview:not([hidden]) {grid-template-columns:1fr;gap:16px;padding:0 0 16px}
+ #connected #cgBreakdown {border:0;border-top:1px solid var(--line);padding:16px 0 0}
+ #connected #cgResults #cgGapSummary {grid-template-columns:minmax(0,1fr);gap:0}
+ #connected #cgResults>.actions label:has(#cgRunSelect) {flex-wrap:wrap;gap:4px}
+ #connected #cgResults #cgResultKpis .cg-kpi span {font-size:12px}
+}
+
+#connected #cgResults .cg-charts svg text {font-size:12px;fill:#615b52}
+#connected #cgResults .cg-charts h4 {font-size:14px}
+#connected #cgForm .fields small:not(.cg-field-error) {color:#645e55}
+#connected #cgForm .cg-field-error {color:var(--red,#a52f20)}
+#connected #cgResults #cgGapSummary .cg-table-scroll {overflow:auto}
+@media(max-width:540px){
+ #connected #cgResults>.actions label:has(#cgRunSelect) {flex-direction:column;align-items:stretch}
+}
+@media(min-width:541px){
+ #connected #cgResults>.actions label:has(#cgRunSelect) {white-space:nowrap;width:auto;max-width:100%;flex:0 1 auto}
+ #connected #cgResults .actions #cgRunSelect {width:auto;max-width:52vw}
+}
+
+/* Layout density belongs to the editor, never to a project. */
+#connected #cgDataSubnav {align-items:center;flex-wrap:wrap;gap:0 clamp(12px,2vw,24px)}
+#connected #cgDataSubnav #cgDensity {
+ margin-left:auto;display:inline-flex;align-items:center;gap:7px;border:0;
+ font:500 13px var(--font-sans);color:#60594f;min-height:34px
+}
+#connected #cgDataSubnav #cgDensity[hidden] {display:none}
+#connected #cgDensity:before {
+ content:"";width:14px;height:12px;display:block;
+ background:repeating-linear-gradient(currentColor 0 1.5px,transparent 1.5px 5px)
+}
+#connected #cgDataSubnav #cgDensity[aria-pressed=true] {color:var(--accent);font-weight:650}
+#connected #cgDensity[aria-pressed=true]:before {background:repeating-linear-gradient(currentColor 0 1px,transparent 1px 3px)}
+#connected #cgForm .cg-actors-entry label.cg-counterpart input:not([aria-invalid=true]) {border-color:#c98d77;background:#fff7ef}
+#connected #cgForm.cg-compact .fields {row-gap:9px;column-gap:10px}
+#connected #cgForm.cg-compact .cg-actors-entry>details {padding-block:12px}
+#connected #cgForm.cg-compact .fields label {gap:3px;line-height:1.4}
+#connected #cgForm.cg-compact .fields :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select) {
+ min-height:34px;height:34px;padding-block:4px;margin-block:0
+}
+#connected #cgForm.cg-compact .fields label small {margin-block:0;font-size:12px;line-height:1.4}
+#connected #cgForm.cg-compact .cg-actors-entry>details>summary {margin-bottom:10px}
+#connected #cgForm.cg-compact :is(.upgrade-row,.cg-longterm-fields) {padding-block:12px}
+#connected #cgForm.cg-compact .cg-upgrade-heading {margin-bottom:8px}
+@media(max-width:600px){
+ #connected #cgDataSubnav {gap:0 12px}
+ #connected #cgDataSubnav button {font-size:13px;padding-inline:0;white-space:nowrap}
+ #connected #cgDataSubnav #cgDensity {font-size:12px;gap:4px}
+ #connected #cgForm.cg-compact .cg-actors-entry>details>.fields {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ #connected #cgForm.cg-compact .cg-actors-entry>details>.fields label {min-width:0;overflow-wrap:anywhere}
+ #connected #cgForm.cg-compact .fields :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select) {font-size:16px;min-height:40px;padding-inline:7px}
+}
+@media(max-width:375px){
+ #connected #cgDataSubnav {gap:0 9px}
+ #connected #cgDataSubnav #cgDensity:before {display:none}
+ #connected #cgDataSubnav button {font-size:12px}
+}
+#connected .cg-chart-legend {font-size:13px;line-height:1.5;gap:4px 18px;color:#595348}
+#connected .cg-chart-legend span:before {width:18px;margin-right:7px}
+#connected .cg-chart-legend .cg-dashed:before {background:repeating-linear-gradient(90deg,var(--series-color) 0 5px,transparent 5px 8px)}
+#connected .cg-charts svg {border:0;background:transparent;--chart-grid:#dfdbd1}
+#connected .cg-charts svg text {font-variant-numeric:tabular-nums}
+#connected .cg-charts output {line-height:1.65;font-size:13px;overflow-wrap:anywhere}
+#connected #cgFolder #cfStart:not([hidden]) {
+ display:grid;grid-template-columns:1fr 180px;gap:32px;align-items:center;padding-bottom:14px
+}
+#connected #cgFolder #cfStart svg {grid-column:2;grid-row:1;width:100%;height:auto;color:#a43e29;border:0;background:none}
+#connected #cgFolder #cfStart h3 {margin:0 0 14px;font:650 clamp(22px,2.4vw,30px)/1.4 var(--font-display)}
+#connected #cgFolder #cfStart #cfIntro {font-size:14px;line-height:1.85;margin-bottom:22px}
+#connected #cgFolder #cfStartAction button {padding-inline:21px}
+#connected #cfStart:not([hidden])+#cfState {font-size:13px;color:#655f56}
+#connected #cgFolder:has(#cfStart:not([hidden])) .cf-heading .actions {display:none}
+@media(max-width:660px){
+ #connected #cgFolder #cfStart:not([hidden]) {display:block}
+ #connected #cgFolder #cfStart svg {float:right;width:82px;margin:0 0 6px 12px}
+ #connected #cgFolder #cfStart h3 {font-size:21px}
+ #connected #cgFolder #cfStartAction button {width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes cgPaperEnter {from{opacity:.5;translate:0 4px}to{opacity:1;translate:0 0}}
+ #connected :is(#cgData,#cgSimulation,#cgResults,#cgSolutions,#cgFolder,#cgTableIntake):not([hidden]),
+ #connected #cgSampleOutput:not(:empty) .bl-sheet,#connected #labOutput:not([hidden]) {
+  animation:cgPaperEnter .17s cubic-bezier(.2,.65,.32,1)
+ }
+ #connected .cg-subnav button {transition:color .14s,border-color .14s}
+ #connected #cgNotice.cg-brief:not(:empty) {animation:cgPaperEnter .14s ease-out}
+}
+@media(max-width:375px){
+ #connected #cgTop {padding-inline:10px;column-gap:6px}
+ #connected #cgTop #cgHome {font-size:14px;gap:4px}
+ #connected #cgTop #cgHome svg {width:23px}
+ #connected #cgTop :is(#cgProjects,#cgFiles) {font-size:12px;padding-inline:7px;white-space:nowrap}
+}
 #connected #cfHistory{margin:16px 0; font-size:14px; overflow-wrap:anywhere} #connected #cfHistory li{padding:8px 0; border-top:1px solid var(--line)}
 
 /* Workspace motion follows the launch mark's 1:2 diagonal. */
@@ -10149,16 +10390,56 @@ const ConnectedCharts=(()=>{
   sampled.push(points.at(-1));
   return sampled;
  }
- function render(id,series,{title,yLabel,step=false,onPoint=null,xLabel='游戏时间'}={}){const el=document.getElementById(id);if(!el)return;const plotted=series.flatMap((s,si)=>s.points.map((p,i)=>({...p,series:si,index:i}))),inspectable=plotted.filter(p=>p.inspectable!==false),all=inspectable.length?inspectable:plotted;if(!all.length){el.innerHTML='<p>还没有实际记录。</p>';return;}const W=Math.max(280,el.clientWidth||700),H=250,left=52,right=18,top=24,bottom=44,xMax=plotted.reduce((m,p)=>Math.max(m,n(p.time)),1),yMax=plotted.reduce((m,p)=>Math.max(m,n(p.value)),0)||1,unit=xMax>=3600?3600:1,unitLabel=unit===3600?'小时':'秒',x=t=>left+n(t)/xMax*(W-left-right),y=v=>H-bottom-n(v)/yMax*(H-top-bottom),ticks=W<450?2:4,axisFmt=v=>v>=1e12?fmt(v/1e12)+'万亿':v>=1e8?fmt(v/1e8)+'亿':v>=1e4?fmt(v/1e4)+'万':fmt(v);
- let svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">`;for(let i=0;i<=ticks;i++){const value=yMax*i/ticks,yy=y(value);svg+=`<path d="M${left},${yy}H${W-right}" stroke="var(--chart-grid,#e6e2da)"/><text x="${left-8}" y="${yy+4}" text-anchor="end">${axisFmt(value)}</text>`;}for(let i=0;i<=ticks;i++)svg+=`<text x="${x(xMax*i/ticks)}" y="${H-23}" text-anchor="middle">${fmt(xMax*i/ticks/unit)}</text>`;svg+=`<text x="${left}" y="14">${esc(yLabel)}</text><text x="${left+(W-left-right)/2}" y="${H-3}" text-anchor="middle">${esc(xLabel)}（${unitLabel}）</text>`;
+ // Keep the data domain exact. Only the grid uses rounded intervals.
+ function marks(max,count,integer=false){
+  const raw=max/count;
+  const base=10**Math.floor(Math.log10(raw));
+  let interval=[1,1.5,2,2.5,3,4,5,6,8,10].map(k=>k*base).find(v=>v>=raw*.88)||raw;
+  if(integer)interval=Math.max(1,Math.ceil(interval));
+  return Array.from({length:Math.min(9,Math.floor(max/interval+1e-9)+1)},(_,i)=>+(i*interval).toPrecision(12));
+ }
+ function tick(value){
+  if(!value)return '0';
+  if(value<.001||value>=1e16)return value.toExponential(2);
+  const [scale,suffix]=[[1e12,'万亿'],[1e8,'亿'],[1e4,'万'],[1,'']].find(([v])=>value>=v)||[1,''];
+  return String(+(value/scale).toPrecision(4))+suffix;
+ }
+ function render(id,series,{title,yLabel,step=false,onPoint=null,xLabel='游戏时间'}={}){const el=document.getElementById(id);if(!el)return;const plotted=series.flatMap((s,si)=>s.points.map((p,i)=>({...p,series:si,index:i}))),inspectable=plotted.filter(p=>p.inspectable!==false),all=inspectable.length?inspectable:plotted;if(!all.length){
+  states.delete(id);
+  el.innerHTML='<h4>'+esc(title)+'</h4><p>暂无记录。请先完成一次模拟，再查看曲线。</p>';return;
+ }
+ const W=Math.max(280,el.clientWidth||700),H=250,right=24,top=30,bottom=44;
+ const xMax=plotted.reduce((m,p)=>Math.max(m,n(p.time)),0)||1;
+ const yMax=plotted.reduce((m,p)=>Math.max(m,n(p.value)),0)||1;
+ const unit=xMax>=3600?3600:xMax>=120?60:xMax<1 ? .001 : 1;
+ const unitLabel=unit===3600?'小时':unit===60?'分钟':unit===1?'秒':'毫秒';
+ const ys=marks(yMax,4,id==='cgProgressChart'),xs=marks(xMax/unit,W<450?3:5);
+ const left=Math.max(42,...ys.map(v=>tick(v).replace(/[万亿]/g,'XX').length*8+14));
+ const x=t=>left+n(t)/xMax*(W-left-right),y=v=>H-bottom-n(v)/yMax*(H-top-bottom);
+ let svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">`;
+ for(const value of ys){
+   const yy=y(value);
+   svg+=`<path d="M${left},${yy}H${W-right}" stroke="var(--chart-grid,#e6e2da)" ${value?'stroke-dasharray="3 4"':''}/><text x="${left-9}" y="${yy+4}" text-anchor="end">${tick(value)}</text>`;
+ }
+ for(const value of xs){
+   const xx=x(value*unit),label=tick(value);
+   svg+=`<text x="${xx}" y="${H-23}" text-anchor="${xx+label.length*4>W-6?'end':'middle'}">${label}</text>`;
+ }
+ svg+=`<text x="${left}" y="14">${esc(yLabel)}</text><text x="${left+(W-left-right)/2}" y="${H-3}" text-anchor="middle">${esc(xLabel)}（${unitLabel}）</text>`;
  series.forEach((s,si)=>{const points=displayPoints(s.points),color=s.color||colors[si%4];let path='';points.forEach((p,i)=>{path+=i?(step?'H'+x(p.time)+'V'+y(p.value):'L'+x(p.time)+','+y(p.value)):'M'+x(p.time)+','+y(p.value);});svg+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="2.2"${s.dash?' stroke-dasharray="6 4"':''}/>`;for(const p of points)if(p.kind)svg+=`<circle cx="${x(p.time)}" cy="${y(p.value)}" r="3.4" fill="${p.kind==='purchase'?'var(--surface,#fdfcfa)':color}" stroke="${color}"><title>${esc(s.name+' '+p.label+' '+fmt(n(p.time))+'秒 '+fmt(n(p.value)))}</title></circle>`;});svg+='</svg>';
  svg=svg.replace('</svg>',`<circle id="${id}-selected" r="4.5" fill="var(--surface,#fdfcfa)" stroke="var(--ink,#181a1f)" stroke-width="2"/></svg>`);
- el.innerHTML=`<h4>${esc(title)}</h4><div class="cg-chart-legend">${series.map((s,i)=>`<span style="--series-color:${s.color||colors[i%4]}">${esc(s.name)}${s.dash?'（虚线）':''}</span>`).join('')}</div>${svg}${series.some(s=>s.points.length>displayLimit)?'<p>图线保留各区段的起止点和最高、最低点。滑块可查看全部实际记录。</p>':''}<label>查看实际记录点<input type="range" id="${id}-point" min="0" max="${all.length-1}" value="0" step="1"></label><output id="${id}-value" aria-live="polite"></output>`;states.set(id,{el,all,series,onPoint,x,y,options:{title,yLabel,step,onPoint,xLabel}});document.getElementById(id+'-point').oninput=e=>select(id,Number(e.target.value),true);select(id,0,false);}
+ el.innerHTML=`<h4>${esc(title)}</h4><div class="cg-chart-legend">${series.map((s,i)=>`<span class="${s.dash?'cg-dashed':'cg-solid'}" style="--series-color:${s.color||colors[i%4]}">${esc(s.name)}${s.dash?'（虚线）':''}</span>`).join('')}</div>${svg}${series.some(s=>s.points.length>displayLimit)?'<p>图线保留各区段的起止点和最高、最低点。滑块可查看全部实际记录。</p>':''}<label>查看实际记录点<input type="range" id="${id}-point" min="0" max="${all.length-1}" value="0" step="1"></label><output id="${id}-value" aria-live="polite"></output>`;states.set(id,{el,all,series,onPoint,x,y,options:{title,yLabel,step,onPoint,xLabel}});document.getElementById(id+'-point').oninput=e=>select(id,Number(e.target.value),true);select(id,0,false);}
  function select(id,index,notify=false){const s=states.get(id);if(!s)return;index=Math.max(0,Math.min(index,s.all.length-1));const p=s.all[index];s.index=index;document.getElementById(id+'-point').value=index;document.getElementById(id+'-value').textContent=s.series[p.series].name+'，'+fmt(n(p.time))+'秒，'+fmt(n(p.value))+'；'+p.label;const marker=document.getElementById(id+'-selected');marker.setAttribute('cx',s.x(p.time));marker.setAttribute('cy',s.y(p.value));if(notify&&s.onPoint){s.notifying=true;try{s.onPoint(p);}finally{s.notifying=false;}}}
  function progression(base,candidate){const curves=[base,candidate].filter(Boolean),pairs=curves.map(r=>ConnectedCore.chartData(r)),names=curves.map((r,i)=>candidate?(i?'修改后':'修改前'):'当前方案');render('cgProgressChart',pairs.map((p,i)=>({name:names[i],points:p.progress.map(x=>({...x,label:x.label+(ConnectedCore.number(x.time)>=ConnectedCore.number(curves[i].longestGap.from)&&ConnectedCore.number(x.time)<=ConnectedCore.number(curves[i].longestGap.to)?'；本轮最长未推进段：'+ConnectedCore.progressGap(curves[i]).summary:'')}))})),{title:'关卡推进：横线为未推进，包含计划离线',yLabel:'已过关数',step:true});render('cgWalletChart',pairs.map((p,i)=>({name:names[i],points:p.wallet})),{title:'钱包金币与升级购买',yLabel:'金币'});if(pairs.some(p=>p.wallet.some(x=>x.kind==='income_group'))){const note=document.createElement('p');note.textContent='到账次数较多，图中抽样显示部分到账点；每个保留点的金额、全部收入和购买时刻仍按完整节拍计算。';document.getElementById('cgWalletChart').append(note);}}
  function health(replays){const series=[];replays.forEach(({data,name},idx)=>{const max=data.input.player.hp??data.input.player.maxHp,enemyMax=data.input.enemy.hp??data.input.enemy.maxHp;for(const[side,hp]of [[0,max],[1,enemyMax]])series.push({name:name+(side?'敌人':'角色'),color:colors[side],dash:idx>0,points:[{time:'0',value:hp,label:'开打前',step:0,source:idx,inspectable:false},...data.executed.steps.map((s,i)=>({time:s.time,value:s.after[side],label:'第'+(i+1)+'个时刻；'+(side?'敌人':'角色'),step:i,source:idx}))]});});render('cgHealthChart',series,{title:'这场战斗的实际生命变化',yLabel:'生命',xLabel:'战斗时间',step:true,onPoint:p=>{if(p.source)return;const e=document.getElementById('cgBattleStep');e.value=p.step;e.onchange?.();}});}
  function refresh(){for(const[id,s]of Array.from(states))if(s.el.clientWidth>0){render(id,s.series,s.options);select(id,s.index||0);}}
- if(typeof window!=='undefined')window.addEventListener('resize',refresh);
+ if(typeof window!=='undefined'){
+  let pending=0;
+  window.addEventListener('resize',()=>{
+   cancelAnimationFrame(pending);
+   pending=requestAnimationFrame(refresh);
+  });
+ }
  function clear(){for(const id of states.keys()){const el=document.getElementById(id);if(el)el.textContent='';}states.clear();}
  return {render,progression,health,select,clear,refresh,followStep:index=>{const s=states.get('cgHealthChart');if(s&&!s.notifying)select('cgHealthChart',index);}};
 })();
@@ -10189,7 +10470,7 @@ const ConnectedCharts=(()=>{
  }
  function install(g,{reset=true}={}){ConnectedCore.compile(g);game=copy(g);dirty=false;formReady=false;if(reset){baseGame=null;baseRuns=[];candidateRuns=[];rejected=[];failures=[];history=[];}show('simulation');runSummary();notice('');}
  function saveForm(){try{const next=readForm();game=next;dirty=false;formReady=false;candidateRuns=[];show('simulation');runSummary();notice('');return true;}catch(e){notice(e.message,true);return false;}}
- function runSummary(){if(!game)return;const g=game.goals,goals=[];if(g.minCompletionSeconds!==null||g.maxCompletionSeconds!==null)goals.push('完成周期 '+(g.minCompletionSeconds===null?'':time(g.minCompletionSeconds))+(g.minCompletionSeconds!==null&&g.maxCompletionSeconds!==null?'–':'')+(g.maxCompletionSeconds===null?'以上':time(g.maxCompletionSeconds)));if(g.maxGapSeconds!==null)goals.push('未推进时间≤'+time(g.maxGapSeconds));if(g.stagesPerVisit!==null)goals.push('每次回访≥'+g.stagesPerVisit+'关');by('cgRunSummary').textContent=`${game.world.stageCount}关 · 观察${time(game.simulation.observationSeconds)} · ${game.simulation.seeds.length}个编号。${game.behavior.mode==='continuous'?'持续在线':`每天${game.behavior.visitHours.join('、')}时上线，每次${game.behavior.sessionMinutes}分钟`}。`+(goals.length?'目标：'+goals.join('；')+'。':'');by('cgCompare').disabled=!baseRuns.length;}
+ function runSummary(){if(!game)return;const g=game.goals,goals=[];if(g.minCompletionSeconds!==null||g.maxCompletionSeconds!==null)goals.push('完成周期 '+(g.minCompletionSeconds===null?'':time(g.minCompletionSeconds))+(g.minCompletionSeconds!==null&&g.maxCompletionSeconds!==null?'–':'')+(g.maxCompletionSeconds===null?'以上':time(g.maxCompletionSeconds)));if(g.maxGapSeconds!==null)goals.push('未推进时间≤'+time(g.maxGapSeconds));if(g.stagesPerVisit!==null)goals.push('每次回访≥'+g.stagesPerVisit+'关');by('cgRunSummary').dataset.schedule=JSON.stringify([game.behavior.mode,game.behavior.visitHours,game.behavior.sessionMinutes]);by('cgRunSummary').textContent=`${game.world.stageCount}关 · 观察${time(game.simulation.observationSeconds)} · ${game.simulation.seeds.length}个编号。${game.behavior.mode==='continuous'?'持续在线':`每天${game.behavior.visitHours.join('、')}时上线，每次${game.behavior.sessionMinutes}分钟`}。`+(goals.length?'目标：'+goals.join('；')+'。':'');by('cgCompare').disabled=!baseRuns.length;}
  function callWorker(payload,onProgress=null){return new Promise((resolve,reject)=>{if(!workerURL)workerURL=URL.createObjectURL(new Blob([CONNECTED_WORKER_SOURCE],{type:'text/javascript'}));worker=new Worker(workerURL);const id=++ticket;worker.onmessage=e=>{if(e.data.id!==id)return;if(e.data.progress){onProgress?.(e.data.progress);return;}worker.terminate();worker=null;if(e.data.ok)resolve(e.data.data);else{const error=Error(e.data.error);if(e.data.errorField)error.fieldId=e.data.errorField;reject(error);}};worker.onerror=e=>{worker?.terminate();worker=null;reject(Error('计算未完成：'+e.message));};worker._reject=reject;worker.postMessage({id,...payload});});}
  function lock(value){busy=value;for(const id of ['cgRun','cgCompare','cgDataTab','cgRunTab','cgResultsTab','cgExample','cgCreate','cgSave','cgRestore','cgImport','cgEditData','cgKeep','cgUndo','cgChangeMyData','cgExportConfig','cgExportResults'])by(id).disabled=value;by('cgStop').hidden=!value;if(!value){by('cgCompare').disabled=!baseRuns.length;by('cgSave').disabled=!game;by('cgExportConfig').disabled=!game;by('cgExportResults').disabled=!(baseRuns.length||candidateRuns.length);}}
  async function simulate(compare=false){
@@ -10255,6 +10536,9 @@ const ConnectedCharts=(()=>{
  }
  function renderRecords(){
   const r=selectedRun;
+  by('cgWhat').dataset.recordStats=JSON.stringify({
+   seed:r.seed,failures:r.stages.reduce((sum,stage)=>sum+Number(stage.failures||0),0),purchases:r.purchases.length
+  });
   by('cgStageRows').innerHTML=r.stages.map(s=>`<tr><td><button data-cg-stage="${Number(s.stage)}"${s.arrival===null?' disabled':''}>第${escape(s.stage)}关</button></td><td>${time(s.arrival)} / ${time(s.passedAt)}</td><td>${time(s.combatSeconds)} / ${time(s.waitingSeconds)}</td><td>${f(s.failures)}</td><td>${f(s.walletArrival)} / ${f(s.walletClear)}</td></tr>`).join('');
   renderRecordPage(r.purchases,'cgPurchaseRows','cgPurchasePager',p=>`<tr><td>${time(p.time)} / 第${escape(p.stage)}关</td><td>${escape(upgradeNames[p.id]||p.id)}升至${f(p.level)}级</td><td>${f(p.cost)}</td><td>${f(p.balance)}</td></tr>`);
   let online=0;
@@ -10554,11 +10838,16 @@ const gapBox=make('section','cgGapSummary');gapBox.className='cg-gap-summary';ga
 const gapDefinition=make('small','cgGapDefinition','按整段未推进时间判断，包含计划离线、在线等待与战斗。');by('cgGoalGap').closest('label').append(gapDefinition);
 function gapParts(p){const keys=['plannedOffline','onlineFunding','combat',...Object.keys(p.totals).filter(k=>!['plannedOffline','onlineFunding','combat'].includes(k)&&num(p.totals[k])>0)];return keys.map(k=>p.labels[k]+' '+gapTime(p.totals[k])).join('；')+'。合计 '+gapTime(p.accounted)+'，分项互不重复。';}
 function gapTimeline(p){const rows=[(p.lastProgress.initial?'开始游戏':'通过第'+p.lastProgress.stage+'关')+'：'+gapTime(p.from)];for(const e of p.timeline)rows.push(e.kind==='planned_logout'?gapTime(e.time)+'按计划下线':e.kind==='already_offline'?(e.plannedLogout?gapTime(e.plannedLogout)+'已按计划下线':'该段开始时已处于计划离线'):gapTime(e.time)+(num(e.time)===0?'首次上线':'实际再次上线'));rows.push(p.nextProgress?gapTime(p.to)+'通过第'+p.stage+'关':gapTime(p.to)+'观察结束，尚未通过第'+p.stage+'关');if(p.afterReturnSeconds!==null)rows.push('回来后 '+gapTime(p.afterReturnSeconds)+' 推进');return rows.join('；')+'。';}
-function gapEvidence(p){return '<p>'+escape(gapParts(p))+'</p><p>'+escape(gapTimeline(p))+'</p><details class="cg-gap-events"><summary>查看这段时间的事件依据</summary><div class="cg-table-scroll" tabindex="0" aria-label="事件时间记录"><table><thead><tr><th>开始 → 结束</th><th>时长</th><th>当时在做什么</th><th>依据</th></tr></thead><tbody>'+p.segments.map(s=>'<tr><td>'+escape(gapTime(s.start)+' → '+gapTime(s.end))+'</td><td>'+escape(gapTime(s.seconds))+'</td><td>'+escape(s.label)+'</td><td>'+escape(s.evidence.map(e=>(e.collection==='battles'?'战斗':'等待')+'记录第'+(e.index+1)+'条').join('、')||(s.category==='plannedOffline'?'配置中的回访安排':'记录有缺口，待定位'))+'</td></tr>').join('')+'</tbody></table></div>'+p.loginFunding.map(w=>'<p>'+escape(gapTime(w.affordableAt)+'已攒够下一笔升级；这段积累发生在离线期间，不另加到在线攒钱。')+'</p>').join('')+(num(p.overlap.plannedOfflineCombatSeconds)>0?'<p>'+escape('有'+gapTime(p.overlap.plannedOfflineCombatSeconds)+'战斗跨过计划下线时刻，已只计入战斗。')+'</p>':'')+'</details>';}
+function gapEvidence(p){return '<details class="cg-gap-events"><summary>查看时间明细与事件依据</summary><p>'+escape(gapParts(p))+'</p><p>'+escape(gapTimeline(p))+'</p><div class="cg-table-scroll" tabindex="0" aria-label="事件时间记录"><table><thead><tr><th>开始 → 结束</th><th>时长</th><th>当时在做什么</th><th>依据</th></tr></thead><tbody>'+p.segments.map(s=>'<tr><td>'+escape(gapTime(s.start)+' → '+gapTime(s.end))+'</td><td>'+escape(gapTime(s.seconds))+'</td><td>'+escape(s.label)+'</td><td>'+escape(s.evidence.map(e=>(e.collection==='battles'?'战斗':'等待')+'记录第'+(e.index+1)+'条').join('、')||(s.category==='plannedOffline'?'配置中的回访安排':'记录有缺口，待定位'))+'</td></tr>').join('')+'</tbody></table></div>'+p.loginFunding.map(w=>'<p>'+escape(gapTime(w.affordableAt)+'已攒够下一笔升级；这段积累发生在离线期间，不另加到在线攒钱。')+'</p>').join('')+(num(p.overlap.plannedOfflineCombatSeconds)>0?'<p>'+escape('有'+gapTime(p.overlap.plannedOfflineCombatSeconds)+'战斗跨过计划下线时刻，已只计入战斗。')+'</p>':'')+'</details>';}
 function renderGapSummary(rows){if(!rows.length){gapBox.hidden=true;return;}const r=rows.reduce((a,b)=>num(b.longestGap.seconds)>num(a.longestGap.seconds)?b:a),p=ConnectedCore.progressGap(r);gapBox.hidden=false;gapBox.innerHTML='<p><strong>'+escape(p.summary)+'</strong> <span>第'+p.stage+'关前，编号'+r.seed+'</span></p>'+gapEvidence(p)+'<button type="button" data-cg-gap="'+p.stage+'">查看这段的战斗与购买</button>';gapBox.querySelector('button').onclick=()=>{const side=candidateRuns.includes(r)?'candidate':'base',index=(side==='candidate'?candidateRuns:baseRuns).indexOf(r);by('cgRunSelect').value=side+':'+index;selectRun();showDiagnosis(p.stage);by('cgBlockTitle').scrollIntoView({block:'start',behavior:'instant'});};}
 
+function stalledStages(rows){
+ const stages=rows.filter(r=>r.status!=='completed').map(r=>r.highest+1);
+ const min=Math.min(...stages), max=Math.max(...stages);
+ return min===max?String(min):min+'–'+max;
+}
 function summarizeResults(){const rows=candidateRuns.length?candidateRuns:baseRuns;if(!rows.length){gapBox.hidden=true;return;}const resultGame=rows[0].inputGame,s=ConnectedSearch.stats(rows),budget=resultGame.simulation.observationSeconds,stage=resultGame.world.stageCount,planned=resultGame.simulation.seeds.length;
- by('cgWhat').textContent=(rows.length<planned?'已算出'+rows.length+'/'+planned+'个编号；':'')+(s.completed===rows.length?stage+'关全部完成，最慢'+time(s.time):time(budget)+'内，'+s.completed+'/'+rows.length+'完成；停在第'+(s.lowest+1)+(s.highest!==s.lowest?'–'+(s.highest+1):'')+'关')+'；最长未推进时间'+gapTime(s.gap)+'。';
+ by('cgWhat').textContent=(rows.length<planned?'已算出'+rows.length+'/'+planned+'个编号；':'')+(s.completed===rows.length?stage+'关全部完成，最慢'+time(s.time):time(budget)+'内，'+s.completed+'/'+rows.length+'完成；停在第'+stalledStages(rows)+'关')+'；最长未推进时间'+gapTime(s.gap)+'。';
  by('cgWhy').textContent=resultGoalsText(rows);renderGapSummary(rows);
  if(candidateRuns.length){const resultBase=baseRuns[0]?.inputGame||baseGame,grade=ConnectedSearch.evaluate(baseRuns,candidateRuns,resultGame),a=grade.before,b=grade.after,changes=diffs(resultBase,resultGame),row=searchRecord?.rows.find(x=>x.verified&&fingerprint(x.game)===fingerprint(resultGame)),cost=designTradeoff(resultBase,resultGame)+onlineChange(resultBase,resultGame);
   by('cgResultTitle').textContent=!grade.paired?'试算不匹配，需重新检查':grade.hasGoals&&!grade.allMet?'有变化，仍有目标未达到':!grade.effective&&!grade.allMet?'这次改动没有明显收益，建议保持':grade.allMet?'这次改动达到所填目标':'发现实际改善，请确认新的节奏';
@@ -10577,7 +10866,22 @@ const renderWithCoverage=renderResults;renderResults=function(){renderWithCovera
 const resultsBeforeApplicationFeedback=renderResults;renderResults=function(){resultsBeforeApplicationFeedback();renderApplicationFeedback();};
 const diagnosisCore=showDiagnosis;showDiagnosis=function(stage){diagnosisCore(stage);if(selectedRun){const d=ConnectedCore.diagnose(selectedRun,stage);if(!d.unreached){const p=d.progress;by('cgBlockWhat').textContent=(d.passed?'这关已通过。':time(selectedRun.inputGame.simulation.observationSeconds)+'内未通过。')+'失败'+d.failures+'场，未推进'+gapTime(p.seconds)+'。';by('cgBlockWhy').textContent=p.summary+'。'+(d.actualBattle?' 本关实际挑战：'+outcome[d.actualBattle.outcome]+'，角色/敌人剩血 '+f(d.actualBattle.playerHp)+' / '+f(d.actualBattle.enemyHp)+'。':'')+(d.rules?' 按'+d.rules+'结算。':'');by('cgTimeRows').innerHTML=gapEvidence(p);const suggestions=by('cgSuggestions');if(!p.flags.hasResourceBlock)suggestions.querySelector('[data-cg-suggest=cost]')?.remove();if(!p.flags.hasBattleBlock)suggestions.querySelector('[data-cg-suggest=life]')?.remove();}}updateChrome();};
 const lockCore=lock;lock=function(value){lockCore(value);updateChrome();};by('cgForm').addEventListener('input',e=>{clearFieldErrors(e.target);by('cgError').hidden=true;by('cgError').textContent='';by('cgNotice').textContent='';by('cgProgress').textContent='';lastFeedback='';updateChrome();});
-const noticeCore=notice;notice=function(s,error=false){noticeCore(s,error);lastFeedback=s;if(filesDialog.open)by('cgFileState').textContent=s;updateChrome();};
+const noticeCore=notice;
+let noticeTimer;
+notice=function(s,error=false){
+ clearTimeout(noticeTimer);
+ const brief=!error && /^(已恢复项目|新项目已建立|已删除项目|已清空全部本地项目)/.test(s);
+ const banner=by('cgNotice');
+ banner.classList.toggle('cg-brief',brief);
+ noticeCore(s,error);
+ lastFeedback='';
+ if(filesDialog.open)by('cgFileState').textContent=s;
+ if(brief)noticeTimer=setTimeout(()=>{
+   if(banner.textContent===s)banner.textContent='';
+   banner.classList.remove('cg-brief');
+ },2800);
+ updateChrome();
+};
 const saveCore=saveForm;saveForm=function(){clearTransient();const before=game?copy(game):null,ok=saveCore();if(ok){savedWorkspace=false;scrollPlaces.results=0;const changed=!before||fingerprint(before)!==fingerprint(game);if(changed){appliedUndo=null;appliedName='';}}else if(by('cgForm').querySelector('[aria-invalid=true]')){by('cgError').hidden=true;by('cgError').textContent='';lastFeedback='请修改标出的字段。';}updateChrome();return ok;};
 const shortInput=x=>String(Number(Number(x).toPrecision(12)));
 const drawWorkspace=drawForm;drawForm=function(...args){drawWorkspace(...args);ConnectedV2.refreshRules();by('cgDataIntro').textContent='';for(const id of ['cg-budget','cg-session','cgGoalMin','cgGoalMax','cgGoalGap'])if(by(id)?.value!=='')by(id).value=shortInput(by(id).value);};
@@ -10633,7 +10937,55 @@ async function startSearch(resume=false,{confirmStack=false}={}){if(busy||dirty|
  finally{clearTimeout(timer);searching=false;lock(false);savedWorkspace=false;by('cgSearchProgress').hidden=true;renderSearch();show('solutions');}}
 function changeText(row){return row.path.map(p=>{const k=searchRecord.knobs.find(k=>k.id===p.id);if(k.template)return k.label+'：'+JSON.stringify(k.template);const ratio=k.current?p.value/k.current:null,amount=ratio!==null&&(ratio>=1.5||ratio<=2/3)?'（'+(ratio<.01?'降至原来的'+pretty(ratio*100)+'%':pretty(ratio)+'倍')+'）':'';if(k.id==='enemy_hp')return '敌人生命 '+pretty(searchRecord.game.world.enemy.hp)+' → '+pretty(row.game.world.enemy.hp)+amount+(searchRecord.game.world.steps.hp!==undefined?'；每关增加 '+pretty(searchRecord.game.world.steps.hp)+' → '+pretty(row.game.world.steps.hp):'');if(k.fields?.length===2)return '物理伤害 '+k.fields.map(f=>pretty(searchRecord.game.player[f])).join('–')+' → '+k.fields.map(f=>pretty(row.game.player[f])).join('–')+amount;return (k.id==='cost'?'原卡点同笔升级':k.label)+' '+pretty(k.current*((k.id.startsWith('resist_')||k.id==='armor'&&ConnectedCore.rules.defense(game)==='ratio')?100:1))+' → '+pretty(p.value*((k.id.startsWith('resist_')||k.id==='armor'&&ConnectedCore.rules.defense(game)==='ratio')?100:1))+((k.id.startsWith('resist_')||k.id==='armor'&&ConnectedCore.rules.defense(game)==='ratio')?'%':'')+amount;}).join('；');}
 function tradeoffText(row){const out=[paceText(row.grade.before,row.grade.after)],rs=[...row.discovery,...row.validation],range=key=>{const a=rs.map(r=>num(r[key]));return pretty(Math.min(...a))+(Math.min(...a)!==Math.max(...a)?'–'+pretty(Math.max(...a)):'');};for(const p of row.path){const k=searchRecord.knobs.find(k=>k.id===p.id);if(k.template)out.push(k.label+'曲线替换；逐级收益或价格按新规则重算');else if(k.id==='cost')out.push('金币换等级的门槛降低');else if(k.id==='income')out.push('本轮固定发币 '+range('passiveEarned'));else if(k.id==='reward')out.push('本轮首通发币 '+range('rewardsEarned'));else if(k.id==='hp'||k.id==='armor')out.push('生存压力降低');else if(k.fields)out.push(p.value>k.current?'基础输出提高':'每击输出降低');else if(k.id==='enemy_hp')out.push(p.value>k.current?'每关血量要求提高':'每关血量要求降低');else if(k.id==='frequency')out.push('每次出手 '+time(1/k.current)+' → '+time(1/p.value));else if(k.id==='visits')out.push('每天多打开'+(p.value-k.current)+'次，总在线分钟不变');else if(k.upgrade)out.push('同一次升级获得更多属性');else if(k.field)out.push('敌人抗性降低');}return out.join('；');}
+const overview=make('section','cgSolutionOverview','');
+overview.setAttribute('aria-label','当前方案概览');
+by('cgSearchState').before(overview);
+function showScope(){
+ const label=by('cgScopeNote');
+ if(!label)return;
+ const all=Array.from(by('cgSearchBounds').querySelectorAll('[data-search-allow]'));
+ const names=all.filter(b=>b.checked).map(b=>b.closest('label').textContent.trim());
+ label.textContent=all.length?names.length+' / '+all.length+' 项可调整'+(names.length?' · '+names.slice(0,3).join('、')+(names.length>3?' 等':''):''):'暂无可调整参数';
+}
+by('cgSearchBounds').addEventListener('change',showScope);
+function renderOverview(){
+ overview.replaceChildren();
+ overview.hidden=!game||dirty||!!searchRecord;
+ if(overview.hidden)return;
+ const rows=currentRuns();
+ const left=make('div','cgBaseline',''),right=make('div','cgBreakdown','');
+ overview.append(left,right);
+ const add=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;};
+ add(left,'small',rows.length?'当前方案 · '+game.world.stageCount+' 关':'待检查 · '+game.name);
+ if(!rows.length){
+   add(left,'h3',game.world.stageCount+' 关 · '+game.simulation.seeds.length+' 个试算编号');
+   add(left,'p','观察时长 '+gapTime(game.simulation.observationSeconds));
+   add(right,'small','整体检查');
+   add(right,'h3','先查看通关情况和停留时间');
+   add(right,'p','检查后会列出耗时最长的一段，以及可调整的参数。');
+   return;
+ }
+ prepareBounds();
+ const worst=rows.reduce((a,b)=>num(a.longestGap.seconds)>=num(b.longestGap.seconds)?a:b);
+ const gap=ConnectedCore.progressGap(worst);
+ add(left,'h3',rows.filter(r=>r.status==='completed').length+' / '+rows.length+' 条路线通关');
+ add(left,'p',gap.summary);
+ add(left,'p','').id='cgScopeNote';
+ showScope();
+ add(right,'small','最长未推进 · 第 '+gap.stage+' 关前 · 编号 '+worst.seed);
+ add(right,'h3',gapTime(gap.accounted));
+ const track=add(right,'div','');track.className='cg-time-share';track.setAttribute('aria-hidden','true');
+ const key=add(right,'div','');key.className='cg-time-key';
+ const colors=['#ae3927','#47736b','#ad8046','#68615b','#897890'];
+ Object.keys(gap.totals).filter(k=>num(gap.totals[k])>0).sort((a,b)=>num(gap.totals[b])-num(gap.totals[a])).forEach((k,i)=>{
+   const band=add(track,'i',''),label=add(key,'span',gap.labels[k]+' '+gapTime(gap.totals[k]));
+   band.style.flexGrow=num(gap.totals[k]);
+   band.style.backgroundColor=colors[i%colors.length];
+   label.style.setProperty('--dot',colors[i%colors.length]);
+ });
+}
 function renderSearch(){
+ renderOverview();
  renderingSearch=true;
  try{
  conflictBox.hidden=true;
@@ -10708,14 +11060,16 @@ function renderProjectList(){
  const recent=recentProject();
  continueProject.textContent=recent?'继续最近项目 · '+recent.name:'继续最近项目';
  continueProject.title=continueProject.textContent;
- continueProject.hidden=!projectRows.length;
+ continueProject.hidden=true;
  const total=projectRows.length,pages=Math.max(1,Math.ceil(total/PROJECTS_PER_PAGE));
  projectPage=Math.max(0,Math.min(projectPage,pages-1));
- const visible=projectRows.slice(projectPage*PROJECTS_PER_PAGE,(projectPage+1)*PROJECTS_PER_PAGE);
+ const ordered=recent?[recent,...projectRows.filter(row=>row.id!==recent.id)]:projectRows;
+ const visible=ordered.slice(projectPage*PROJECTS_PER_PAGE,(projectPage+1)*PROJECTS_PER_PAGE);
  by('cgProjectListTitle').textContent=total?'我的项目（'+total+'）':'我的项目';
  by('cgClearProjects').hidden=total<2;
- by('cgProjectListState').textContent=total?'自动保存在本地浏览器。':'暂无本地项目。';
- by('cgProjectList').innerHTML=visible.map(row=>'<article class="cg-project-row"><div><h4>'+escape(row.name)+'</h4><p>'+escape(row.meta?.folderSource?'目录副本 · '+row.meta.folderSource:row.meta?.intake?.source?.name||'本机项目')+' · '+escape(new Date(row.updatedAt).toLocaleString('zh-CN'))+' · '+(row.draft?.dirty?'有编辑草稿':row.content?.baseRuns?.length?'已试算':'未试算')+(row.meta?.intake?' · 已保存字段对应':'')+'</p></div><div class="cg-project-actions"><button type="button" data-project="'+escape(row.id)+'">打开</button><button type="button" class="cg-danger-ghost" data-delete-project="'+escape(row.id)+'">删除</button></div></article>').join('');
+ by('cgProjectListState').hidden=total>0;
+ by('cgProjectListState').textContent=total?'':'还没有项目。新建或导入后，项目会自动保存在本机。';
+ by('cgProjectList').innerHTML=visible.map(row=>'<article class="cg-project-row"><div><h4>'+escape(row.name)+'</h4><p>'+escape(row.meta?.folderSource?'目录副本 · '+row.meta.folderSource:row.meta?.intake?.source?.name||'本机项目')+' · '+escape(new Date(row.updatedAt).toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}))+' · '+(row.draft?.dirty?'有编辑草稿':row.content?.baseRuns?.length?'已试算':'未试算')+(row.meta?.intake?' · 已保存字段对应':'')+'</p></div><div class="cg-project-actions"><button type="button" data-project="'+escape(row.id)+'">' + (row===recent?'继续 →':'打开 →') + '</button><button type="button" class="cg-danger-ghost" data-delete-project="'+escape(row.id)+'">删除</button></div></article>').join('');
  const pager=by('cgProjectPager');
  pager.hidden=pages<=1;
  if(pages>1){
@@ -10729,7 +11083,7 @@ by('cgProjectNext').onclick=()=>{const pages=Math.ceil(projectRows.length/PROJEC
 async function deleteProject(id){if(busy||projectOpening)return;const row=projectRows.find(r=>r.id===id);if(!row)return;if(!window.confirm('确定删除项目「'+row.name+'」？删除后无法恢复（已导出的 JSON 文件不受影响）。'))return;try{await projectTransaction('readwrite',tx=>{tx.objectStore('projects').delete(id);if(lastProjectId===id)tx.objectStore('meta').delete('last');});projectIds.delete(id);if(activeProjectId===id){activeProjectId=null;projectMeta={};}if(lastProjectId===id)lastProjectId=null;await listProjects();notice('已删除项目「'+row.name+'」。');}catch(error){notice('删除失败：'+error.message,true);}}
 async function clearAllProjects(){if(busy||projectOpening||!projectRows.length)return;if(!window.confirm('确定清空全部 '+projectRows.length+' 个本地项目？此操作无法撤销（已导出的 JSON 文件不受影响）。'))return;try{await projectTransaction('readwrite',tx=>{tx.objectStore('projects').clear();tx.objectStore('meta').delete('last');});projectIds.clear();activeProjectId=null;lastProjectId=null;projectMeta={};projectPage=0;await listProjects();notice('已清空全部本地项目。');}catch(error){notice('清空失败：'+error.message,true);}}
 async function openProject(id){if(busy||projectOpening)return;projectOpening=true;updateChrome();try{if(activeProjectId&&await persistProject()===false)return;let record;await projectTransaction('readonly',tx=>{const req=tx.objectStore('projects').get(id);req.onsuccess=()=>record=req.result;});if(!record)throw Error('这个项目没有找到，请重新导入导出文件');await restoreProjectRecord(record);if(await persistProject()===false)return;lastProjectId=id;notice('已恢复项目，包括编辑草稿、对照与字段对应。');}catch(error){notice(error.message,true);}finally{projectOpening=false;updateChrome();}}
-by('cgProjectList').onclick=e=>{const del=e.target.closest('[data-delete-project]');if(del){deleteProject(del.dataset.deleteProject);return;}const b=e.target.closest('[data-project]');if(b)openProject(b.dataset.project);};by('cgClearProjects').onclick=clearAllProjects;continueProject.onclick=()=>{if(projectRows[0])openProject(recentProject().id);};
+by('cgProjectList').onclick=e=>{const del=e.target.closest('[data-delete-project]');if(del){deleteProject(del.dataset.deleteProject);return;}const b=e.target.closest('.cg-project-row')?.querySelector('[data-project]');if(b&&!b.disabled)openProject(b.dataset.project);};by('cgClearProjects').onclick=clearAllProjects;continueProject.onclick=()=>{if(projectRows[0])openProject(recentProject().id);};
 async function goProjectHome(){if(busy)return;try{if(await persistProject()===false)return;projectSwitching=true;resetWorkspace();activeProjectId=null;projectMeta={};projectSwitching=false;await listProjects();show('empty',{remember:false});}catch(error){projectSwitching=false;notice('项目未能保存，仍保留在当前页面：'+error.message,true);}}
 by('cgHome').onclick=goProjectHome;projectsButton.onclick=goProjectHome;
 const createProjectBefore=by('cgCreate').onclick;by('cgCreate').onclick=async()=>{if(busy)return;try{if(activeProjectId&&await persistProject()===false)return;projectSwitching=true;resetWorkspace();newProjectIdentity();createProjectBefore();projectSwitching=false;scheduleProjectSave();notice('新项目已建立，已有项目保留在“我的项目”。');}catch(error){projectSwitching=false;notice(error.message,true);}};
@@ -10754,7 +11108,7 @@ const simulationBeforeProjects=simulate;simulate=async function(...args){try{ret
 const searchBeforeProjects=startSearch;startSearch=async function(...args){try{return await searchBeforeProjects(...args);}finally{scheduleProjectSave();}};
 for(const name of ['applyPreview','undoApplication','cancelPreview']){const action={applyPreview,undoApplication,cancelPreview}[name],wrapped=function(...args){const result=action(...args);scheduleProjectSave();return result;};if(name==='applyPreview')applyPreview=wrapped;else if(name==='undoApplication')undoApplication=wrapped;else cancelPreview=wrapped;}
 by('cgForm').addEventListener('input',scheduleProjectSave);by('cgForm').addEventListener('change',scheduleProjectSave);by('cgForm').addEventListener('click',e=>{if(e.target.closest('button'))queueMicrotask(scheduleProjectSave);});window.addEventListener('pagehide',()=>{if(activeProjectId&&!projectSwitching)persistProject();});
-async function initializeProjects(){try{await listProjects();let migrated=false;await projectTransaction('readonly',tx=>{const req=tx.objectStore('meta').get('legacyMigrated');req.onsuccess=()=>migrated=req.result;});if(!migrated){const db=await database(),req=db.transaction('workspace').objectStore('workspace').get('current'),legacy=await new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();const saved=legacy||JSON.parse(localStorage.getItem(stateKey)||'null');if(saved?.game){const id=crypto.randomUUID();await saveProjectRecord({id,name:saved.game.name||'此前保存的项目',version:studioVersion,updatedAt:new Date().toISOString(),meta:{id,version:studioVersion},content:saved,draft:null,view:saved.workspace?.view||'simulation'});}await projectTransaction('readwrite',tx=>tx.objectStore('meta').put(true,'legacyMigrated'));await listProjects();}}catch(error){by('cgProjectListState').textContent='本机项目读取失败，仍可导入文件：'+error.message;}}
+async function initializeProjects(){try{await listProjects();let migrated=false;await projectTransaction('readonly',tx=>{const req=tx.objectStore('meta').get('legacyMigrated');req.onsuccess=()=>migrated=req.result;});if(!migrated){const db=await database(),req=db.transaction('workspace').objectStore('workspace').get('current'),legacy=await new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();const saved=legacy||JSON.parse(localStorage.getItem(stateKey)||'null');if(saved?.game){const id=crypto.randomUUID();await saveProjectRecord({id,name:saved.game.name||'此前保存的项目',version:studioVersion,updatedAt:new Date().toISOString(),meta:{id,version:studioVersion},content:saved,draft:null,view:saved.workspace?.view||'simulation'});}await projectTransaction('readwrite',tx=>tx.objectStore('meta').put(true,'legacyMigrated'));await listProjects();}}catch(error){by('cgProjectListState').hidden=false;by('cgProjectListState').textContent='本机项目读取失败，仍可导入文件：'+error.message;}}
 initializeProjects();
 
 let tableIntake=null;
@@ -11328,8 +11682,24 @@ const FOLDER_WORKER="const ConnectedCore=load('./一体化核心.cjs');\n/*! js-
       </div>
     </header>
     <div class="cf-body">
-      <p id="cfIntro"></p>
+      <section id="cfStart">
+        <svg viewBox="0 0 164 114" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+          <path d="M18 87V24h39l11 11h70v52z" fill="#eee4d9"/>
+          <path d="M34 72V16h87v56z" fill="#fffefa"/>
+          <path d="M44 28h18m-18 7h26m11 9 8-7 7 3 12-13"/>
+          <path d="M18 93l13-43h119l-13 43z" fill="#faf4eb"/>
+          <path d="M45 84h31m-26-6v-5m9 5V67m9 11V61"/>
+          <circle cx="112" cy="75" r="18" fill="#fffefa"/><path d="m125 88 15 15" stroke-width="4" stroke-linecap="round"/>
+          <path d="m103 76 6 5 11-13" stroke-width="2.6"/>
+        </svg>
+        <div><h3>选择项目所在的文件夹</h3><p id="cfIntro"></p><div id="cfStartAction"></div></div>
+      </section>
       <div id="cfState"></div>
+      <div id="cfGuide">
+        <div><b data-index="01">游戏配置</b><span>读取项目 JSON、Unity .asset 和 Godot .tres 中的静态属性。</span></div>
+        <div><b data-index="02">数值表</b><span>识别 Excel、CSV 和 TSV 中的角色、敌人与关卡数据。</span></div>
+        <div><b data-index="03">战报</b><span>用子午线 3.0 战报逐击核对伤害，并检查金币收支。</span></div>
+      </div>
       <div id="cfStats" hidden>
         <div id="cfCounts" role="status"></div>
         <div class="cf-tools">
@@ -11356,8 +11726,15 @@ const FOLDER_WORKER="const ConnectedCore=load('./一体化核心.cjs');\n/*! js-
   panel.hidden=true;
   panel.setAttribute('aria-labelledby','cgFolderTitle');
   by('connected').append(panel);
+  const choose=by('cfChoose'),headerActions=choose.parentElement;
+  const placeChooser=connected=>{
+    by('cfStart').hidden=!!connected;
+    if(connected && choose.parentElement!==headerActions)by('cfForget').before(choose);
+    if(!connected && choose.parentElement!==by('cfStartAction'))by('cfStartAction').append(choose);
+  };
+  placeChooser(false);
   by('cfIntro').textContent=live
-    ? '选择游戏项目目录，自动查找配置、数值表和战报。页面打开期间每 5 秒检查一次变动，仅读取本机文件。'
+    ? '工坊会查找配置、数值表和战报。页面打开期间每 5 秒检查一次变化，仅读取本机文件。'
     : '当前浏览器仅支持单次目录扫描。持续复检请用桌面 Chrome 或 Edge 打开本地工坊。';
   let returnFocus,returnY=0,monitorY=0,mode='all';
   const status=msg=>{
@@ -11424,10 +11801,14 @@ const FOLDER_WORKER="const ConnectedCore=load('./一体化核心.cjs');\n/*! js-
     by('cfForget').hidden=!s;
     const label=!s?'自动检测目录':s.paused?'检测已暂停':s.root?'自动检测中':'目录检测结果';
     const extra=(s?.partial?' · 扫描不完整':'')+(s?.warnings?' · '+s.warnings+' 项需关注':'')+(s?.changes?' · '+s.changes+' 项变化':'');
-    home.textContent=more.textContent=label+extra;
+    more.textContent=label+extra;
+    const caption=home.querySelector('small');
+    if(caption)caption.textContent=s?label+extra:'跟踪配置、数值表和战报的变化';
+    else home.textContent=label+extra;
     indicator.hidden=!s;
     shell.classList.toggle('cf-connected',!!s);
     by('cfIntro').hidden=!!s;
+    placeChooser(s);
     if(!s)return;
     const text=[label+extra,s.time,s.name].filter(Boolean).join(' · ');
     indicator.textContent=text;
@@ -12007,15 +12388,44 @@ const FOLDER_WORKER="const ConnectedCore=load('./一体化核心.cjs');\n/*! js-
     else if (entryMode) entryMode.after(subnav);
     else form.before(subnav);
 
+    const density=document.createElement('button');
+    density.type='button';
+    density.id='cgDensity';
+    density.textContent='紧凑排列';
+    density.title='缩小表单间距，保留全部字段';
+    subnav.append(density);
+    function setDensity(compact){
+      form.classList.toggle('cg-compact',compact);
+      density.setAttribute('aria-pressed',String(compact));
+    }
+    setDensity(false);
+    try {setDensity(localStorage.getItem('bl:compact')==='1');} catch {}
+    density.onclick=()=>{
+      setDensity(!form.classList.contains('cg-compact'));
+      try {localStorage.setItem('bl:compact',form.classList.contains('cg-compact')?'1':'0');} catch {}
+    };
+    let counterpart=null;
+    form.addEventListener('focusin',e=>{
+      const match=/^cg-(player|enemy)-(.+)$/.exec(e.target.id);
+      if(!match)return;
+      const opposite=match[1]==='player'?'enemy':'player';
+      counterpart=document.getElementById('cg-'+opposite+'-'+match[2])?.closest('label');
+      counterpart?.classList.add('cg-counterpart');
+    });
+    form.addEventListener('focusout',()=>{
+      counterpart?.classList.remove('cg-counterpart');
+      counterpart=null;
+    });
     let activeTab = 'combat';
 
     function classifyPanels() {
+      density.hidden=activeTab==='verify';
       const single = dataView.classList.contains('cg-single-mode');
       const econBtn = subnav.querySelector('[data-subtab="economy"]');
       if (econBtn) econBtn.hidden = single;
       if (single && activeTab === 'economy') activeTab = 'combat';
 
-      for (const btn of subnav.querySelectorAll('button')) {
+      for (const btn of subnav.querySelectorAll('[data-subtab]')) {
         btn.setAttribute('aria-pressed', String(btn.dataset.subtab === activeTab));
       }
 
@@ -12093,8 +12503,11 @@ const FOLDER_WORKER="const ConnectedCore=load('./一体化核心.cjs');\n/*! js-
     subnav.addEventListener('click', e => {
       const btn = e.target.closest('button[data-subtab]');
       if (!btn) return;
+      if(activeTab===btn.dataset.subtab)return;
       activeTab = btn.dataset.subtab;
       classifyPanels();
+      if(matchMedia('(prefers-reduced-motion: no-preference)').matches)
+        form.animate([{opacity:.65},{opacity:1}],{duration:145,easing:'ease-out'});
     });
 
     // Auto-switch to the right sub-tab if validation/completion focuses a field in another tab
@@ -12161,25 +12574,62 @@ const FOLDER_WORKER="const ConnectedCore=load('./一体化核心.cjs');\n/*! js-
       summary.after(grid);
     }
 
+    const day=document.createElement('section');
+    day.id='cgDay';
+    day.hidden=true;
+    grid.after(day);
+    function displayDay(){
+      day.hidden=true;
+      if(!summary.dataset.schedule)return;
+      const [mode,hours,minutes]=JSON.parse(summary.dataset.schedule);
+      const duration=String(minutes).split('/').map(Number).reduce((a,b)=>a/b);
+      const continuous=mode==='continuous';
+      if(!continuous && (!Array.isArray(hours)||!hours.length))return;
+      day.innerHTML='<h3>每日上线安排</h3><p></p><div class="day-track" aria-hidden="true"></div><div class="day-axis" aria-hidden="true"></div>';
+      day.querySelector('p').textContent=continuous?'持续在线，直到通关或观察结束。':'每天 '+hours.join('、')+' 时上线，每次 '+minutes+' 分钟。';
+      const track=day.querySelector('.day-track');
+      for(const start of continuous?[0]:hours){
+        const segment=document.createElement('i');
+        segment.style.left=(100*start/24)+'%';
+        segment.style.width=(continuous?100:100*duration/1440)+'%';
+        segment.title=continuous?'持续在线':start+' 时上线，持续 '+minutes+' 分钟';
+        track.append(segment);
+      }
+      for(let hour=0;hour<=24;hour+=3){
+        const label=document.createElement('span');
+        label.textContent=String(hour).padStart(2,'0')+':00';
+        day.lastElementChild.append(label);
+      }
+      day.hidden=false;
+    }
     let lastSummary = '';
     function syncSpecs() {
       const text = (summary.textContent || '').trim();
       if (text === lastSummary) return;
       lastSummary = text;
-      if (!text) { grid.hidden = true; return; }
+      if (!text) { grid.hidden = day.hidden = true; return; }
+      displayDay();
       const sentences = text.split(/[。；]/).map(s => s.trim()).filter(Boolean);
       const firstParts = (sentences[0] || '').split('·').map(s => s.trim()).filter(Boolean);
       const items = [];
       if (firstParts[0]) items.push(['关卡规模', firstParts[0]]);
-      if (firstParts[1]) items.push(['观察周期', firstParts[1]]);
-      if (firstParts[2]) items.push(['试算编号', firstParts[2]]);
-      if (sentences[1]) items.push(['回访节奏', sentences[1]]);
-      if (sentences[2]) items.push(['体验目标', sentences.slice(2).join('；')]);
+      if (firstParts[1]) items.push(['观察周期', firstParts[1].replace(/^观察/,'').replace(/小时0分$/,'小时')]);
+      if (firstParts[2]) items.push(['试算编号', firstParts[2].replace('个编号',' 个')]);
+      if (sentences[1]) {
+        const schedule=summary.dataset.schedule && JSON.parse(summary.dataset.schedule);
+        items.push(['回访节奏',schedule?.[0]==='visits'?('每天 '+schedule[1].length+' 次'):sentences[1]]);
+      }
+      if (sentences[2]) items.push(['体验目标', sentences.slice(2).join('；').replace(/^目标：/,'')]);
       if (!items.length) { grid.hidden = true; return; }
       grid.hidden = false;
-      grid.innerHTML = items.map(([k, v]) =>
-        `<div class="cg-sim-spec"><span>${k}</span><strong>${v}</strong></div>`
-      ).join('');
+      grid.replaceChildren(...items.map(([key,value])=>{
+        const item=document.createElement('div');
+        item.className='cg-sim-spec';
+        item.innerHTML='<span></span><strong></strong>';
+        item.firstChild.textContent=key;
+        item.lastChild.textContent=value;
+        return item;
+      }));
     }
     syncSpecs();
     new MutationObserver(syncSpecs).observe(summary, { childList: true, characterData: true, subtree: true });
@@ -12205,7 +12655,7 @@ const FOLDER_WORKER="const ConnectedCore=load('./一体化核心.cjs');\n/*! js-
       const headEl = document.getElementById('cgSimHead') || sim.querySelector(':scope > h2');
       const progress = document.getElementById('cgProgress');
       const notice = document.getElementById('cgScheduleNotice');
-      const anchor = [headEl, notice, summary, grid, progress].filter(el => el && el.parentElement === sim);
+      const anchor = [headEl, notice, summary, grid, progress, day].filter(el => el && el.parentElement === sim);
       if (anchor.every((el, idx) => sim.children[idx] === el)) return;
       reordering = true;
       simObserver.disconnect();
@@ -12253,41 +12703,39 @@ const FOLDER_WORKER="const ConnectedCore=load('./一体化核心.cjs');\n/*! js-
       what.before(kpis);
     }
 
-    let lastWhat = '';
     function syncKpis() {
       const text = (what.textContent || '').trim();
-      if (text === lastWhat) return;
-      lastWhat = text;
-      if (!text) { kpis.hidden = true; results.classList.remove('cg-has-kpis'); return; }
-
-      const doneMatch = text.match(/(\d+关全部完成)/);
-      const stopMatch = text.match(/(停在第[^；。]+关)/);
-      const timeMatch = text.match(/最慢([^；。]+)/);
-      const gapMatch = text.match(/最长未推进时间([^；。]+)/);
-
-      const stageRows = document.querySelectorAll('#cgStageRows tr');
-      let totalFail = 0;
-      for (const tr of stageRows) {
-        const failCell = tr.children[3]?.textContent?.trim();
-        const n = Number(failCell);
-        if (Number.isFinite(n)) totalFail += n;
+      const gap = text.match(/最长未推进时间([^；。]+)/);
+      if (!gap) {
+        kpis.hidden=true;
+        results.classList.remove('cg-has-kpis');
+        return;
       }
-      const purchaseRows = document.querySelectorAll('#cgPurchaseRows tr').length;
-
-      const cards = [
-        ['推进进度', doneMatch ? doneMatch[1] : (stopMatch ? stopMatch[1] : '已运行'), false],
-        ['通关耗时', timeMatch ? timeMatch[1] : '观察期内未通关', false],
-        ['最长未推进', gapMatch ? gapMatch[1] : '—', true],
-        ['失败 / 购买', `${totalFail} 场失败 · ${purchaseRows} 笔购买`, false]
+      const record=JSON.parse(what.dataset.recordStats || 'null');
+      const completed=text.match(/(\d+关全部完成)/);
+      const partial=text.match(/(\d+\/\d+完成)/);
+      const slowest=text.match(/最慢([^；。]+)/);
+      const stop=text.match(/(停在第[^；。]+关)/);
+      const cards=[
+        ['推进进度',completed?.[1] || partial?.[1] || '已运行'],
+        [stop?'停留关卡':'最慢通关',stop?.[1] || slowest?.[1] || '—'],
+        ['最长未推进',gap[1]],
+        ['失败 / 购买'+(record?' · 编号 '+record.seed:''),record?record.failures+' 场 / '+record.purchases+' 笔':'—']
       ];
-      kpis.hidden = false;
-      results.classList.add('cg-has-kpis');
-      kpis.innerHTML = cards.map(([k, v, accent]) =>
-        `<div class="cg-kpi${accent ? ' cg-kpi-accent' : ''}"><span>${k}</span><strong>${v}</strong></div>`
-      ).join('');
+      kpis.hidden=false;
+      results.classList.toggle('cg-has-kpis',!text.startsWith('已算出'));
+      kpis.replaceChildren(...cards.map(([key,value],index)=>{
+        const item=document.createElement('div');
+        item.className='cg-kpi'+(index===2?' cg-kpi-accent':'');
+        item.innerHTML='<span></span><strong></strong>';
+        item.firstChild.textContent=key;
+        item.lastChild.textContent=value;
+        return item;
+      }));
     }
     syncKpis();
-    new MutationObserver(syncKpis).observe(what, { childList: true, characterData: true, subtree: true });
+    new MutationObserver(syncKpis).observe(what,{childList:true,characterData:true,subtree:true,attributeFilter:['data-record-stats']});
+
   }
 
   /* ========================================================================

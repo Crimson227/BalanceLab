@@ -47,6 +47,35 @@ const { chromium } = require('playwright-core'),
     await p.setViewportSize({ width: 390, height: 844 });
     await shot('mobile-home');
     await p.setViewportSize({ width: 1440, height: 960 });
+    // Capture a full project in an independent browser profile, without user data.
+    const sample = await browser.newPage({ viewport:{width:1440,height:960}, reducedMotion:'reduce' });
+    sample.setDefaultTimeout(15000);
+    sample.on('pageerror', e=>errors.push(e.message));
+    await sample.goto('http://127.0.0.1:8765/');
+    const studio=sample.frameLocator('#studio');
+    const press=sel=>studio.locator(sel).click();
+    const capture=async name=>{
+      await studio.locator('body').evaluate(async body=>{
+        await body.ownerDocument.fonts.ready;
+        body.ownerDocument.defaultView.scrollTo({top:0,behavior:'instant'});
+      });
+      await sample.mouse.move(1,1);
+      await sample.screenshot({path:'docs/'+name+'.png',animations:'disabled'});
+    };
+    await studio.locator('#labDemo').waitFor();
+    await press('#cgExample');
+    await press('#cgRun');
+    await studio.locator('#cgWalletChart svg').waitFor();
+    await capture('results');
+    await press('#cgResultsTab');
+    await studio.locator('#cgBreakdown .cg-time-key span').first().waitFor();
+    await capture('repair');
+    await press('#cgDataTab');
+    await press('#cgDensity');
+    await press('#cgCalculateSample');
+    await studio.locator('#cgSampleOutput .bl-sheet svg').waitFor();
+    await capture('editor');
+    await sample.close();
     // Exercise the real worker and polling loop with an isolated origin-private folder.
     await editor.locator('#cgFolderHome').evaluate(async (button) => {
       const win = button.ownerDocument.defaultView;
@@ -62,6 +91,7 @@ const { chromium } = require('playwright-core'),
       await writer.close();
     });
     await frameClick('#cgFolderHome');
+    await shot('folder');
     await frameClick('#cfChoose');
     await editor.locator('#cfList').filter({ hasText: '获胜 · 3 秒' }).waitFor();
     await frameClick('#cfClose');
@@ -172,7 +202,7 @@ const { chromium } = require('playwright-core'),
     await p.waitForSelector('#error:not(:empty)');
     await p.fill('#f-budget', '4');
     await click('#run');
-    await p.waitForSelector('h1:has-text("经典工坊")');
+    await p.waitForSelector('h1:has-text("两关冰霜升级例子")');
     await click('#export');
     const download = p.waitForEvent('download');
     await click('#json');
@@ -183,7 +213,7 @@ const { chromium } = require('playwright-core'),
     assert(await p.evaluate(() => typeof XLSX === 'object'));
     // Exercise the same editor used by both desktop builds.
     await p.setViewportSize({width: 1366, height: 900});
-    await p.locator('.cg-quick-links > summary').click();
+    if (!(await p.locator('.cg-quick-links').evaluate(d=>d.open))) await click('.cg-quick-links > summary');
     await click('#cgExample');
     await click('#cgDataTab');
     await click('[data-entry-mode="battle"]');

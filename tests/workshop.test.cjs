@@ -405,3 +405,28 @@ test('Unity 和 Godot 只读资源可以关联试算，不执行表达式',async
  await assert.rejects(read('player.asset','\0abc'),/二进制/);
  await assert.rejects(read('player.asset',unity+'\n  stats: {fileID: 213}'),/引用/);
 });
+
+test('图表刻度使用适当时间单位，保留明细精度和整数关卡', () => {
+  const nodes = new Map();
+  function by(id) {
+    if (!nodes.has(id)) nodes.set(id, {clientWidth:540,setAttribute(){}});
+    return nodes.get(id);
+  }
+  const charts = vm.runInNewContext(source('connected-charts.js')+'\nConnectedCharts',
+    {ConnectedCore:Core,document:{getElementById:by}});
+  for (const [seconds,unit] of [[.04,'毫秒'],[5,'秒'],[150,'分钟'],[43260,'小时']]) {
+    const points = [{time:0,value:0,label:'开始'},{time:seconds,value:2,label:'完成'}];
+    charts.render('cgProgressChart',[{name:'试算',points}],{title:'推进',yLabel:'关卡'});
+    const svg=by('cgProgressChart').innerHTML;
+    assert.ok(svg.includes('游戏时间（'+unit+'）'));
+    assert.doesNotMatch(svg,/NaN|Infinity/);
+    assert.match(svg,/>1<\/text>/);
+    assert.match(svg,/>2<\/text>/);
+    charts.select('cgProgressChart',1);
+    assert.match(by('cgProgressChart-value').textContent,/完成/);
+  }
+  charts.render('cgWalletChart',[{name:'对照',dash:true,points:[{time:1,value:123.4567,label:'结余'}]}],
+    {title:'钱包',yLabel:'金币'});
+  assert.match(by('cgWalletChart').innerHTML,/cg-dashed/);
+  assert.match(by('cgWalletChart-value').textContent,/123\.4567/);
+});

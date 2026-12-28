@@ -17,16 +17,56 @@ const ConnectedCharts=(()=>{
   sampled.push(points.at(-1));
   return sampled;
  }
- function render(id,series,{title,yLabel,step=false,onPoint=null,xLabel='游戏时间'}={}){const el=document.getElementById(id);if(!el)return;const plotted=series.flatMap((s,si)=>s.points.map((p,i)=>({...p,series:si,index:i}))),inspectable=plotted.filter(p=>p.inspectable!==false),all=inspectable.length?inspectable:plotted;if(!all.length){el.innerHTML='<p>还没有实际记录。</p>';return;}const W=Math.max(280,el.clientWidth||700),H=250,left=52,right=18,top=24,bottom=44,xMax=plotted.reduce((m,p)=>Math.max(m,n(p.time)),1),yMax=plotted.reduce((m,p)=>Math.max(m,n(p.value)),0)||1,unit=xMax>=3600?3600:1,unitLabel=unit===3600?'小时':'秒',x=t=>left+n(t)/xMax*(W-left-right),y=v=>H-bottom-n(v)/yMax*(H-top-bottom),ticks=W<450?2:4,axisFmt=v=>v>=1e12?fmt(v/1e12)+'万亿':v>=1e8?fmt(v/1e8)+'亿':v>=1e4?fmt(v/1e4)+'万':fmt(v);
- let svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">`;for(let i=0;i<=ticks;i++){const value=yMax*i/ticks,yy=y(value);svg+=`<path d="M${left},${yy}H${W-right}" stroke="var(--chart-grid,#e6e2da)"/><text x="${left-8}" y="${yy+4}" text-anchor="end">${axisFmt(value)}</text>`;}for(let i=0;i<=ticks;i++)svg+=`<text x="${x(xMax*i/ticks)}" y="${H-23}" text-anchor="middle">${fmt(xMax*i/ticks/unit)}</text>`;svg+=`<text x="${left}" y="14">${esc(yLabel)}</text><text x="${left+(W-left-right)/2}" y="${H-3}" text-anchor="middle">${esc(xLabel)}（${unitLabel}）</text>`;
+ // Keep the data domain exact. Only the grid uses rounded intervals.
+ function marks(max,count,integer=false){
+  const raw=max/count;
+  const base=10**Math.floor(Math.log10(raw));
+  let interval=[1,1.5,2,2.5,3,4,5,6,8,10].map(k=>k*base).find(v=>v>=raw*.88)||raw;
+  if(integer)interval=Math.max(1,Math.ceil(interval));
+  return Array.from({length:Math.min(9,Math.floor(max/interval+1e-9)+1)},(_,i)=>+(i*interval).toPrecision(12));
+ }
+ function tick(value){
+  if(!value)return '0';
+  if(value<.001||value>=1e16)return value.toExponential(2);
+  const [scale,suffix]=[[1e12,'万亿'],[1e8,'亿'],[1e4,'万'],[1,'']].find(([v])=>value>=v)||[1,''];
+  return String(+(value/scale).toPrecision(4))+suffix;
+ }
+ function render(id,series,{title,yLabel,step=false,onPoint=null,xLabel='游戏时间'}={}){const el=document.getElementById(id);if(!el)return;const plotted=series.flatMap((s,si)=>s.points.map((p,i)=>({...p,series:si,index:i}))),inspectable=plotted.filter(p=>p.inspectable!==false),all=inspectable.length?inspectable:plotted;if(!all.length){
+  states.delete(id);
+  el.innerHTML='<h4>'+esc(title)+'</h4><p>暂无记录。请先完成一次模拟，再查看曲线。</p>';return;
+ }
+ const W=Math.max(280,el.clientWidth||700),H=250,right=24,top=30,bottom=44;
+ const xMax=plotted.reduce((m,p)=>Math.max(m,n(p.time)),0)||1;
+ const yMax=plotted.reduce((m,p)=>Math.max(m,n(p.value)),0)||1;
+ const unit=xMax>=3600?3600:xMax>=120?60:xMax<1 ? .001 : 1;
+ const unitLabel=unit===3600?'小时':unit===60?'分钟':unit===1?'秒':'毫秒';
+ const ys=marks(yMax,4,id==='cgProgressChart'),xs=marks(xMax/unit,W<450?3:5);
+ const left=Math.max(42,...ys.map(v=>tick(v).replace(/[万亿]/g,'XX').length*8+14));
+ const x=t=>left+n(t)/xMax*(W-left-right),y=v=>H-bottom-n(v)/yMax*(H-top-bottom);
+ let svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">`;
+ for(const value of ys){
+   const yy=y(value);
+   svg+=`<path d="M${left},${yy}H${W-right}" stroke="var(--chart-grid,#e6e2da)" ${value?'stroke-dasharray="3 4"':''}/><text x="${left-9}" y="${yy+4}" text-anchor="end">${tick(value)}</text>`;
+ }
+ for(const value of xs){
+   const xx=x(value*unit),label=tick(value);
+   svg+=`<text x="${xx}" y="${H-23}" text-anchor="${xx+label.length*4>W-6?'end':'middle'}">${label}</text>`;
+ }
+ svg+=`<text x="${left}" y="14">${esc(yLabel)}</text><text x="${left+(W-left-right)/2}" y="${H-3}" text-anchor="middle">${esc(xLabel)}（${unitLabel}）</text>`;
  series.forEach((s,si)=>{const points=displayPoints(s.points),color=s.color||colors[si%4];let path='';points.forEach((p,i)=>{path+=i?(step?'H'+x(p.time)+'V'+y(p.value):'L'+x(p.time)+','+y(p.value)):'M'+x(p.time)+','+y(p.value);});svg+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="2.2"${s.dash?' stroke-dasharray="6 4"':''}/>`;for(const p of points)if(p.kind)svg+=`<circle cx="${x(p.time)}" cy="${y(p.value)}" r="3.4" fill="${p.kind==='purchase'?'var(--surface,#fdfcfa)':color}" stroke="${color}"><title>${esc(s.name+' '+p.label+' '+fmt(n(p.time))+'秒 '+fmt(n(p.value)))}</title></circle>`;});svg+='</svg>';
  svg=svg.replace('</svg>',`<circle id="${id}-selected" r="4.5" fill="var(--surface,#fdfcfa)" stroke="var(--ink,#181a1f)" stroke-width="2"/></svg>`);
- el.innerHTML=`<h4>${esc(title)}</h4><div class="cg-chart-legend">${series.map((s,i)=>`<span style="--series-color:${s.color||colors[i%4]}">${esc(s.name)}${s.dash?'（虚线）':''}</span>`).join('')}</div>${svg}${series.some(s=>s.points.length>displayLimit)?'<p>图线保留各区段的起止点和最高、最低点。滑块可查看全部实际记录。</p>':''}<label>查看实际记录点<input type="range" id="${id}-point" min="0" max="${all.length-1}" value="0" step="1"></label><output id="${id}-value" aria-live="polite"></output>`;states.set(id,{el,all,series,onPoint,x,y,options:{title,yLabel,step,onPoint,xLabel}});document.getElementById(id+'-point').oninput=e=>select(id,Number(e.target.value),true);select(id,0,false);}
+ el.innerHTML=`<h4>${esc(title)}</h4><div class="cg-chart-legend">${series.map((s,i)=>`<span class="${s.dash?'cg-dashed':'cg-solid'}" style="--series-color:${s.color||colors[i%4]}">${esc(s.name)}${s.dash?'（虚线）':''}</span>`).join('')}</div>${svg}${series.some(s=>s.points.length>displayLimit)?'<p>图线保留各区段的起止点和最高、最低点。滑块可查看全部实际记录。</p>':''}<label>查看实际记录点<input type="range" id="${id}-point" min="0" max="${all.length-1}" value="0" step="1"></label><output id="${id}-value" aria-live="polite"></output>`;states.set(id,{el,all,series,onPoint,x,y,options:{title,yLabel,step,onPoint,xLabel}});document.getElementById(id+'-point').oninput=e=>select(id,Number(e.target.value),true);select(id,0,false);}
  function select(id,index,notify=false){const s=states.get(id);if(!s)return;index=Math.max(0,Math.min(index,s.all.length-1));const p=s.all[index];s.index=index;document.getElementById(id+'-point').value=index;document.getElementById(id+'-value').textContent=s.series[p.series].name+'，'+fmt(n(p.time))+'秒，'+fmt(n(p.value))+'；'+p.label;const marker=document.getElementById(id+'-selected');marker.setAttribute('cx',s.x(p.time));marker.setAttribute('cy',s.y(p.value));if(notify&&s.onPoint){s.notifying=true;try{s.onPoint(p);}finally{s.notifying=false;}}}
  function progression(base,candidate){const curves=[base,candidate].filter(Boolean),pairs=curves.map(r=>ConnectedCore.chartData(r)),names=curves.map((r,i)=>candidate?(i?'修改后':'修改前'):'当前方案');render('cgProgressChart',pairs.map((p,i)=>({name:names[i],points:p.progress.map(x=>({...x,label:x.label+(ConnectedCore.number(x.time)>=ConnectedCore.number(curves[i].longestGap.from)&&ConnectedCore.number(x.time)<=ConnectedCore.number(curves[i].longestGap.to)?'；本轮最长未推进段：'+ConnectedCore.progressGap(curves[i]).summary:'')}))})),{title:'关卡推进：横线为未推进，包含计划离线',yLabel:'已过关数',step:true});render('cgWalletChart',pairs.map((p,i)=>({name:names[i],points:p.wallet})),{title:'钱包金币与升级购买',yLabel:'金币'});if(pairs.some(p=>p.wallet.some(x=>x.kind==='income_group'))){const note=document.createElement('p');note.textContent='到账次数较多，图中抽样显示部分到账点；每个保留点的金额、全部收入和购买时刻仍按完整节拍计算。';document.getElementById('cgWalletChart').append(note);}}
  function health(replays){const series=[];replays.forEach(({data,name},idx)=>{const max=data.input.player.hp??data.input.player.maxHp,enemyMax=data.input.enemy.hp??data.input.enemy.maxHp;for(const[side,hp]of [[0,max],[1,enemyMax]])series.push({name:name+(side?'敌人':'角色'),color:colors[side],dash:idx>0,points:[{time:'0',value:hp,label:'开打前',step:0,source:idx,inspectable:false},...data.executed.steps.map((s,i)=>({time:s.time,value:s.after[side],label:'第'+(i+1)+'个时刻；'+(side?'敌人':'角色'),step:i,source:idx}))]});});render('cgHealthChart',series,{title:'这场战斗的实际生命变化',yLabel:'生命',xLabel:'战斗时间',step:true,onPoint:p=>{if(p.source)return;const e=document.getElementById('cgBattleStep');e.value=p.step;e.onchange?.();}});}
  function refresh(){for(const[id,s]of Array.from(states))if(s.el.clientWidth>0){render(id,s.series,s.options);select(id,s.index||0);}}
- if(typeof window!=='undefined')window.addEventListener('resize',refresh);
+ if(typeof window!=='undefined'){
+  let pending=0;
+  window.addEventListener('resize',()=>{
+   cancelAnimationFrame(pending);
+   pending=requestAnimationFrame(refresh);
+  });
+ }
  function clear(){for(const id of states.keys()){const el=document.getElementById(id);if(el)el.textContent='';}states.clear();}
  return {render,progression,health,select,clear,refresh,followStep:index=>{const s=states.get('cgHealthChart');if(s&&!s.notifying)select('cgHealthChart',index);}};
 })();

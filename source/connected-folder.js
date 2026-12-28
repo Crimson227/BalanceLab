@@ -23,8 +23,24 @@
       </div>
     </header>
     <div class="cf-body">
-      <p id="cfIntro"></p>
+      <section id="cfStart">
+        <svg viewBox="0 0 164 114" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+          <path d="M18 87V24h39l11 11h70v52z" fill="#eee4d9"/>
+          <path d="M34 72V16h87v56z" fill="#fffefa"/>
+          <path d="M44 28h18m-18 7h26m11 9 8-7 7 3 12-13"/>
+          <path d="M18 93l13-43h119l-13 43z" fill="#faf4eb"/>
+          <path d="M45 84h31m-26-6v-5m9 5V67m9 11V61"/>
+          <circle cx="112" cy="75" r="18" fill="#fffefa"/><path d="m125 88 15 15" stroke-width="4" stroke-linecap="round"/>
+          <path d="m103 76 6 5 11-13" stroke-width="2.6"/>
+        </svg>
+        <div><h3>选择项目所在的文件夹</h3><p id="cfIntro"></p><div id="cfStartAction"></div></div>
+      </section>
       <div id="cfState"></div>
+      <div id="cfGuide">
+        <div><b data-index="01">游戏配置</b><span>读取项目 JSON、Unity .asset 和 Godot .tres 中的静态属性。</span></div>
+        <div><b data-index="02">数值表</b><span>识别 Excel、CSV 和 TSV 中的角色、敌人与关卡数据。</span></div>
+        <div><b data-index="03">战报</b><span>用子午线 3.0 战报逐击核对伤害，并检查金币收支。</span></div>
+      </div>
       <div id="cfStats" hidden>
         <div id="cfCounts" role="status"></div>
         <div class="cf-tools">
@@ -51,8 +67,15 @@
   panel.hidden=true;
   panel.setAttribute('aria-labelledby','cgFolderTitle');
   by('connected').append(panel);
+  const choose=by('cfChoose'),headerActions=choose.parentElement;
+  const placeChooser=connected=>{
+    by('cfStart').hidden=!!connected;
+    if(connected && choose.parentElement!==headerActions)by('cfForget').before(choose);
+    if(!connected && choose.parentElement!==by('cfStartAction'))by('cfStartAction').append(choose);
+  };
+  placeChooser(false);
   by('cfIntro').textContent=live
-    ? '选择游戏项目目录，自动查找配置、数值表和战报。页面打开期间每 5 秒检查一次变动，仅读取本机文件。'
+    ? '工坊会查找配置、数值表和战报。页面打开期间每 5 秒检查一次变化，仅读取本机文件。'
     : '当前浏览器仅支持单次目录扫描。持续复检请用桌面 Chrome 或 Edge 打开本地工坊。';
   let returnFocus,returnY=0,monitorY=0,mode='all';
   const status=msg=>{
@@ -119,10 +142,14 @@
     by('cfForget').hidden=!s;
     const label=!s?'自动检测目录':s.paused?'检测已暂停':s.root?'自动检测中':'目录检测结果';
     const extra=(s?.partial?' · 扫描不完整':'')+(s?.warnings?' · '+s.warnings+' 项需关注':'')+(s?.changes?' · '+s.changes+' 项变化':'');
-    home.textContent=more.textContent=label+extra;
+    more.textContent=label+extra;
+    const caption=home.querySelector('small');
+    if(caption)caption.textContent=s?label+extra:'跟踪配置、数值表和战报的变化';
+    else home.textContent=label+extra;
     indicator.hidden=!s;
     shell.classList.toggle('cf-connected',!!s);
     by('cfIntro').hidden=!!s;
+    placeChooser(s);
     if(!s)return;
     const text=[label+extra,s.time,s.name].filter(Boolean).join(' · ');
     indicator.textContent=text;

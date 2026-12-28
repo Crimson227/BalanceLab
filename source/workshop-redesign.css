@@ -2352,17 +2352,6 @@ body.connected-active #connected.cf-connected:not(.cf-active) {margin-top:36px}
   content:"";width:30px;height:30px;border-radius:10px;
   background:#faebe4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b83324' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 3v17h18M7 14l4-5 4 3 6-7'/%3E%3C/svg%3E") center/17px no-repeat
 }
-#connected .actions button:not(.primary,[aria-pressed],[aria-current],[data-entry-mode]):not(:hover),
-#connected #cgSecondary:not(:hover),#connected .cg-file-actions button:not(.primary,:hover){
-  border-color:#dedad2;background:linear-gradient(white,#fbfaf7);box-shadow:0 1px 2px #3d2e180d
-}
-#connected #cgSample #cgCalculateSample,#connected #cgActionBar button.primary,#connected button.primary {
-  color:white;background:linear-gradient(#cb4631,#b83120);border:1px solid #b93624;
-  box-shadow:inset 0 1px #ffffff40,0 2px 4px #a9311c21,0 5px 12px -6px #a9311c45;font-weight:600
-}
-#connected #cgSample #cgCalculateSample:hover:enabled,#connected #cgActionBar button.primary:hover:enabled,#connected button.primary:hover:enabled {
-  background:linear-gradient(#d64f39,#bf3725);color:white;box-shadow:0 3px 8px #a9311c2b
-}
 #connected .bl-sheet header strong {font:700 26px/1.35 var(--font-display)}
 #connected .bl-sheet header b {font:600 25px/1.3 var(--font-mono);letter-spacing:-.045em}
 #connected .bl-legend b {font:600 14px var(--font-mono)}
@@ -2391,3 +2380,255 @@ body.connected-active #connected.cf-connected:not(.cf-active) {margin-top:36px}
   #connected :is(#cgActionBar,.actions,#cgSample) button:active:enabled {scale:.975}
 }
 @media(forced-colors:active){#connected .cg-switch input[type=checkbox]{appearance:auto}#connected .cg-switch input[type=checkbox]:after{display:none}}
+
+/* Workspace controls share the paper and ink palette of the start screen. */
+#connected :is(#cgSimulation,#cgData,#cgResults,#cgSolutions,#cgFolder,#cgTableIntake,dialog) button:not(.primary,[aria-pressed],[aria-selected],[role=switch],.listen,#cgCalculateSample) {
+  border-radius:8px;box-shadow:none
+}
+#connected :is(.actions,.cg-file-actions,.cg-dialog-head) button:not(.primary,[aria-pressed],[aria-current],[data-entry-mode]):not(:hover),
+#connected #cgSecondary:not(:hover) {background:transparent;box-shadow:none;border-color:var(--line)}
+#connected :is(.cg-page-head,.cg-dialog-head) .actions button:not(.primary):not(:disabled),
+#connected #cgFileClose,#connected #cgFolder #cfClose {
+  background:transparent;border-color:transparent;box-shadow:none;color:var(--ink-2);padding-inline:10px
+}
+#connected :is(.cg-page-head,.cg-dialog-head) .actions button:not(.primary):hover:enabled,
+#connected #cgFileClose:hover,#connected #cgFolder #cfClose:hover {background:var(--bg-subtle);color:var(--accent)}
+#connected #cgActionBar .primary,#connected #cgFolder button.primary,#connected .cg-page-head .primary,
+#connected #cgSample #cgCalculateSample,#connected button.primary {
+  background:var(--accent);border:1px solid transparent;color:white;box-shadow:none;border-radius:8px;
+  font-weight:550;transition:background-color .16s,color .16s
+}
+#connected #cgActionBar .primary:hover:enabled,#connected #cgFolder button.primary:hover:enabled,
+#connected #cgSample #cgCalculateSample:hover:enabled,#connected button.primary:hover:enabled {background:#98291e;box-shadow:none;color:white;border-color:transparent}
+#connected #cgSample #cgCalculateSample {background:none;color:var(--accent);padding:5px 8px;border:0}
+#connected #cgSample #cgCalculateSample:hover:enabled {background:var(--accent-tint);color:var(--accent)}
+#connected #cgActionBar #cgPrimary {min-width:0;padding-inline:21px}
+#connected #cgForm>#cgSample,#connected #cgSimulation>#cgSample,#connected .cg-actors-entry,#connected .cg-charts>div:not(:empty) {
+  background:var(--bg-input);border-radius:15px;box-shadow:0 3px 12px #3e2e1905
+}
+#connected .cg-switch input:checked,#connected .bl-sound [aria-checked=true] i {background:var(--accent)}
+#connected :is(#cgData,#cgSolutions,#cgResults,#cgFolder,#cgFileDialog) summary {list-style:none;font-weight:550}
+#connected :is(#cgData,#cgSolutions,#cgResults,#cgFolder,#cgFileDialog) summary::-webkit-details-marker {display:none}
+#connected :is(#cgData,#cgSolutions,#cgResults,#cgFolder,#cgFileDialog) summary::before {
+  content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;
+  rotate:45deg;margin:0 11px 2px 2px;color:#81786c
+}
+#connected :is(#cgData,#cgSolutions,#cgResults,#cgFolder,#cgFileDialog) details[open]>summary::before {rotate:135deg;translate:0 -2px;color:var(--accent)}
+#connected #cgResultBar #cgResultTitle {padding:0;margin:0;border:0}
+#connected .cg-page-head {align-items:center}
+#connected .cg-page-head .actions .primary {order:1}
+#connected :is(#cgSimSpecs,#cgResultKpis) {background:none;border:0;box-shadow:none;border-radius:0;padding:8px 0 16px;gap:12px 0}
+#connected :is(.cg-sim-spec,.cg-kpi) {padding:2px clamp(12px,2vw,30px)}
+#connected :is(.cg-sim-spec,.cg-kpi):first-child {padding-left:0}
+#connected .cg-sim-spec strong {font-size:17px;font-weight:600;line-height:1.55}
+#connected :is(.cg-sim-spec,.cg-kpi) span {font-size:12px;font-weight:450;color:#716b61;margin-bottom:8px}
+#connected #cgDay {border-top:1px solid var(--line);padding:24px 0 12px;margin:0 0 12px}
+#connected #cgDay h3 {font:650 19px var(--font-display);margin:0 0 8px}
+#connected #cgDay p {font-size:13px;color:var(--ink-2);margin:0}
+#connected #cgDay .day-track {position:relative;height:50px;margin:32px 16px 0;background:repeating-linear-gradient(to right,#dcd7cd 0 1px,transparent 1px calc(100% / 24));border-right:1px solid #dcd7cd}
+#connected #cgDay .day-track::before {content:"";position:absolute;inset:45% 0;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+#connected #cgDay i {position:absolute;top:calc(50% - 6px);height:12px;min-width:4px;background:var(--accent);border-radius:3px}
+#connected #cgDay i::before {content:"";position:absolute;left:0;bottom:100%;height:19px;border-left:1px dashed #b8332466}
+#connected #cgDay i::after {content:"";position:absolute;left:-2px;bottom:calc(100% + 17px);width:5px;height:5px;border-radius:50%;background:var(--accent)}
+#connected #cgDay .day-axis {display:flex;justify-content:space-between;color:#746f64;font:11px var(--font-mono);margin:10px 0 12px}
+#connected #cgGapSummary {background:none;padding:22px 0 18px;border:0;border-block:1px solid var(--line);margin-bottom:18px}
+#connected #cgGapSummary>p:first-child {font:650 19px/1.6 var(--font-display);margin-top:0}
+#connected #cgGapSummary>p:first-child span {display:inline-block;font-weight:400}
+#connected #cgGapSummary button:not(.primary) {color:var(--accent);border:0;padding:3px 0;background:none}
+#connected #cgGapSummary button:hover {text-decoration:underline;text-underline-offset:4px}
+#connected #cgSearchState {background:none;border:0;padding:0;font-size:14px;margin:16px 0 24px;color:var(--ink-2)}
+#connected #cgSolutions>:is(.cg-search-tuning,.cg-search-audit,.cg-stability-drawer) {margin:0;padding:14px 0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:none}
+#connected #cgSolutions>details>summary {font:550 14px/1.6 var(--font-sans);padding:5px 0}
+#connected #cgSolutions #cgSearchCards:empty {display:none}
+#connected .cg-dialog-head {border-top:0;background:transparent;padding:14px 22px}
+#connected .cg-dialog-head h2 {font-size:21px}
+#connected #cgFileDialog .cg-dialog-body {padding:18px 24px 24px}
+#connected #cgFileState:empty {display:none}
+#connected #cgFileImport {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#connected #cgFileImport .connected-open-file {margin:0;flex:1;min-width:min(245px,100%)}
+#connected #cgFileImport #cgImport {display:block;padding:0;width:100%;min-width:0;font-size:12px;color:var(--muted);margin-top:8px}
+#connected #cgFileImport #cgImport::file-selector-button,#connected #cgFileImport #cgFolderMore {font:500 13px var(--font-sans);border:1px solid var(--line);background:none;border-radius:8px;color:var(--ink);padding:7px 12px;min-height:36px}
+#connected #cgFileImport #cgFolderMore {align-self:flex-end;margin:0}
+#connected #cgFileImport #cgImport:hover::file-selector-button,#connected #cgFileImport #cgFolderMore:hover {color:var(--accent);background:var(--bg-subtle)}
+#connected #cgFileDialog .bl-sound {background:none;border-block:1px solid var(--line);border-radius:0;padding:15px 0;margin:20px 0 8px}
+#connected #cgFileActions {display:flex;flex-direction:column;gap:0;margin:0 0 12px}
+#connected #cgFileActions button {border:0;background:none;padding:8px 0;box-shadow:none;min-height:38px;justify-content:space-between;border-radius:0}
+#connected #cgFileActions button::after {content:"→";color:var(--muted)}
+#connected #cgFileActions button:hover:enabled {color:var(--accent)}
+#connected #cgRulesHome {border-top:1px solid var(--line);padding-top:10px}
+#connected #cgFileDialog summary {font-size:13px;padding:8px 0}
+#connected #cgFolder .cf-heading {border-bottom:1px solid var(--line)}
+#connected #cgFolder #cfStats {border-color:var(--line)}
+#connected #cgFolder .cf-body:has(#cfIntro:not([hidden])) {max-width:810px;margin:clamp(30px,8vh,95px) auto 0}
+#connected #cgFolder #cfIntro {max-width:none;margin:0 0 14px;font-size:15px}
+#connected #cfGuide {display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin:28px 0 32px}
+#connected #cfGuide div {border-top:1px solid var(--line);padding-top:14px}
+#connected #cfGuide b {display:block;font:650 18px/1.4 var(--font-display);margin-bottom:8px}
+#connected #cfGuide b::before {content:attr(data-index);margin-right:10px;color:var(--accent);font:12px var(--font-mono)}
+#connected #cfGuide span {font:13px/1.7 var(--font-sans);color:var(--ink-2)}
+#connected #cfStart[hidden]~#cfGuide {display:none}
+@media(max-width:940px){
+  #connected .cg-page-head {align-items:flex-start}
+  #connected #cgSimSpecs {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #connected :is(.cg-sim-spec,.cg-kpi):nth-child(odd) {padding-left:0}
+  #connected :is(.cg-sim-spec,.cg-kpi):nth-child(even) {border:0}
+}
+@media(max-width:600px){
+  #connected #cfGuide {grid-template-columns:1fr;gap:16px;margin:22px 0}
+  #connected #cgFolder .cf-body:has(#cfIntro:not([hidden])) {margin-top:20px}
+  #connected .cg-sim-spec strong {font-size:14px}
+  #connected #cgFileDialog .cg-dialog-body {padding:14px 18px}
+  #connected #cgDay .day-axis {font-size:10px}
+  #connected #cgDay .day-track {margin-inline:14px}
+  #connected #cgDay .day-axis span:nth-child(even) {display:none}
+}
+
+@media(max-width:940px){
+  #connected #cgResultKpis .cg-kpi {border:0}
+  #connected :is(#cgResultBar,#cgSimHead,#cgSolBar)>.actions {width:100%;display:flex;gap:4px;align-items:center}
+  #connected :is(#cgResultBar,#cgSimHead,#cgSolBar)>.actions>button {flex:0 0 auto;width:auto;min-width:0;padding-inline:9px}
+  #connected :is(#cgResultBar,#cgSimHead,#cgSolBar)>.actions>.primary {margin-left:auto}
+}
+@media(max-width:480px){
+  #connected #cgResultKpis .cg-kpi strong {font-size:16px}
+  #connected #cgResultKpis .cg-kpi span {font-size:11px}
+  #connected #cgResultKpis .cg-kpi {padding-right:4px}
+  #connected :is(#cgResultBar,#cgSimHead,#cgSolBar)>.actions>button {padding-inline:6px;font-size:12px}
+}
+
+/* Project feedback and workspace typography */
+#connected #cgNotice.cg-brief:not(:empty) {
+ position:fixed;inset:auto 50% 72px auto;transform:translateX(50%);z-index:120;
+ width:max-content;max-width:calc(100vw - 32px);margin:0;padding:10px 16px;
+ color:#fffefa;background:#383630;font:500 13px/1.6 var(--font-sans);pointer-events:none
+}
+#connected :is(#cgForm,#cgSample,#cgResults,#cgSolutions,#cgSimulation) small,
+#connected #cgForm .fields .hint,#connected #cgProjectList article p,
+#connected :is(.cg-sim-spec,.cg-kpi) span,#connected #cgGapSummary>p span,
+#connected .cg-charts>p,#connected #cgActionState {font-size:13px;color:#655f56}
+#connected #cgForm small:empty {display:none}
+#connected #cgResults #cgResultBar {margin:0 0 14px;padding-bottom:12px}
+#connected #cgResults #cgResultKpis {margin:0;padding:4px 0 16px}
+#connected #cgResults #cgGapSummary {
+ display:grid;grid-template-columns:1fr auto;align-items:start;gap:6px 20px;
+ padding:14px 0;margin:0 0 10px
+}
+#connected #cgResults #cgGapSummary[hidden] {display:none}
+#connected #cgResults #cgGapSummary>p:first-child {grid-column:1/-1;margin:0;font-size:18px}
+#connected #cgGapSummary>.cg-gap-events {padding:0;margin:0;border:0;min-width:0}
+#connected #cgGapSummary>.cg-gap-events>summary {padding:5px 0;line-height:1.6;font-size:13px}
+#connected #cgGapSummary>.cg-gap-events[open] {grid-column:1/-1}
+#connected #cgGapSummary>button:not(.primary) {min-height:30px;justify-self:start}
+#connected #cgResults #cgWhy {margin:6px 0;font-size:13px;color:#615c53}
+#connected #cgResults>.actions:has(#cgRunSelect) {margin:10px 0 14px;align-items:center}
+#connected #cgResults>.actions label:has(#cgRunSelect) {display:flex;flex-direction:row;align-items:center;gap:10px}
+#connected #cgResults #cgRunSelect {margin:0;min-width:0}
+#connected #cgResults .cg-charts {margin-top:12px}
+#connected #cgSolutionOverview:not([hidden]) {
+ display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;
+ padding:12px 0 24px;margin:0 0 14px;border-bottom:1px solid var(--line)
+}
+#connected #cgSolutionOverview>div {min-width:0;overflow-wrap:anywhere}
+#connected #cgBreakdown {border-left:1px solid var(--line);padding-left:32px}
+#connected #cgSolutionOverview h3 {font:650 clamp(20px,2vw,26px)/1.4 var(--font-display);margin:9px 0 12px}
+#connected #cgBreakdown h3 {color:var(--accent)}
+#connected #cgSolutionOverview p {margin:6px 0 0;line-height:1.65}
+#connected #cgSolutionOverview #cgScopeNote {font-size:13px;color:#605a50}
+#connected .cg-time-share {display:flex;gap:0;height:7px;border-radius:4px;overflow:hidden;margin:16px 0 12px}
+#connected .cg-time-share i {flex-basis:0}
+#connected .cg-time-key {display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#514c44}
+#connected .cg-time-key span:before {content:'';display:inline-block;background:var(--dot);width:7px;height:7px;border-radius:50%;margin:0 6px 1px 0}
+@media(max-width:760px){
+ #connected #cgSolutionOverview:not([hidden]) {grid-template-columns:1fr;gap:16px;padding:0 0 16px}
+ #connected #cgBreakdown {border:0;border-top:1px solid var(--line);padding:16px 0 0}
+ #connected #cgResults #cgGapSummary {grid-template-columns:minmax(0,1fr);gap:0}
+ #connected #cgResults>.actions label:has(#cgRunSelect) {flex-wrap:wrap;gap:4px}
+ #connected #cgResults #cgResultKpis .cg-kpi span {font-size:12px}
+}
+
+#connected #cgResults .cg-charts svg text {font-size:12px;fill:#615b52}
+#connected #cgResults .cg-charts h4 {font-size:14px}
+#connected #cgForm .fields small:not(.cg-field-error) {color:#645e55}
+#connected #cgForm .cg-field-error {color:var(--red,#a52f20)}
+#connected #cgResults #cgGapSummary .cg-table-scroll {overflow:auto}
+@media(max-width:540px){
+ #connected #cgResults>.actions label:has(#cgRunSelect) {flex-direction:column;align-items:stretch}
+}
+@media(min-width:541px){
+ #connected #cgResults>.actions label:has(#cgRunSelect) {white-space:nowrap;width:auto;max-width:100%;flex:0 1 auto}
+ #connected #cgResults .actions #cgRunSelect {width:auto;max-width:52vw}
+}
+
+/* Layout density belongs to the editor, never to a project. */
+#connected #cgDataSubnav {align-items:center;flex-wrap:wrap;gap:0 clamp(12px,2vw,24px)}
+#connected #cgDataSubnav #cgDensity {
+ margin-left:auto;display:inline-flex;align-items:center;gap:7px;border:0;
+ font:500 13px var(--font-sans);color:#60594f;min-height:34px
+}
+#connected #cgDataSubnav #cgDensity[hidden] {display:none}
+#connected #cgDensity:before {
+ content:"";width:14px;height:12px;display:block;
+ background:repeating-linear-gradient(currentColor 0 1.5px,transparent 1.5px 5px)
+}
+#connected #cgDataSubnav #cgDensity[aria-pressed=true] {color:var(--accent);font-weight:650}
+#connected #cgDensity[aria-pressed=true]:before {background:repeating-linear-gradient(currentColor 0 1px,transparent 1px 3px)}
+#connected #cgForm .cg-actors-entry label.cg-counterpart input:not([aria-invalid=true]) {border-color:#c98d77;background:#fff7ef}
+#connected #cgForm.cg-compact .fields {row-gap:9px;column-gap:10px}
+#connected #cgForm.cg-compact .cg-actors-entry>details {padding-block:12px}
+#connected #cgForm.cg-compact .fields label {gap:3px;line-height:1.4}
+#connected #cgForm.cg-compact .fields :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select) {
+ min-height:34px;height:34px;padding-block:4px;margin-block:0
+}
+#connected #cgForm.cg-compact .fields label small {margin-block:0;font-size:12px;line-height:1.4}
+#connected #cgForm.cg-compact .cg-actors-entry>details>summary {margin-bottom:10px}
+#connected #cgForm.cg-compact :is(.upgrade-row,.cg-longterm-fields) {padding-block:12px}
+#connected #cgForm.cg-compact .cg-upgrade-heading {margin-bottom:8px}
+@media(max-width:600px){
+ #connected #cgDataSubnav {gap:0 12px}
+ #connected #cgDataSubnav button {font-size:13px;padding-inline:0;white-space:nowrap}
+ #connected #cgDataSubnav #cgDensity {font-size:12px;gap:4px}
+ #connected #cgForm.cg-compact .cg-actors-entry>details>.fields {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ #connected #cgForm.cg-compact .cg-actors-entry>details>.fields label {min-width:0;overflow-wrap:anywhere}
+ #connected #cgForm.cg-compact .fields :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select) {font-size:16px;min-height:40px;padding-inline:7px}
+}
+@media(max-width:375px){
+ #connected #cgDataSubnav {gap:0 9px}
+ #connected #cgDataSubnav #cgDensity:before {display:none}
+ #connected #cgDataSubnav button {font-size:12px}
+}
+#connected .cg-chart-legend {font-size:13px;line-height:1.5;gap:4px 18px;color:#595348}
+#connected .cg-chart-legend span:before {width:18px;margin-right:7px}
+#connected .cg-chart-legend .cg-dashed:before {background:repeating-linear-gradient(90deg,var(--series-color) 0 5px,transparent 5px 8px)}
+#connected .cg-charts svg {border:0;background:transparent;--chart-grid:#dfdbd1}
+#connected .cg-charts svg text {font-variant-numeric:tabular-nums}
+#connected .cg-charts output {line-height:1.65;font-size:13px;overflow-wrap:anywhere}
+#connected #cgFolder #cfStart:not([hidden]) {
+ display:grid;grid-template-columns:1fr 180px;gap:32px;align-items:center;padding-bottom:14px
+}
+#connected #cgFolder #cfStart svg {grid-column:2;grid-row:1;width:100%;height:auto;color:#a43e29;border:0;background:none}
+#connected #cgFolder #cfStart h3 {margin:0 0 14px;font:650 clamp(22px,2.4vw,30px)/1.4 var(--font-display)}
+#connected #cgFolder #cfStart #cfIntro {font-size:14px;line-height:1.85;margin-bottom:22px}
+#connected #cgFolder #cfStartAction button {padding-inline:21px}
+#connected #cfStart:not([hidden])+#cfState {font-size:13px;color:#655f56}
+#connected #cgFolder:has(#cfStart:not([hidden])) .cf-heading .actions {display:none}
+@media(max-width:660px){
+ #connected #cgFolder #cfStart:not([hidden]) {display:block}
+ #connected #cgFolder #cfStart svg {float:right;width:82px;margin:0 0 6px 12px}
+ #connected #cgFolder #cfStart h3 {font-size:21px}
+ #connected #cgFolder #cfStartAction button {width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes cgPaperEnter {from{opacity:.5;translate:0 4px}to{opacity:1;translate:0 0}}
+ #connected :is(#cgData,#cgSimulation,#cgResults,#cgSolutions,#cgFolder,#cgTableIntake):not([hidden]),
+ #connected #cgSampleOutput:not(:empty) .bl-sheet,#connected #labOutput:not([hidden]) {
+  animation:cgPaperEnter .17s cubic-bezier(.2,.65,.32,1)
+ }
+ #connected .cg-subnav button {transition:color .14s,border-color .14s}
+ #connected #cgNotice.cg-brief:not(:empty) {animation:cgPaperEnter .14s ease-out}
+}
+@media(max-width:375px){
+ #connected #cgTop {padding-inline:10px;column-gap:6px}
+ #connected #cgTop #cgHome {font-size:14px;gap:4px}
+ #connected #cgTop #cgHome svg {width:23px}
+ #connected #cgTop :is(#cgProjects,#cgFiles) {font-size:12px;padding-inline:7px;white-space:nowrap}
+}
