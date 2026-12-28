@@ -150,25 +150,64 @@ function line(id, key, a, b) {
     charts = charts.filter((x) => x !== old);
     old.dispose();
   }
-  plot(id, {
+  const values = a.curve.map((r,i) => ({
+    stage:r.stage, before:r[key], after:b.curve[i][key], delta:b.curve[i][key]-r[key]
+  }));
+  const time = ['seconds','clock','calendar'].includes(key);
+  const unit = time ? ' 秒' : key === 'attempts' ? ' 次' : '';
+  const peak = values.reduce((j,v,i) => Math.abs(v.delta)>Math.abs(values[j].delta) ? i : j,0);
+  const readout = el('curveDetail');
+  const slider = el('curveIndex');
+  slider.max = values.length-1;
+  slider.disabled = values.length<2;
+  const reset = el('curvePeak');
+  const number = n => n && Math.abs(n)<0.00001 ? n.toExponential(2) : fmt(n);
+  function inspect(i) {
+    const v=values[i];
+    if (!v) return;
+    slider.value=i;
+    const title = snake ? '第 '+v.stage+' 次遭遇' : '第 '+v.stage+' 关';
+    const change = v.delta ? (v.delta>0?'+':'')+number(v.delta)+unit : '无变化';
+    const pair = number(v.before)+' → '+number(v.after)+unit;
+    readout.children[0].textContent=title;
+    readout.children[1].textContent=pair;
+    readout.children[2].textContent=change;
+    slider.setAttribute('aria-valuetext',title+'，'+label(key)+'，'+pair+'，'+change);
+    reset.textContent=i===peak && v.delta ? '最大变化' : '定位最大变化';
+    reset.disabled=i===peak;
+    reset.hidden=!values[peak].delta;
+  }
+  const ch=plot(id, {
+    grid:{left:53,right:28,top:41,bottom:29},
+    tooltip:{trigger:'axis',showContent:false,axisPointer:{type:'line',lineStyle:{color:'#9a8e79',type:'dashed'}}},
     xAxis: {
-      type: 'category',
-      boundaryGap: false,
-      data: a.curve.map((r) => r.stage),
-      axisTick: { show: false },
-      axisLine: { lineStyle: { color: '#d9d4c7' } },
+      type:'category', boundaryGap:false, data:values.map(v=>v.stage),
+      axisTick:{show:false}, axisLabel:{hideOverlap:true,color:'#625d54'},
+      axisLine:{lineStyle:{color:'#d9d4c7'}}
     },
-    yAxis: { ...axis, scale: snake },
-    series: [a, b].map((t, i) => ({
-      type: 'line',
-      name: i ? '优化后' : '原始',
-      symbol: 'circle',
-      symbolSize: 5,
-      showSymbol: C.n <= 50,
-      lineStyle: { width: i ? 2.4 : 1.8, type: i ? 'solid' : 'dashed' },
-      data: t.curve.map((r) => +r[key].toFixed(4)),
-    })),
+    yAxis:{...axis,scale:snake,splitNumber:4},
+    series:[a,b].map((t,i)=>({
+      type:'line',name:i?'优化后':'原始',symbol:'circle',symbolSize:5,
+      showSymbol:values.length<=50,
+      lineStyle:{width:i?2.4:1.7,type:i?'solid':'dashed'},
+      areaStyle:i?{color:new echarts.graphic.LinearGradient(0,0,0,1,[
+        {offset:0,color:'rgba(184,51,36,.15)'},{offset:1,color:'rgba(184,51,36,.01)'}
+      ])}:undefined,
+      data:t.curve.map(r=>r[key])
+    }))
   });
+  function locate(i) {
+    inspect(i);
+    ch.dispatchAction({type:'showTip',seriesIndex:1,dataIndex:i});
+  }
+  ch.on('updateAxisPointer',e=>{
+    const i=e.axesInfo?.find(a=>a.axisDim==='x')?.value;
+    if(Number.isInteger(i)) inspect(i);
+  });
+  slider.oninput=()=>locate(+slider.value);
+  slider.onfocus=()=>locate(+slider.value);
+  reset.onclick=()=>{locate(peak);slider.focus({preventScroll:true});};
+  locate(peak);
 }
 function scatter(id) {
   const keys = Object.keys(C.objectives),
@@ -201,7 +240,9 @@ function scatter(id) {
     series: groups.map((g, i) => ({
       name: ['可行', '前沿', '选中'][i],
       type: 'scatter',
-      symbolSize: [7, 9, 15][i],
+      symbolSize: [7, 9, 16][i],
+      itemStyle:{opacity:[.55,.94,1][i],borderWidth:i===2?2:1,borderColor:'#fffefa'},
+      emphasis:{scale:1.45},
       symbol: i === 2 ? 'diamond' : 'circle',
       data: g.map((t) => [t.loss[0], t.loss[1], t.id]),
     })),
@@ -263,7 +304,10 @@ function overview() {
     panel(
       snake ? '摄食与成长' : '关卡曲线',
       snake ? '横轴为遭遇序号' : '各关跨策略均值 · 时间单位为秒',
-      chart('curve'),
+      chart('curve') +
+        '<div class="curve-tools"><div id="curveDetail"><b></b><span></span><strong></strong></div>' +
+        '<button id="curvePeak" type="button">定位最大变化</button>' +
+        '<input id="curveIndex" type="range" min="0" step="1" aria-label="逐点对照原始与优化后数值"></div>',
       '<select aria-label="曲线指标" id="field">' + opts(keys) + '</select>',
     ) +
     panel(

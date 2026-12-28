@@ -771,3 +771,23 @@ dialog:has(.report-empty) {width:min(480px,94vw)}
  #tabs button {transition:color .15s,border-color .15s}
  #summary .report-metrics {animation:enter .18s ease-out}
 }
+
+/* Keep the exact comparison visible without covering the curve. */
+#curve {height:240px;margin-bottom:0}
+.curve-tools {display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;margin:0 20px 12px;border-top:1px solid var(--line);padding-top:9px}
+#curveDetail {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;font-size:14px;overflow-wrap:anywhere;min-width:0}
+#curveDetail span {color:#554f46}
+#curveDetail strong {color:var(--accent)}
+#curveIndex {grid-column:1/-1;width:100%;min-width:0;height:22px;min-height:0;margin:0;padding:0;accent-color:var(--accent);cursor:ew-resize}
+#curvePeak {font-size:13px;padding:4px 8px;min-height:30px;color:var(--accent)}
+#curvePeak:disabled {opacity:1;background:transparent;box-shadow:none;border-color:transparent;color:#675d50;cursor:default}
+#curvePeak[hidden] {display:none}
+@media(min-width:961px){
+ .grid:has(#curve) #points {height:310px}
+}
+@media(max-width:600px){
+ .curve-tools {margin-inline:12px;gap:6px}
+ #curveDetail {font-size:13px;gap:2px 8px}
+ #curveDetail b {width:100%}
+ #curvePeak {font-size:12px;padding:4px}
+}
