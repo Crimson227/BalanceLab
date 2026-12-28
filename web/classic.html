@@ -2769,6 +2769,15 @@ body.connected-active #connected.cf-connected:not(.cf-active) {margin-top:36px}
  #connected #cgResults .cg-interval {animation:cg-veil .22s ease-out}
  #connected #cgBreakdown .cg-time-share {transform-origin:left;animation:cg-rule .24s ease-out}
 }
+#connected .cg-computing #cgActionState:before {
+ content:"";display:inline-block;width:18px;height:12px;margin-right:10px;vertical-align:-1px;
+ background:repeating-linear-gradient(90deg,var(--accent) 0 4px,transparent 4px 6px);
+ transform:skewX(-26.565deg);
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes cg-compute {to{background-position:6px 0}}
+ #connected .cg-computing #cgActionState:before {animation:cg-compute .8s linear infinite}
+}
 </style><script src="/feedback.js"></script>
 </head><body class="growth-page connected-active"><a class="skip-link" href="#workspace">跳到主要内容</a><div class="app-shell"><aside class="sidebar" aria-label="工作台导航"><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 28h30M6 22l8-8 7 4 9-13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M5 22h3m20-17h4v4" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span class="brand-copy"><strong>数值工坊</strong><span>让每次改动有据可查</span></span></a><div class="tool-switch" aria-label="选择工具"></div><nav class="section-nav" aria-label="本页导航"><a href="#start"><span class="nav-index">01</span>推荐与对照</a><a href="#adjustments"><span class="nav-index">02</span>修改设置</a><a href="#results"><span class="nav-index">04</span>本次结果</a><a href="#diagnosis"><span class="nav-index">05</span>卡点与记录</a><a href="#storage"><span class="nav-index">06</span>保存与反馈</a><a href="#attributeFinder"><span class="nav-index">03</span>属性填哪里</a></nav><div class="sidebar-bottom"><span class="local-mark" aria-hidden="true"></span>计算在浏览器完成 · 设置可导出</div></aside><main class="workspace" id="workspace" tabindex="-1">
 <header class="workspace-header"><div><h1>让战斗、升级<br>和过关一起算。</h1><p>同一份游戏数据，查看实际过程，再比较改法。</p></div><figure class="editorial-preview"><svg viewBox="0 0 340 290" width="340" height="290" role="img" aria-label="遗迹守卫五通道示例编号42的实际回访进度"><rect x="38" y="166" width="66" height="84" rx="3" fill="var(--ink,#181a1f)"/><text x="71" y="152" fill="var(--ink,#181a1f)" text-anchor="middle" font-size="22" font-weight="600">24</text><text x="71" y="277" fill="var(--muted,#6f7580)" text-anchor="middle" font-size="13">第1次回访</text><rect x="134" y="78.5" width="66" height="171.5" rx="3" fill="var(--ink,#181a1f)"/><text x="167" y="64.5" fill="var(--ink,#181a1f)" text-anchor="middle" font-size="22" font-weight="600">49</text><text x="167" y="277" fill="var(--muted,#6f7580)" text-anchor="middle" font-size="13">第2次回访</text><rect x="230" y="40" width="66" height="210" rx="3" fill="var(--accent,#b83b2a)"/><text x="263" y="26" fill="var(--ink,#181a1f)" text-anchor="middle" font-size="22" font-weight="600">60</text><text x="263" y="277" fill="var(--muted,#6f7580)" text-anchor="middle" font-size="13">第3次回访</text></svg><figcaption>《遗迹守卫》v2（编号 42）· 0 / 5 / 12 小时回访累计通关</figcaption></figure></header>
@@ -10447,7 +10456,7 @@ const ConnectedCharts=(()=>{
  svg+=`<text x="${left}" y="14">${esc(yLabel)}</text><text x="${left+(W-left-right)/2}" y="${H-3}" text-anchor="middle">${esc(xLabel)}（${unitLabel}）</text>`;
  series.forEach((s,si)=>{const points=displayPoints(s.points),color=s.color||colors[si%4];let path='';points.forEach((p,i)=>{path+=i?(step?'H'+x(p.time)+'V'+y(p.value):'L'+x(p.time)+','+y(p.value)):'M'+x(p.time)+','+y(p.value);});svg+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="2.2"${s.dash?' stroke-dasharray="6 4"':''}/>`;for(const p of points)if(p.kind)svg+=`<circle cx="${x(p.time)}" cy="${y(p.value)}" r="3.4" fill="${p.kind==='purchase'?'var(--surface,#fdfcfa)':color}" stroke="${color}"><title>${esc(s.name+' '+p.label+' '+fmt(n(p.time))+'秒 '+fmt(n(p.value)))}</title></circle>`;});svg+='</svg>';
  svg=svg.replace('</svg>',`<circle id="${id}-selected" r="4.5" fill="var(--surface,#fdfcfa)" stroke="var(--ink,#181a1f)" stroke-width="2"/></svg>`);
- el.innerHTML=`<h4>${esc(title)}</h4><div class="cg-chart-legend">${series.map((s,i)=>`<span class="${s.dash?'cg-dashed':'cg-solid'}" style="--series-color:${s.color||colors[i%4]}">${esc(s.name)}${s.dash?'（虚线）':''}</span>`).join('')}${shaded?'<span class="cg-band-key">本次记录最长停留</span>':''}</div>${svg}${series.some(s=>s.points.length>displayLimit)?'<p>图线保留各区段的起止点和最高、最低点。滑块可查看全部实际记录。</p>':''}<label>查看实际记录点<input type="range" id="${id}-point" min="0" max="${all.length-1}" value="0" step="1"></label><output id="${id}-value" aria-live="polite"></output>`;states.set(id,{el,all,series,onPoint,x,y,options:{title,yLabel,step,onPoint,xLabel}});const slider=document.getElementById(id+'-point');
+ el.innerHTML=`<h4>${esc(title)}</h4><div class="cg-chart-legend">${series.map((s,i)=>`<span class="${s.dash?'cg-dashed':'cg-solid'}" style="--series-color:${s.color||colors[i%4]}">${esc(s.name)}${s.dash?'（虚线）':''}</span>`).join('')}${shaded?'<span class="cg-band-key">该记录最长停留</span>':''}</div>${svg}${series.some(s=>s.points.length>displayLimit)?'<p>图线保留各区段的起止点和最高、最低点。滑块可查看全部实际记录。</p>':''}<label>查看实际记录点<input type="range" id="${id}-point" min="0" max="${all.length-1}" value="0" step="1"></label><output id="${id}-value" aria-live="polite"></output>`;states.set(id,{el,all,series,onPoint,x,y,options:{title,yLabel,step,onPoint,xLabel}});const slider=document.getElementById(id+'-point');
  slider.oninput=e=>select(id,Number(e.target.value),true);
  if(id==='cgProgressChart'||id==='cgWalletChart'){
    const graph=el.querySelector('svg');
@@ -10465,7 +10474,7 @@ const ConnectedCharts=(()=>{
  select(id,0,false);}
  function select(id,index,notify=false){const s=states.get(id);if(!s)return;index=Math.max(0,Math.min(index,s.all.length-1));const p=s.all[index];s.index=index;document.getElementById(id+'-point').value=index;document.getElementById(id+'-value').textContent=s.series[p.series].name+'，'+fmt(n(p.time))+'秒，'+fmt(n(p.value))+'；'+p.label;document.getElementById(id+'-point').setAttribute('aria-valuetext',document.getElementById(id+'-value').textContent);
  const marker=document.getElementById(id+'-selected');marker.setAttribute('cx',s.x(p.time));marker.setAttribute('cy',s.y(p.value));if(notify&&s.onPoint){s.notifying=true;try{s.onPoint(p);}finally{s.notifying=false;}}}
- function progression(base,candidate){const curves=[base,candidate].filter(Boolean),pairs=curves.map(r=>ConnectedCore.chartData(r)),names=curves.map((r,i)=>candidate?(i?'修改后':'修改前'):'当前方案');render('cgProgressChart',pairs.map((p,i)=>({name:names[i],gap:curves[i].longestGap,points:p.progress.map(x=>({...x,label:x.label+(ConnectedCore.number(x.time)>=ConnectedCore.number(curves[i].longestGap.from)&&ConnectedCore.number(x.time)<=ConnectedCore.number(curves[i].longestGap.to)?'；本轮最长未推进段：'+ConnectedCore.progressGap(curves[i]).summary:'')}))})),{title:'关卡推进',yLabel:'已过关数',step:true});render('cgWalletChart',pairs.map((p,i)=>({name:names[i],gap:curves[i].longestGap,points:p.wallet})),{title:'钱包金币与升级购买',yLabel:'金币'});if(pairs.some(p=>p.wallet.some(x=>x.kind==='income_group'))){const note=document.createElement('p');note.textContent='到账次数较多，图中抽样显示部分到账点；每个保留点的金额、全部收入和购买时刻仍按完整节拍计算。';document.getElementById('cgWalletChart').append(note);}}
+ function progression(base,candidate){const curves=[base,candidate].filter(Boolean),pairs=curves.map(r=>ConnectedCore.chartData(r)),names=curves.map((r,i)=>candidate?(i?'修改后':'修改前'):'编号 '+r.seed);render('cgProgressChart',pairs.map((p,i)=>({name:names[i],gap:curves[i].longestGap,points:p.progress.map(x=>({...x,label:x.label+(ConnectedCore.number(x.time)>=ConnectedCore.number(curves[i].longestGap.from)&&ConnectedCore.number(x.time)<=ConnectedCore.number(curves[i].longestGap.to)?'；本轮最长未推进段：'+ConnectedCore.progressGap(curves[i]).summary:'')}))})),{title:'关卡推进',yLabel:'已过关数',step:true});render('cgWalletChart',pairs.map((p,i)=>({name:names[i],gap:curves[i].longestGap,points:p.wallet})),{title:'钱包金币与升级购买',yLabel:'金币'});if(pairs.some(p=>p.wallet.some(x=>x.kind==='income_group'))){const note=document.createElement('p');note.textContent='到账次数较多，图中抽样显示部分到账点；每个保留点的金额、全部收入和购买时刻仍按完整节拍计算。';document.getElementById('cgWalletChart').append(note);}}
  function health(replays){const series=[];replays.forEach(({data,name},idx)=>{const max=data.input.player.hp??data.input.player.maxHp,enemyMax=data.input.enemy.hp??data.input.enemy.maxHp;for(const[side,hp]of [[0,max],[1,enemyMax]])series.push({name:name+(side?'敌人':'角色'),color:colors[side],dash:idx>0,points:[{time:'0',value:hp,label:'开打前',step:0,source:idx,inspectable:false},...data.executed.steps.map((s,i)=>({time:s.time,value:s.after[side],label:'第'+(i+1)+'个时刻；'+(side?'敌人':'角色'),step:i,source:idx}))]});});render('cgHealthChart',series,{title:'这场战斗的实际生命变化',yLabel:'生命',xLabel:'战斗时间',step:true,onPoint:p=>{if(p.source)return;const e=document.getElementById('cgBattleStep');e.value=p.step;e.onchange?.();}});}
  function refresh(){for(const[id,s]of Array.from(states))if(s.el.clientWidth>0){render(id,s.series,s.options);select(id,s.index||0);}}
  if(typeof window!=='undefined'){
@@ -12760,7 +12769,7 @@ const FOLDER_WORKER="const ConnectedCore=load('./一体化核心.cjs');\n/*! js-
       const cards=[
         ['推进进度',completed?.[1] || partial?.[1] || '已运行'],
         [stop?'停留关卡':'最慢通关',stop?.[1] || slowest?.[1] || '—'],
-        ['最长未推进',gap[1]],
+        ['最长未推进 · 全部记录',gap[1]],
         ['失败 / 购买'+(record?' · 编号 '+record.seed:''),record?record.failures+' 场 / '+record.purchases+' 笔':'—']
       ];
       kpis.hidden=false;
@@ -12838,6 +12847,7 @@ const FOLDER_WORKER="const ConnectedCore=load('./一体化核心.cjs');\n/*! js-
       const inIntake = document.getElementById('cgTableIntake')?.hidden === false;
       const dockVisible = inIntake || inData || isBusy || isPreview || isDirty;
       bar.classList.toggle('cg-dock-hidden', !dockVisible);
+      bar.classList.toggle('cg-computing',isBusy);
 
       // Sync inline header button labels with real primary state, and hide duplicates when bottom dock is active
       if (solPrimary()) {

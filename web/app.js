@@ -95,10 +95,20 @@ async function get(path) {
   if (!res.ok) throw Error(res.statusText);
   return res.json();
 }
-function notice(msg) {
+function notice(msg, task) {
   el('notice').textContent = msg;
   el('notice').hidden = false;
   clearTimeout(notice.timer);
+  if (task) {
+    const meter=document.createElement('progress');
+    meter.setAttribute('aria-label','计算进度');
+    if(task.total>0 && Number.isFinite(task.done)){
+      meter.max=task.total;
+      meter.value=task.done;
+    }
+    el('notice').append(meter);
+    return;
+  }
   notice.timer = setTimeout(() => (el('notice').hidden = true), 4500);
 }
 window.onunhandledrejection = (e) => notice(e.reason.message);
@@ -913,7 +923,7 @@ async function submit(config, complete = load) {
       ' ' +
       data.key.slice(0, 4),
   );
-  notice('正在计算 ' + title);
+  notice('正在计算 ' + title, {});
   const poll = async () => {
     const task = (await refresh())[data.key];
     if (task.status === 'failed') {
@@ -937,7 +947,7 @@ async function submit(config, complete = load) {
 
       return;
     }
-    notice('计算中 ' + task.done + ' / ' + task.total);
+    notice('计算中 · ' + task.done + ' / ' + task.total, task);
     await new Promise((resolve) => setTimeout(resolve, 600));
     return poll();
   };
@@ -950,7 +960,8 @@ el('tasks').onclick = async () => {
     '<p>本地实验完成后自动保存，可从顶部切换</p>' +
       table(
         ['实验', '状态', '进度'],
-        Object.entries(tasks).map(([k, t]) => [k, t.status, t.total ? t.done + ' / ' + t.total : '已归档']),
+        Object.entries(tasks).map(([k, t]) => [k, ({running:'计算中',complete:'已完成',failed:'失败'})[t.status] || '等待中',
+          t.total ? t.done + ' / ' + t.total : t.status==='complete' ? '已归档' : '—']),
       ) +
       '<button id="reload">刷新记录</button>',
   );

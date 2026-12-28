@@ -791,3 +791,10 @@ dialog:has(.report-empty) {width:min(480px,94vw)}
  #curveDetail b {width:100%}
  #curvePeak {font-size:12px;padding:4px}
 }
+#notice {max-width:min(420px,calc(100vw - 48px));overflow-wrap:anywhere}
+#notice progress {display:block;width:100%;min-width:min(200px,55vw);height:4px;margin-top:10px;accent-color:#ef876e;border:0}
+#notice progress::-webkit-progress-bar {background:#59554d}
+#notice progress::-webkit-progress-value {background:#ef876e}
+@media(prefers-reduced-motion:no-preference){
+ #notice progress::-webkit-progress-value {transition:width .25s ease-out}
+}
