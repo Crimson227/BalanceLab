@@ -66,9 +66,14 @@ const { chromium } = require('playwright-core'),
     await press('#cgExample');
     await press('#cgRun');
     await studio.locator('#cgWalletChart svg').waitFor();
+    await studio.locator('#cgProgressChart .cg-interval').waitFor();
     await capture('results');
+    await studio.locator('#cgProgressChart svg').click();
+    assert(Number(await studio.locator('#cgProgressChart-point').inputValue())>0);
+    await studio.locator('#cgProgressChart-point').press('Home');
     await press('#cgResultsTab');
     await studio.locator('#cgBreakdown .cg-time-key span').first().waitFor();
+    assert.match(await studio.locator('.cg-time-key small').first().innerText(),/99[.]5%/);
     await capture('repair');
     await press('#cgDataTab');
     await press('#cgDensity');
@@ -170,6 +175,21 @@ const { chromium } = require('playwright-core'),
     await frameClick('#labNative');
     await p.waitForSelector('#points svg');
     await shot('overview');
+    const scrub=p.locator('#curveIndex');
+    const peak=await scrub.inputValue();
+    await scrub.press('Home');
+    await scrub.press('ArrowRight');
+    assert.match(await p.locator('#curveDetail').innerText(),/第 2 关/);
+    await scrub.press('End');
+    if(await scrub.inputValue()===peak) await scrub.press('Home');
+    await click('#curvePeak');
+    assert.equal(await scrub.inputValue(),peak);
+    for(const width of [1024,768,390,320]){
+      await p.setViewportSize({width,height:844});
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
+        document.querySelector('.curve-tools').scrollWidth<=document.querySelector('.curve-tools').clientWidth+1));
+    }
+    await p.setViewportSize({width:1440,height:960});
     await p.selectOption('#field', 'wallet');
     await p.selectOption('#field', 'rank');
     for (const [i, sel] of [
