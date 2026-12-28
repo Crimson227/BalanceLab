@@ -92,6 +92,20 @@ const { chromium } = require('playwright-core'),
     await press('#cgCalculateSample');
     await studio.locator('#cgSampleOutput .bl-sheet svg').waitFor();
     await capture('editor');
+    // Exercise populated layouts with disposable, long names.
+    await press('#cgHome');
+    const project=studio.locator('#cgProjectList article').first();
+    await project.waitFor();
+    await project.evaluate(row=>{
+      const list=row.parentElement;
+      row.querySelector('h4').textContent='试算项目-'+ 'longfilename'.repeat(12);
+      row.querySelector('p').textContent='模型-'+ 'x'.repeat(100)+'.xlsx';
+      for(let i=0;i<3;i++)list.append(row.cloneNode(true));
+    });
+    for (const width of [320,390,768,1024,1440]) {
+      await sample.setViewportSize({width,height:800});
+      assert(await project.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'project overflow at '+width);
+    }
     await sample.close();
     // Exercise the real worker and polling loop with an isolated origin-private folder.
     await editor.locator('#cgFolderHome').evaluate(async (button) => {
@@ -208,6 +222,15 @@ const { chromium } = require('playwright-core'),
     await p.setViewportSize({width:1440,height:960});
     await p.selectOption('#field', 'wallet');
     await p.selectOption('#field', 'rank');
+    await p.evaluate(()=>{
+      const input={curve:[{stage:1,seconds:1e12},{stage:2,seconds:1e-9}]};
+      line('curve','seconds',input,input);
+    });
+    assert.match(await p.locator('#curveDetail').innerText(),/无变化/);
+    await p.evaluate(()=>line('curve','seconds',{curve:[]},{curve:[]}));
+    assert(await p.locator('#curveIndex').isHidden());
+    assert.match(await p.locator('#curve').innerText(),/缺少/);
+    await p.selectOption('#field','seconds');
     for (const [i, sel] of [
       '#replay',
       '#sensitivity svg',
