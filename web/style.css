@@ -798,3 +798,18 @@ dialog:has(.report-empty) {width:min(480px,94vw)}
 @media(prefers-reduced-motion:no-preference){
  #notice progress::-webkit-progress-value {transition:width .25s ease-out}
 }
+
+.curve-tools[hidden] {display:none}
+#curve:not(:has(svg)) {display:grid;place-items:center;padding:16px;color:#625d54}
+#trialPicker {max-width:100%;font-variant-numeric:tabular-nums}
+#view .panel .row:has(#trialPicker) {flex-wrap:wrap;gap:10px}
+#view .panel .row:has(#trialPicker) > div {min-width:0;overflow-wrap:anywhere}
+#view .panel:has(#trialPicker) td:first-child {white-space:normal;overflow-wrap:anywhere}
+#view tr.selected td:first-child {box-shadow:inset 3px 0 var(--accent)}
+#view .stat {min-width:0;overflow-wrap:anywhere}
+#view :is(input,button,select):focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:520px){
+ #view .stat b {font-size:clamp(18px,5vw,24px)}
+ #view .curve-tools {grid-template-columns:minmax(0,1fr) auto}
+ #view .panel .row:has(#trialPicker) {align-items:start}
+}

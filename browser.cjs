@@ -67,7 +67,13 @@ const { chromium } = require('playwright-core'),
     await press('#cgRun');
     await studio.locator('#cgWalletChart svg').waitFor();
     await studio.locator('#cgProgressChart .cg-interval').waitFor();
+    const record=studio.locator('#cgRunSelect');
+    assert.match(await record.locator('option:checked').innerText(),/编号43/);
     await capture('results');
+    await record.selectOption({index:0});
+    await press('#cgWorstRecord');
+    assert.match(await record.locator('option:checked').innerText(),/编号43/);
+    assert(await studio.locator('#cgWorstRecord').isHidden());
     await studio.locator('#cgProgressChart svg').click();
     assert(Number(await studio.locator('#cgProgressChart-point').inputValue())>0);
     await studio.locator('#cgProgressChart-point').press('Home');
@@ -75,6 +81,12 @@ const { chromium } = require('playwright-core'),
     await studio.locator('#cgBreakdown .cg-time-key span').first().waitFor();
     assert.match(await studio.locator('.cg-time-key small').first().innerText(),/99[.]5%/);
     await capture('repair');
+    assert.equal(await studio.locator('.cg-gap-window b').count(),2);
+    for(const width of [320,390,768,1024]){
+      await sample.setViewportSize({width,height:800});
+      assert(await studio.locator('#cgSolutionOverview').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    }
+    await sample.setViewportSize({width:1440,height:960});
     await press('#cgDataTab');
     await press('#cgDensity');
     await press('#cgCalculateSample');
@@ -175,6 +187,10 @@ const { chromium } = require('playwright-core'),
     await frameClick('#labNative');
     await p.waitForSelector('#points svg');
     await shot('overview');
+    const detail=await p.locator('#curveDetail').innerText();
+    assert.match(detail,/第 28 关/);
+    const [before,after,diff]=detail.match(/-?\d+\.\d+/g).map(Number);
+    assert(Math.abs(after-before-diff)<1e-9);
     const scrub=p.locator('#curveIndex');
     const peak=await scrub.inputValue();
     await scrub.press('Home');
@@ -202,7 +218,18 @@ const { chromium } = require('playwright-core'),
       await click('nav button:nth-child(' + (i + 2) + ')');
       await p.waitForSelector('nav button:nth-child(' + (i + 2) + ').active');
       await p.waitForSelector(sel);
-      if (i === 0) await shot('frontier');
+      if (i === 0) {
+        await shot('frontier');
+        assert.match(await p.locator('.panel:has(#trialPicker)').innerText(),/第 28 关敌人生命/);
+        const picker=p.locator('#trialPicker');
+        const original=await picker.inputValue();
+        await picker.selectOption({index:0});
+        assert.equal(await p.locator('tr.selected').getAttribute('data-id'),await picker.inputValue());
+        await picker.selectOption(original);
+        await p.setViewportSize({width:320,height:800});
+        assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+        await p.setViewportSize({width:1440,height:960});
+      }
       if (i === 1) {
         await p.selectOption('#metric', 'rank');
         await p.selectOption('#globalKey', 'wallet');

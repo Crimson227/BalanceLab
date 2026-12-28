@@ -48,7 +48,11 @@ const tabs = ['实验概览', '帕累托前沿', '参数敏感性', '问题诊�
 const games = { snake: '深渊游蛇', meridian: '子午线 · 星海重制版', workshop: '经典工坊' };
 const fmt = (x) =>
     Number(x.toFixed(Math.abs(x) < 0.01 ? 5 : 3)).toLocaleString('en-US', { maximumFractionDigits: 5 }),
-  label = (k) => (Object.hasOwn(labels, k) ? labels[k] : k);
+  label = (k) => {
+    const match=/^(hp|idle|reward)([0-9]+)$/.exec(k);
+    if(match && C?.game==='meridian') return '第 '+match[2]+' 关'+(match[1]==='hp'?'敌人生命':labels[match[1]]);
+    return Object.hasOwn(labels,k)?labels[k]:k;
+  };
 const panel = (title, sub, body, right = '') =>
   '<section class="panel"><div class="pad row"><div><h2>' +
   title +
@@ -160,6 +164,14 @@ function line(id, key, a, b) {
     charts = charts.filter((x) => x !== old);
     old.dispose();
   }
+  const tools=el('curveDetail').parentElement;
+  tools.hidden=!a.curve.length || a.curve.length!==b.curve.length ||
+    a.curve.some((r,i)=>r.stage!==b.curve[i].stage||!Number.isFinite(r[key])||!Number.isFinite(b.curve[i][key]));
+  el(id).textContent='';
+  if(tools.hidden){
+    el(id).textContent='缺少可逐点对照的记录，请切换指标或检查试算范围。';
+    return;
+  }
   const values = a.curve.map((r,i) => ({
     stage:r.stage, before:r[key], after:b.curve[i][key], delta:b.curve[i][key]-r[key]
   }));
@@ -171,14 +183,26 @@ function line(id, key, a, b) {
   slider.max = values.length-1;
   slider.disabled = values.length<2;
   const reset = el('curvePeak');
-  const number = n => n && Math.abs(n)<0.00001 ? n.toExponential(2) : fmt(n);
+  // Keep all three displayed figures consistent, using extra decimals only when needed.
+  function comparison(v) {
+    for(let places=3;places<=8;places++){
+      const scale=10**places;
+      const [x,y,d]=[v.before,v.after,v.delta].map(n=>Math.round(n*scale));
+      if([x,y,d].every(Number.isSafeInteger) && y-x===d && (d!==0||v.delta===0)){
+        const display=n=>(n/scale||0).toLocaleString('en-US',{maximumFractionDigits:places});
+        return [display(x),display(y),display(d)];
+      }
+    }
+    return [v.before,v.after,v.delta].map(n=>n===0?'0':n.toExponential(5));
+  }
   function inspect(i) {
     const v=values[i];
     if (!v) return;
     slider.value=i;
     const title = snake ? '第 '+v.stage+' 次遭遇' : '第 '+v.stage+' 关';
-    const change = v.delta ? (v.delta>0?'+':'')+number(v.delta)+unit : '无变化';
-    const pair = number(v.before)+' → '+number(v.after)+unit;
+    const [before,after,difference]=comparison(v);
+    const change = v.delta ? (v.delta>0?'+':'')+difference+unit : '无变化';
+    const pair = before+' → '+after+unit;
     readout.children[0].textContent=title;
     readout.children[1].textContent=pair;
     readout.children[2].textContent=change;
@@ -197,9 +221,9 @@ function line(id, key, a, b) {
     },
     yAxis:{...axis,scale:snake,splitNumber:4},
     series:[a,b].map((t,i)=>({
-      type:'line',name:i?'优化后':'原始',symbol:'circle',symbolSize:5,
+      type:'line',name:i?'优化后':'原始',symbol:i?'circle':'diamond',itemStyle:i?{}:{color:'transparent',borderWidth:1.3,borderColor:'#332e28'},symbolSize:i?5:8,z:i?3:4,
       showSymbol:values.length<=50,
-      lineStyle:{width:i?2.4:1.7,type:i?'solid':'dashed'},
+      lineStyle:{color:i?'#b83324':'#332e28',width:i?2.6:1.45,type:i?'solid':[5,5]},
       areaStyle:i?{color:new echarts.graphic.LinearGradient(0,0,0,1,[
         {offset:0,color:'rgba(184,51,36,.15)'},{offset:1,color:'rgba(184,51,36,.01)'}
       ])}:undefined,
@@ -258,6 +282,7 @@ function scatter(id) {
     })),
   });
   ch.on('click', (p) => {
+    if(p.componentType!=='series'||!Array.isArray(p.data))return;
     selected = p.data[2];
     switchTo(1);
   });
@@ -365,11 +390,14 @@ function frontier() {
         ['变量', '基准', '候选倍率'],
         Object.entries(t.params).map(([k, v]) => [label(k), 1, v.toFixed(5)]),
       ) + '<div class="pad"><button id="replay" class="primary">固定参数复验</button></div>',
+      '<select id="trialPicker" aria-label="按编号选择方案">'+
+        R.trials.filter(x=>!x.failed).map(x=>'<option value="'+x.id+'"'+(x.id===selected?' selected':'')+'>#'+x.id+
+          (R.front.includes(x.id)?' · 前沿':x.valid?' · 可行':' · 未达标')+'</option>').join('')+'</select>',
     ) +
     '</div>' +
     panel(
       '全部试验',
-      '点击编号切换方案 · 不可行试验仅列入表格',
+      '点击编号查看参数 · 散点密集时可用上方编号菜单精确选择',
       table(
         ['编号', '状态', ...keys.map(label), '综合距离'],
         ids.map((i) => {
@@ -386,12 +414,19 @@ function frontier() {
       ),
     );
   scatter('points');
+  el('trialPicker').onchange=e=>{
+    selected=Number(e.target.value);
+    render();
+    el('trialPicker').focus({preventScroll:true});
+  };
   document.querySelectorAll('[data-id]').forEach(
     (row) =>
       (row.onclick = () => {
         if (R.trials[+row.dataset.id].failed) return;
         selected = +row.dataset.id;
         render();
+        el('trialPicker').focus();
+        el('trialPicker').closest('.panel').scrollIntoView({block:'nearest'});
       }),
   );
   el('replay').disabled = !t.valid;
