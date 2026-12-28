@@ -2,18 +2,18 @@
 
 **给游戏数值策划和独立开发者的本地模拟工具。** 从一场战斗开始核对伤害，再跑完整条升级路线，看玩家在哪一关停下来、时间花在了哪里，以及一组改动会影响哪些关卡。
 
-[下载 1.5.0](https://github.com/Crimson227/BalanceLab/releases/tag/v1.5.0) · [桌面版说明](desktop/README.md) · [本地运行](docs/OPERATIONS.md) · [实验报告](docs/REPORT.md) · [系统架构](docs/ENGINEERING.md) · [自动化测试](https://github.com/Crimson227/BalanceLab/actions)
+[下载 1.6.0](https://github.com/Crimson227/BalanceLab/releases/tag/v1.6.0) · [桌面版说明](desktop/README.md) · [本地运行](docs/OPERATIONS.md) · [实验报告](docs/REPORT.md) · [系统架构](docs/ENGINEERING.md) · [自动化测试](https://github.com/Crimson227/BalanceLab/actions)
 
 ![数值工坊首页，可检测游戏目录、导入文件、单场验算或新建完整配置](docs/home.png)
 
 ## 下载与运行
 
-| 平台 | 1.5.0 下载 | 启动方式 |
+| 平台 | 1.6.0 下载 | 启动方式 |
 | --- | --- | --- |
-| Mac · Apple 芯片 | [BalanceLab-Mac-arm64.zip](https://github.com/Crimson227/BalanceLab/releases/download/v1.5.0/BalanceLab-Mac-arm64.zip) | 解压，将 BalanceLab 拖入「应用程序」后打开 |
-| Windows · x64 | [BalanceLab-Windows-x64.zip](https://github.com/Crimson227/BalanceLab/releases/download/v1.5.0/BalanceLab-Windows-x64.zip) | 完整解压，双击文件夹中的 `BalanceLab.exe` |
+| Mac · Apple 芯片 | [BalanceLab-Mac-arm64.zip](https://github.com/Crimson227/BalanceLab/releases/download/v1.6.0/BalanceLab-Mac-arm64.zip) | 解压，将 BalanceLab 拖入「应用程序」后打开 |
+| Windows · x64 | [BalanceLab-Windows-x64.zip](https://github.com/Crimson227/BalanceLab/releases/download/v1.6.0/BalanceLab-Windows-x64.zip) | 完整解压，双击文件夹中的 `BalanceLab.exe` |
 
-两版都带有运行环境。Mac 版采用本地临时签名，未经 Apple 公证。Windows 版未签名，首次启动可能出现系统提示。[校验下载文件](https://github.com/Crimson227/BalanceLab/releases/download/v1.5.0/SHA256SUMS.txt)
+两版都带有运行环境。Mac 版采用本地临时签名，未经 Apple 公证。Windows 版未签名，首次启动可能出现系统提示。[校验下载文件](https://github.com/Crimson227/BalanceLab/releases/download/v1.6.0/SHA256SUMS.txt)
 
 项目自动保存在本机。桌面版和浏览器版分别保存项目，跨设备使用时可在「文件 / 更多」中导出项目 JSON。这里也可以试听启动音或关闭界面音效。
 
@@ -29,13 +29,13 @@
 
 ### 02　看清玩家为什么停下来
 
-「整体检查」会列出通关进度、最慢通关时间、最长未推进时间和所选记录的失败与购买次数。示例中最长的一段停留发生在第 51 关前，展开时间明细可以看到离线、攒钱和战斗分别用了多久。
+「整体检查」会列出通关进度、最慢通关时间、最长未推进时间和所选记录的失败与购买次数。所有记录中，最长的一段停留发生在编号 43 的第 51 关前。下方两张曲线的浅红色区间标记当前所选记录的最长停留。点击曲线附近可定位到最近的记录点，再用方向键逐点查看。
 
 ![整体检查结果和关卡推进、金币收支两张曲线](docs/results.png)
 
 ### 03　决定要改什么
 
-这段停留一共 **6 小时 57 分 13 秒**，其中 **6 小时 55 分**是计划离线。想缩短等待，先看回访安排。单独提高攻击力能节省的战斗时间很有限。
+这段停留一共 **6 小时 57 分 13 秒**，其中 **6 小时 55 分**是计划离线，约占 99.5%。想缩短等待，先看回访安排。单独提高攻击力能节省的战斗时间很有限。
 
 在「解决方案」里展开「限制修改范围」，锁定不希望改动的参数，再查找方案。想保留原配置时，可另存为调参副本。
 
@@ -67,7 +67,11 @@
 
 以上结果来自特定游戏版本下的自动模拟。实验没有使用真实玩家数据，无法据此判断玩家留存率的变化。
 
-在首页打开「示例与实验 → 子午线 · 查看 40 关调参实验」，选择「帕累托前沿」中的一个可行方案，点击「固定参数复验」即可重新模拟。[查看实验概览](docs/overview.png)
+在首页打开「示例与实验 → 子午线 · 查看 40 关调参实验」。在「实验概览」里，曲线默认定位到当前指标变化幅度最大的关卡。拖动滑块或按左右方向键，对照原始值、优化后数值和差值。这里显示的是搜索阶段的结果，和上表的新种子复验分开统计。
+
+![子午线单关耗时对照，定位至变化幅度最大的第 28 关](docs/overview.png)
+
+在「帕累托前沿」选择一个可行方案，点击「固定参数复验」即可重新模拟。
 
 ![子午线实验中不同调参方案的目标取舍](docs/frontier.png)
 
