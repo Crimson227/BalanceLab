@@ -45,7 +45,7 @@ const { chromium } = require('playwright-core'),
     await p.setViewportSize({width:1440,height:960});
     await shot('home');
     await frameClick('#manualOpen');
-    await shot('guide');
+    await shot('manual');
     await click('#manual .primary');
     await click('#expand');
     await p.selectOption('#trialPicker', '107');

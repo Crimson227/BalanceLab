@@ -47,7 +47,7 @@
 
 ![冰霜试炼深度分析，复测结果与参数变化并排显示](docs/compare.png)
 
-[设置调优范围](docs/guide.png) · [查看候选方案](docs/solutions.png) · [批量仿真](docs/batch.png) · [目录检测](docs/folder.png) · [手机布局](docs/mobile-home.png) · [复验配置](configs/icejoint.json) · [配对结果](runs/icejoint.json)
+[使用指南](docs/manual.png) · [设置调优范围](docs/guide.png) · [查看候选方案](docs/solutions.png) · [批量仿真](docs/batch.png) · [目录检测](docs/folder.png) · [手机布局](docs/mobile-home.png) · [复验配置](configs/icejoint.json) · [配对结果](runs/icejoint.json)
 
 ## 《子午线》调参实验：整体快了，第 22 关却慢了
 
