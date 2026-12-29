@@ -44,7 +44,7 @@ const { chromium } = require('playwright-core'),
     }
     await p.setViewportSize({width:1440,height:960});
     await shot('home');
-        async function inspect(pg, name, frame=true, anchor='', widths=[1280,780,390,320]){
+    async function inspect(pg, name, frame=true, anchor='', widths=[1280,780,390,320]){
       const original=pg.viewportSize(), doc=frame?pg.frameLocator('#studio'):pg;
       for (const width of widths) {
         await pg.setViewportSize({width,height:width===780?590:860});
@@ -199,7 +199,7 @@ const { chromium } = require('playwright-core'),
       if(await studio.locator(sel).isVisible()){
         await press(sel);await inspect(sample,id);
         await studio.locator('#cgData details:visible').evaluateAll(ds=>ds.forEach(d=>d.open=true));
-        await inspect(sample,id+'More',true,'#cgData details[open]:visible'.replace(':visible',':visible'),[1280,390]).catch(e=>console.log('LAYOUT no details',id));
+        await inspect(sample,id+'More',true,'#cgData details[open]:visible',[1280,390]);
       }
     }
     await press('#cgDensity');
@@ -228,9 +228,45 @@ const { chromium } = require('playwright-core'),
     const ed=intake.frameLocator('#studio');
     await ed.locator('#manualOpen').waitFor();
     await ed.locator('#cgImport').setInputFiles({name:'stats.csv',mimeType:'text/csv',buffer:Buffer.from('name,hp,atk\nHero,100,12\nEnemy,40,5')});
-    await ed.locator('#cgTableIntake').waitFor({timeout:5000}).catch(()=>console.log('LAYOUT intake unavailable'));
+    await ed.locator('#cgTableIntake').waitFor({timeout:5000});
     await inspect(intake,'import');
+    await inspect(intake,'importEnd',true,'#cgApplyTable');
     await intake.close();
+    // A separate project keeps actual repair searches from changing the editor fixture.
+    const repairPage=await browser.newPage({reducedMotion:'reduce',viewport:{width:1366,height:860}});
+    repairPage.setDefaultTimeout(10000);
+    repairPage.on('pageerror',e=>errors.push(e.message));
+    await repairPage.goto('http://127.0.0.1:8765/');
+    const repairFrame=repairPage.frameLocator('#studio'), control=id=>repairFrame.locator('#'+id);
+    await control('manualOpen').waitFor();
+    await control('cgExample').click();
+    await inspect(repairPage,'preflight');
+    await control('cgRun').click();
+    await repairFrame.locator('#cgWalletChart svg').waitFor();
+    await control('cgResultsTab').click();
+    await control('labReport').click();
+    await repairPage.locator('#toTune').waitFor();
+    {
+      await inspect(repairPage,'emptyReport',false);
+      await repairPage.locator('#close').click();
+    }
+    await control('labRepair').click();
+    await repairFrame.locator('#cgSearchSettings>summary').click();
+    await control('cgSearchRuns').fill('25');
+    await control('cgRerunSearch').click();
+    await control('cgSearchProgress').waitFor({state:'hidden',timeout:40000});
+    await control('cgSearchSettings').evaluate(e=>e.open=false);
+    await inspect(repairPage,'searched',true,'#cgSearchState');
+    await repairFrame.locator('.cg-search-audit').evaluate(e=>e.open=true);
+    await inspect(repairPage,'history',true,'#cgSearchAudit');
+    await repairFrame.locator('.cg-stability-drawer').evaluate(e=>e.open=true);
+    if(await control('cgRunStability').isEnabled()){
+      await control('cgRunStability').click();
+      await control('cgStabilityProgress').waitFor({state:'hidden',timeout:40000});
+      await inspect(repairPage,'stabilityResult',true,'#cgStabilityOutput');
+    }
+    await repairPage.close();
+
     // Exercise the real worker and polling loop with an isolated origin-private folder.
     await editor.locator('#cgFolderHome').evaluate(async (button) => {
       const win = button.ownerDocument.defaultView;
@@ -282,7 +318,7 @@ const { chromium } = require('playwright-core'),
     assert.match(await editor.locator('#labOutput').innerText(), /组合后快了 1 秒/);
     await shot('solutions');
     await inspect(p,'solutions',true);
-    await inspect(p,'solutionsEnd',true,'#labDetail');
+
     await p.setViewportSize({ width: 390, height: 844 });
     await shot('mobile-solutions');
     assert(await editor.locator('#labModes').evaluate((e) => e.getBoundingClientRect().top >= 0));
@@ -292,6 +328,7 @@ const { chromium } = require('playwright-core'),
         .evaluate((e) => e.scrollWidth <= e.ownerDocument.documentElement.clientWidth),
     );
     await p.setViewportSize({ width: 1440, height: 960 });
+    await inspect(p,'solutionsEnd',true,'#labDetail');
     await frameClick('#labDetail');
     await p.waitForSelector('#summary h2');
     assert.match(await p.innerText('#summary'), /5 秒变为 4 秒/);
