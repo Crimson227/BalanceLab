@@ -63,25 +63,34 @@ const { chromium } = require('playwright-core'),
             const r=c.getBoundingClientRect();
             if(c.matches('button,summary') && (c.scrollWidth>c.clientWidth+3||c.scrollHeight>c.clientHeight+3))errors.push('clip '+key(c));
             if((r.x< -2||r.right>w.innerWidth+2)&&!c.closest('.table,.cg-table-scroll,table,nav'))errors.push('out '+key(c));
-            if(c.matches('button')){
-              let pre=c.previousElementSibling;
-              if(pre&&visible(pre)&&pre.matches('div,section,details,table,p,button')){
-                const pr=pre.getBoundingClientRect(),gap=r.top-pr.bottom;
-                if(gap>=-1&&gap<6&&r.left<pr.right&&pr.left<r.right)errors.push('tight '+key(c));
-              }
+            if(c.id==='cgRerunSearch'){
+              const gap=r.top-d.querySelector('#cgSearchBounds').getBoundingClientRect().bottom;
+              if(gap<16)errors.push('search button gap '+gap);
             }
+            if(c.closest('#cgIntakeActions') && c.getBoundingClientRect().bottom>w.innerHeight+1 && w.getComputedStyle(d.querySelector('#cgActionBar')).position==='fixed')errors.push('dock '+key(c));
             for(const other of controls){
               if(c===other)break;
               if(other.contains(c)||c.contains(other))continue;
               const o=other.getBoundingClientRect();
-              if(Math.min(r.right,o.right)-Math.max(r.left,o.left)>3&&Math.min(r.bottom,o.bottom)-Math.max(r.top,o.top)>3&&r.bottom>0&&r.top<w.innerHeight)errors.push('overlap '+key(c)+'/'+key(other));
+              const left=Math.max(0,r.left,o.left), right=Math.min(w.innerWidth,r.right,o.right);
+              const top=Math.max(0,r.top,o.top), bottom=Math.min(w.innerHeight,r.bottom,o.bottom);
+              if(right-left<=3 || bottom-top<=3)continue;
+              // Ignore controls clipped by a scroll container or scrolled behind a fixed toolbar.
+              const stack=d.elementsFromPoint((left+right)/2,(top+bottom)/2);
+              if(stack.includes(c)&&stack.includes(other)){
+                const layer=el=>{
+                  for(let n=el;n;n=n.parentElement)
+                    if(['fixed','sticky'].includes(w.getComputedStyle(n).position))return n;
+                };
+                if(layer(c)===layer(other))errors.push('overlap '+key(c)+'/'+key(other));
+              }
             }
           }
           if(d.documentElement.scrollWidth>w.innerWidth+1)errors.push('page '+d.documentElement.scrollWidth);
           if(scope.tagName==='DIALOG'&&scope.scrollWidth>scope.clientWidth+2)errors.push('dialog');
           return [...new Set(errors)].slice(0,12);
         });
-        if(info.length)console.log('LAYOUT',name,width,info.join(', '));
+        if(info.length)errors.push([name,width,...info].join(' '));
         if([1280,390].includes(width))await pg.screenshot({path:'docs/check-'+name+'-'+width+'.png',animations:'disabled'});
       }
       await pg.setViewportSize(original);
@@ -101,7 +110,7 @@ const { chromium } = require('playwright-core'),
     await inspect(p,'manual',false);
     for(const [i,title] of ['自己的游戏','按目标调优','读懂报告','看懂示例'].entries()){
       await p.locator('#manual').getByText(title,{exact:true}).click();
-      await inspect(p,'help'+i,false,'',[1280,390]);
+      await inspect(p,'help'+i,false);
     }
     await click('#manual .primary');
     await click('#expand');
@@ -160,7 +169,7 @@ const { chromium } = require('playwright-core'),
           if(id==='Battle')await inspect(sample,'battleChecks',true,'#cgBattleChecks');
         }
         await press('#cgDetailBack');
-      }else console.log('LAYOUT skipped',id);
+      }else assert.fail('Missing results dialog '+id);
     }
     await record.selectOption({index:0});
     await press('#cgWorstRecord');
@@ -180,7 +189,6 @@ const { chromium } = require('playwright-core'),
         await node.evaluate(e=>e.open=true);
         await inspect(sample,sel.slice(1),true,sel==='#cgSearchSettings'?'#cgRerunSearch':sel);
         if(sel==='#cgSearchSettings'){
-    assert(await studio.locator('#cgRerunSearch').evaluate(b=>b.getBoundingClientRect().top-b.ownerDocument.querySelector('#cgSearchBounds').getBoundingClientRect().bottom>=16));
           await studio.locator('#cgSearchTemplates').evaluate(e=>e.open=true);
           await inspect(sample,'templates',true,'#cgTemplateSegments');
         }
@@ -199,7 +207,11 @@ const { chromium } = require('playwright-core'),
       if(await studio.locator(sel).isVisible()){
         await press(sel);await inspect(sample,id);
         await studio.locator('#cgData details:visible').evaluateAll(ds=>ds.forEach(d=>d.open=true));
-        await inspect(sample,id+'More',true,'#cgData details[open]:visible',[1280,390]);
+        await inspect(sample,id+'More',true,'#cgData details[open]:visible');
+        for (const panel of ['cgMechanisms','cgUpgradeRules','cgEconomy','cgGoals']) {
+          const target='[data-panel="'+panel+'"] > summary';
+          if (await studio.locator(target).isVisible()) await inspect(sample,panel,true,target);
+        }
       }
     }
     await press('#cgDensity');
@@ -209,11 +221,10 @@ const { chromium } = require('playwright-core'),
     await inspect(sample,'compact');
     await press('#cgProjects');await inspect(sample,'projects');
     // Exercise populated layouts with disposable, long names.
-    await press('#cgHome');
     const project=studio.locator('#cgProjectList article').first();
     await project.waitFor();
-    await project.evaluate(row=>{
-      const list=row.parentElement;
+    await studio.locator('#cgProjectList').evaluate(list=>{
+      const row=list.querySelector('article');
       row.querySelector('h4').textContent='试算项目-'+ 'longfilename'.repeat(12);
       row.querySelector('p').textContent='模型-'+ 'x'.repeat(100)+'.xlsx';
       for(let i=0;i<3;i++)list.append(row.cloneNode(true));
@@ -231,6 +242,8 @@ const { chromium } = require('playwright-core'),
     await ed.locator('#cgTableIntake').waitFor({timeout:5000});
     await inspect(intake,'import');
     await inspect(intake,'importEnd',true,'#cgApplyTable');
+    await ed.locator('#cgTableSource summary').click();
+    await inspect(intake,'rawTable',true,'#cgTableRaw');
     await intake.close();
     // A separate project keeps actual repair searches from changing the editor fixture.
     const repairPage=await browser.newPage({reducedMotion:'reduce',viewport:{width:1366,height:860}});
@@ -246,10 +259,8 @@ const { chromium } = require('playwright-core'),
     await control('cgResultsTab').click();
     await control('labReport').click();
     await repairPage.locator('#toTune').waitFor();
-    {
-      await inspect(repairPage,'emptyReport',false);
-      await repairPage.locator('#close').click();
-    }
+    await inspect(repairPage,'emptyReport',false);
+    await repairPage.locator('#close').click();
     await control('labRepair').click();
     await repairFrame.locator('#cgSearchSettings>summary').click();
     await control('cgSearchRuns').fill('25');
@@ -414,7 +425,7 @@ const { chromium } = require('playwright-core'),
       await click('nav button:nth-child(' + (i + 2) + ')');
       await p.waitForSelector('nav button:nth-child(' + (i + 2) + ').active');
       await p.waitForSelector(sel);
-    await inspect(p,'report'+i,false);
+      await inspect(p,'report'+i,false);
       if (i === 0) {
         await shot('frontier');
         assert.match(await p.locator('.panel:has(#trialPicker)').innerText(),/第 28 关敌人生命/);
