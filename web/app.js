@@ -126,6 +126,15 @@ function save(data, file) {
 function modal(title, html) {
   el('modalTitle').textContent = title;
   el('body').innerHTML = html;
+  // Keep form actions outside the scroll area so they never cover the last field.
+  const actions = el('advancedOptions') || el('run')?.closest('.row');
+  if (actions && actions.parentElement === el('body')) {
+    const scroller = document.createElement('div');
+    scroller.className = 'form-scroll';
+    while (el('body').firstChild !== actions) scroller.append(el('body').firstChild);
+    actions.before(scroller);
+    actions.classList.add('form-actions');
+  }
   $('dialog').showModal();
 }
 el('close').onclick = () => $('dialog').close();
@@ -1668,6 +1677,8 @@ function connectStudio() {
  #connected #labOutput table{width:100%;white-space:nowrap}
  #connected #labOutput button{min-height:44px}
  #connected #labOutput .bar{margin-bottom:20px}
+ #connected #labOutput .lab-exports {margin-top:22px;gap:12px;border-top:1px solid var(--line);padding-top:18px}
+ @media(max-width:540px){#connected #labOutput .lab-exports button{width:100%}}
  #connected #labOutput>p{max-width:75ch;line-height:1.75}
  #connected #labOutput .choices{margin-bottom:18px}
  @media(max-width:600px){
@@ -1944,8 +1955,11 @@ function connectStudio() {
           }
         }),
     );
-    const pdf = button(output, 'labPdf', '导出可视化 PDF', () => exportPdf(key, pdf));
-    button(output, 'labDetail', '查看深度分析与导出报告', () => load(key));
+    const exports = doc.createElement('div');
+    exports.className = 'bar lab-exports';
+    output.append(exports);
+    const pdf = button(exports, 'labPdf', '导出可视化 PDF', () => exportPdf(key, pdf));
+    button(exports, 'labDetail', '查看深度分析与导出报告', () => load(key));
     studio.contentWindow.scrollTo(0, 0);
   };
   el('brand').onclick = () => {

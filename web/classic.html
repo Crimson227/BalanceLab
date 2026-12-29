@@ -2792,6 +2792,77 @@ body.connected-active #connected.cf-connected:not(.cf-active) {margin-top:36px}
  #connected .cg-time-key>div {grid-template-columns:minmax(0,1fr) minmax(0,1fr) 54px}
  #connected .cg-time-key b {text-align:right}
 }
+/* Keep the last parameter and the action below it visually separate. */
+#connected #cgSearchSettings[open] {padding-bottom:22px}
+#connected #cgSearchSettings>summary {margin-bottom:12px}
+#connected #cgSearchBounds:not(:empty) {border-top:1px solid var(--line)}
+#connected #cgSearchBounds .cg-bound-row {padding:15px 0;gap:12px 20px}
+#connected #cgSearchBounds .cg-bound-row>label {min-width:0;line-height:1.55}
+#connected #cgSearchBounds .cg-bound-row>label:first-child {gap:10px;font-weight:500}
+#connected #cgSearchBounds .cg-bound-row input[type=checkbox] {flex-shrink:0;margin:0}
+#connected #cgSearchSettings #cgRerunSearch {display:block;margin:20px 0 0;min-height:40px}
+#connected #cgSearchTemplates .cg-template-choices {display:flex;flex-wrap:wrap;gap:12px 22px;margin:18px 0}
+#connected #cgSearchTemplates .cg-template-choices label {display:flex;align-items:center;gap:8px}
+#connected #cgSearchTemplates .fields {margin-bottom:16px}
+#connected #cgStability .actions {margin-block:18px}
+#connected #cgDetailDialog:has(#cgTimeEvidence:not([hidden])) {height:auto}
+#connected #cgTimeRows {display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+#connected #cgTimeRows p {margin:0;line-height:1.8;overflow-wrap:anywhere}
+#connected #cgTimeRows h3 {margin:0;font:500 17px/1.5 var(--font-sans)}
+#connected #cgTimeRows .cg-table-scroll {overflow:auto;max-height:none}
+#connected #cgTimeRows table {min-width:550px;width:100%}
+#connected #cgTimeRows :is(th,td) {padding:12px 14px;line-height:1.6;vertical-align:top;text-align:left}
+#connected #cgTimeRows td:last-child {white-space:normal;overflow-wrap:anywhere}
+#connected #cgTimeRows .cg-funding-note {border-left:2px solid var(--accent);padding:8px 14px;background:var(--bg-subtle)}
+#connected .cg-dialog-head h2 {line-height:1.45;min-width:0}
+#connected .cg-dialog-head button {flex-shrink:0}
+@media(max-width:780px){
+ #connected #cgSearchSettings #cgRerunSearch {width:100%;min-height:44px}
+ #connected #cgSearchBounds .cg-bound-row {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+ #connected #cgSearchBounds .cg-bound-row>label:first-child {grid-column:1/-1}
+ #connected .cg-dialog-head {padding:12px 16px;gap:10px}
+ #connected .cg-dialog-head h2 {font-size:17px}
+ #connected #cgDetailContent {padding:16px}
+ #connected #cgTimeRows {gap:12px}
+}
+#connected #cgSearchAudit:empty::before {content:"暂无搜索记录。点击「查找解决方案」后，这里会显示试算次数和未采用的原因。";display:block;line-height:1.7;color:var(--muted);padding:4px 0 10px}
+#connected #cgBattleTransport>label {flex:1 1 260px;min-width:min(100%,220px);gap:7px}
+#connected #cgBattleTransport select {width:100%;min-width:0}
+#connected #cgBattle>details,#connected #cgRecords>details {border-block-start:1px solid var(--line);margin:0;padding:0}
+#connected :is(#cgBattle,#cgRecords)>details>summary {font:500 14px/1.65 var(--font-sans);padding:13px 0;cursor:pointer}
+#connected :is(#cgBattle,#cgRecords)>details[open] {padding-bottom:16px}
+#connected #cgBattle>.actions,#connected #cgBattleChecks .actions,#connected #cgSampleOutput .actions {margin-block:16px;gap:10px}
+#connected #cgSampleOutput details details {margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+#connected #cgSampleOutput details details summary {font:500 13px/1.6 var(--font-sans)}
+#connected #cgRecords .scroll {margin-top:0}
+#connected #cgRecords :is(th,td,button) {white-space:nowrap}
+#connected #cgRecords button {min-width:64px}
+#connected #cgRecords .scroll table {min-width:520px}
+#connected #cgRecords caption {text-align:left;white-space:normal}
+#connected #cgRecords .cg-intake-pager {margin-block:16px;gap:10px;flex-wrap:wrap}
+#connected #cgTimeRows .cg-table-scroll {margin:0}
+#connected #cgMeridianSetup .cg-rule-checks {margin-block:18px;gap:12px 18px}
+#connected #cgMeridianForm .actions {margin:18px 0}
+#connected #cgMeridianBody summary,#connected #cgFileDialog .cg-dialog-body details summary {padding-block:10px;line-height:1.6}
+#connected #cgDetailContent :is(button,select,input),#connected #cgData :is(button,input,select,textarea),#connected #cgSolutions :is(button,input,select) {scroll-margin-block:110px}
+#connected #cgGapSummary>.cg-gap-events[open] {padding-bottom:12px}
+#connected #cgGapSummary>.cg-gap-events p {line-height:1.75;margin:12px 0}
+@media(max-width:680px){
+ #connected #cgBattleTransport {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
+ #connected #cgBattleTransport>label {grid-column:1/-1;min-width:0}
+ #connected #cgBattleTransport button {padding:8px 2px;min-width:0;font-size:13px;min-height:40px}
+ #connected #cgResults #cgGapSummary {row-gap:8px}
+ #connected #cgTimeRows table {width:100%;min-width:0}
+ #connected #cgTimeRows :is(table,tbody,tr) {display:block}
+ #connected #cgTimeRows thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ #connected #cgTimeRows tr {padding:10px 0;border-bottom:1px solid var(--line)}
+ #connected #cgTimeRows td {display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;padding:4px 0;border:0;white-space:normal;overflow-wrap:anywhere}
+ #connected #cgTimeRows td::before {content:attr(data-label);font:400 12px/1.8 var(--font-sans);color:var(--muted)}
+ #connected #cgRecords .scroll {max-width:100%;overflow-x:auto}
+ #connected #cgRecords td:first-child {position:sticky;left:0;background:var(--bg-input)}
+ #connected #cgRecords :is(td,th) {padding:10px 8px}
+ #connected #cgRecords .scroll table {min-width:440px}
+}
 </style><script src="/feedback.js"></script>
 </head><body class="growth-page connected-active"><a class="skip-link" href="#workspace">跳到主要内容</a><div class="app-shell"><aside class="sidebar" aria-label="工作台导航"><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 28h30M6 22l8-8 7 4 9-13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M5 22h3m20-17h4v4" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span class="brand-copy"><strong>数值工坊</strong><span>让每次改动有据可查</span></span></a><div class="tool-switch" aria-label="选择工具"></div><nav class="section-nav" aria-label="本页导航"><a href="#start"><span class="nav-index">01</span>推荐与对照</a><a href="#adjustments"><span class="nav-index">02</span>修改设置</a><a href="#results"><span class="nav-index">04</span>本次结果</a><a href="#diagnosis"><span class="nav-index">05</span>卡点与记录</a><a href="#storage"><span class="nav-index">06</span>保存与反馈</a><a href="#attributeFinder"><span class="nav-index">03</span>属性填哪里</a></nav><div class="sidebar-bottom"><span class="local-mark" aria-hidden="true"></span>计算在浏览器完成 · 设置可导出</div></aside><main class="workspace" id="workspace" tabindex="-1">
 <header class="workspace-header"><div><h1>让战斗、升级<br>和过关一起算。</h1><p>同一份游戏数据，查看实际过程，再比较改法。</p></div><figure class="editorial-preview"><svg viewBox="0 0 340 290" width="340" height="290" role="img" aria-label="遗迹守卫五通道示例编号42的实际回访进度"><rect x="38" y="166" width="66" height="84" rx="3" fill="var(--ink,#181a1f)"/><text x="71" y="152" fill="var(--ink,#181a1f)" text-anchor="middle" font-size="22" font-weight="600">24</text><text x="71" y="277" fill="var(--muted,#6f7580)" text-anchor="middle" font-size="13">第1次回访</text><rect x="134" y="78.5" width="66" height="171.5" rx="3" fill="var(--ink,#181a1f)"/><text x="167" y="64.5" fill="var(--ink,#181a1f)" text-anchor="middle" font-size="22" font-weight="600">49</text><text x="167" y="277" fill="var(--muted,#6f7580)" text-anchor="middle" font-size="13">第2次回访</text><rect x="230" y="40" width="66" height="210" rx="3" fill="var(--accent,#b83b2a)"/><text x="263" y="26" fill="var(--ink,#181a1f)" text-anchor="middle" font-size="22" font-weight="600">60</text><text x="263" y="277" fill="var(--muted,#6f7580)" text-anchor="middle" font-size="13">第3次回访</text></svg><figcaption>《遗迹守卫》v2（编号 42）· 0 / 5 / 12 小时回访累计通关</figcaption></figure></header>
@@ -10579,7 +10650,7 @@ const ConnectedCharts=(()=>{
  };
  renderRecords();showDiagnosis(selectedStage);}
  function diagnoseText(d){const names={waiting_for_login:'主要在等下次上线',death:'角色先被打死',draw:'双方同一时刻死亡',damage_timeout:'在限时内没打完敌人',resource_wait:'按当前策略在等升级金币',observation_cutoff:'到观察截止，战斗还没结束',normal:'这段主要是战斗或过关间隔'};return names[d.cause]||d.cause;}
- function showDiagnosis(stage){const r=selectedRun;if(!r)return;selectedStage=stage;replay=null;by('cgBattle').hidden=true;const d=ConnectedCore.diagnose(r,stage);by('cgBlockTitle').textContent='第'+stage+'关：'+(d.unreached?'尚未到达':d.passed?'后来已通过':'这轮尚未通过');if(d.unreached){by('cgBlockWhat').textContent='没有这关的实际过程，不推断卡关原因。';by('cgBlockWhy').textContent='';by('cgOpenBattle').disabled=true;by('cgSuggestions').innerHTML='';return;}
+ function showDiagnosis(stage){const r=selectedRun;if(!r)return;selectedStage=stage;replay=null;by('cgBattle').hidden=true;const d=ConnectedCore.diagnose(r,stage);by('cgBlockTitle').textContent='第'+stage+'关：'+(d.unreached?'尚未到达':d.passed?'后来已通过':'这轮尚未通过');if(d.unreached){by('cgTimeRows').textContent='尚未到达第'+stage+'关，没有可核对的时间或金币记录。';by('cgFundingProof').textContent='';by('cgBlockWhat').textContent='没有这关的实际过程，不推断卡关原因。';by('cgBlockWhy').textContent='';by('cgOpenBattle').disabled=true;by('cgSuggestions').innerHTML='';return;}
  by('cgBlockWhat').textContent=`到达${time(d.arrival)}，${d.passed?'通过'+time(d.end):'截至'+time(d.end)+'未通过'}；失败${d.failures}场。`;let reason=diagnoseText(d)+'。';const w=d.loginWitness;if(w?.affordableAt!=null)reason+=`${time(w.affordableAt)}钱已够，${w.noFurtherLogin?'之后没有上线':time(w.end)+'上线'}。`;if(d.actualBattle)reason+=`${outcome[d.actualBattle.outcome]}，${time(d.actualBattle.seconds)}；角色/敌人剩血 ${f(d.actualBattle.playerHp)} / ${f(d.actualBattle.enemyHp)}。`;
  const funding=d.funding;
  if(funding)by('cgFundingProof').textContent=`本关买${funding.stagePurchases}次升级。下一笔${funding.name}第${funding.level}级：${f(funding.cost)}金币；余额${f(funding.balance)}，缺${f(funding.gap)}。`;
@@ -10909,7 +10980,13 @@ const gapBox=make('section','cgGapSummary');gapBox.className='cg-gap-summary';ga
 const gapDefinition=make('small','cgGapDefinition','按整段未推进时间判断，包含计划离线、在线等待与战斗。');by('cgGoalGap').closest('label').append(gapDefinition);
 function gapParts(p){const keys=['plannedOffline','onlineFunding','combat',...Object.keys(p.totals).filter(k=>!['plannedOffline','onlineFunding','combat'].includes(k)&&num(p.totals[k])>0)];return keys.map(k=>p.labels[k]+' '+gapTime(p.totals[k])).join('；')+'。合计 '+gapTime(p.accounted)+'，分项互不重复。';}
 function gapTimeline(p){const rows=[(p.lastProgress.initial?'开始游戏':'通过第'+p.lastProgress.stage+'关')+'：'+gapTime(p.from)];for(const e of p.timeline)rows.push(e.kind==='planned_logout'?gapTime(e.time)+'按计划下线':e.kind==='already_offline'?(e.plannedLogout?gapTime(e.plannedLogout)+'已按计划下线':'该段开始时已处于计划离线'):gapTime(e.time)+(num(e.time)===0?'首次上线':'实际再次上线'));rows.push(p.nextProgress?gapTime(p.to)+'通过第'+p.stage+'关':gapTime(p.to)+'观察结束，尚未通过第'+p.stage+'关');if(p.afterReturnSeconds!==null)rows.push('回来后 '+gapTime(p.afterReturnSeconds)+' 推进');return rows.join('；')+'。';}
-function gapEvidence(p){return '<details class="cg-gap-events"><summary>查看时间明细与事件依据</summary><p>'+escape(gapParts(p))+'</p><p>'+escape(gapTimeline(p))+'</p><div class="cg-table-scroll" tabindex="0" aria-label="事件时间记录"><table><thead><tr><th>开始 → 结束</th><th>时长</th><th>当时在做什么</th><th>依据</th></tr></thead><tbody>'+p.segments.map(s=>'<tr><td>'+escape(gapTime(s.start)+' → '+gapTime(s.end))+'</td><td>'+escape(gapTime(s.seconds))+'</td><td>'+escape(s.label)+'</td><td>'+escape(s.evidence.map(e=>(e.collection==='battles'?'战斗':'等待')+'记录第'+(e.index+1)+'条').join('、')||(s.category==='plannedOffline'?'配置中的回访安排':'记录有缺口，待定位'))+'</td></tr>').join('')+'</tbody></table></div>'+p.loginFunding.map(w=>'<p>'+escape(gapTime(w.affordableAt)+'已攒够下一笔升级；这段积累发生在离线期间，不另加到在线攒钱。')+'</p>').join('')+(num(p.overlap.plannedOfflineCombatSeconds)>0?'<p>'+escape('有'+gapTime(p.overlap.plannedOfflineCombatSeconds)+'战斗跨过计划下线时刻，已只计入战斗。')+'</p>':'')+'</details>';}
+function gapEvidence(p, standalone=false){
+ const content='<p>'+escape(gapParts(p))+'</p><p>'+escape(gapTimeline(p))+'</p><div class="cg-table-scroll" tabindex="0" aria-label="事件时间记录"><table><thead><tr><th>开始 → 结束</th><th>时长</th><th>当时在做什么</th><th>依据</th></tr></thead><tbody>'+p.segments.map(s=>'<tr><td data-label="开始 → 结束">'+escape(gapTime(s.start)+' → '+gapTime(s.end))+'</td><td data-label="时长">'+escape(gapTime(s.seconds))+'</td><td data-label="当时在做什么">'+escape(s.label)+'</td><td data-label="依据">'+escape(s.evidence.map(e=>(e.collection==='battles'?'战斗':'等待')+'记录第'+(e.index+1)+'条').join('、')||(s.category==='plannedOffline'?'配置中的回访安排':'记录有缺口，待定位'))+'</td></tr>').join('')+'</tbody></table></div>'+p.loginFunding.map(w=>'<p>'+escape(gapTime(w.affordableAt)+'已攒够下一笔升级；这段积累发生在离线期间，不另加到在线攒钱。')+'</p>').join('')+(num(p.overlap.plannedOfflineCombatSeconds)>0?'<p>'+escape('有'+gapTime(p.overlap.plannedOfflineCombatSeconds)+'战斗跨过计划下线时刻，已只计入战斗。')+'</p>':'');
+ if(!standalone)return '<details class="cg-gap-events"><summary>查看时间明细与事件依据</summary>'+content+'</details>';
+ const funding=by('cgFundingProof').textContent;
+ return '<h3>'+escape(by('cgBlockTitle').textContent)+'</h3>'+content+
+   (funding?'<p class="cg-funding-note">'+escape(funding)+'</p>':'');
+}
 function renderGapSummary(rows){if(!rows.length){gapBox.hidden=true;return;}const r=longestRun(rows),p=ConnectedCore.progressGap(r);gapBox.hidden=false;gapBox.innerHTML='<p><strong>'+escape(p.summary)+'</strong> <span>第'+p.stage+'关前，编号'+r.seed+'</span></p>'+gapEvidence(p)+'<button type="button" data-cg-gap="'+p.stage+'">查看这段的战斗与购买</button>';gapBox.querySelector('button').onclick=()=>{const side=candidateRuns.includes(r)?'candidate':'base',index=(side==='candidate'?candidateRuns:baseRuns).indexOf(r);by('cgRunSelect').value=side+':'+index;selectRun();showDiagnosis(p.stage);by('cgBlockTitle').scrollIntoView({block:'start',behavior:'instant'});};}
 
 function stalledStages(rows){
@@ -10935,7 +11012,7 @@ function summarizeResults(){const rows=candidateRuns.length?candidateRuns:baseRu
 const renderCore=renderResults;renderResults=function(){renderCore();summarizeResults();updateChrome();};
 const renderWithCoverage=renderResults;renderResults=function(){renderWithCoverage();const c=game?ConnectedCore.rules.coverage(game):null;coverageNote.hidden=!c||c.complete;coverageNote.textContent=c&&!c.complete?'检查范围：已建模部分。未接入 '+c.missing.map(m=>m.name+'（'+m.affects.map(k=>({combat:'战斗',growth:'成长',recommendation:'推荐'})[k]).join('、')+'）').join('；')+'。':' ';if(c&&!c.complete)by('cgResultTitle').textContent='已建模部分：'+by('cgResultTitle').textContent;};
 const resultsBeforeApplicationFeedback=renderResults;renderResults=function(){resultsBeforeApplicationFeedback();renderApplicationFeedback();};
-const diagnosisCore=showDiagnosis;showDiagnosis=function(stage){diagnosisCore(stage);if(selectedRun){const d=ConnectedCore.diagnose(selectedRun,stage);if(!d.unreached){const p=d.progress;by('cgBlockWhat').textContent=(d.passed?'这关已通过。':time(selectedRun.inputGame.simulation.observationSeconds)+'内未通过。')+'失败'+d.failures+'场，未推进'+gapTime(p.seconds)+'。';by('cgBlockWhy').textContent=p.summary+'。'+(d.actualBattle?' 本关实际挑战：'+outcome[d.actualBattle.outcome]+'，角色/敌人剩血 '+f(d.actualBattle.playerHp)+' / '+f(d.actualBattle.enemyHp)+'。':'')+(d.rules?' 按'+d.rules+'结算。':'');by('cgTimeRows').innerHTML=gapEvidence(p);const suggestions=by('cgSuggestions');if(!p.flags.hasResourceBlock)suggestions.querySelector('[data-cg-suggest=cost]')?.remove();if(!p.flags.hasBattleBlock)suggestions.querySelector('[data-cg-suggest=life]')?.remove();}}updateChrome();};
+const diagnosisCore=showDiagnosis;showDiagnosis=function(stage){diagnosisCore(stage);if(selectedRun){const d=ConnectedCore.diagnose(selectedRun,stage);if(!d.unreached){const p=d.progress;by('cgBlockWhat').textContent=(d.passed?'这关已通过。':time(selectedRun.inputGame.simulation.observationSeconds)+'内未通过。')+'失败'+d.failures+'场，未推进'+gapTime(p.seconds)+'。';by('cgBlockWhy').textContent=p.summary+'。'+(d.actualBattle?' 本关实际挑战：'+outcome[d.actualBattle.outcome]+'，角色/敌人剩血 '+f(d.actualBattle.playerHp)+' / '+f(d.actualBattle.enemyHp)+'。':'')+(d.rules?' 按'+d.rules+'结算。':'');by('cgTimeRows').innerHTML=gapEvidence(p,true);const suggestions=by('cgSuggestions');if(!p.flags.hasResourceBlock)suggestions.querySelector('[data-cg-suggest=cost]')?.remove();if(!p.flags.hasBattleBlock)suggestions.querySelector('[data-cg-suggest=life]')?.remove();}}updateChrome();};
 const lockCore=lock;lock=function(value){lockCore(value);updateChrome();};by('cgForm').addEventListener('input',e=>{clearFieldErrors(e.target);by('cgError').hidden=true;by('cgError').textContent='';by('cgNotice').textContent='';by('cgProgress').textContent='';lastFeedback='';updateChrome();});
 const noticeCore=notice;
 let noticeTimer;

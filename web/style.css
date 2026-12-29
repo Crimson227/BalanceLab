@@ -850,3 +850,40 @@ dialog:has(#manual) button {font-family:var(--guide-font);font-weight:400}
   #manual .bar {gap:4px;padding-top:8px}
   #manual .bar button {font-size:12px;padding-inline:5px;min-height:40px}
 }
+
+/* Form footer stays visible without overlapping scrollable fields. */
+dialog:has(.form-scroll) {padding:0;overflow:hidden}
+dialog[open]:has(.form-scroll) {display:flex;flex-direction:column}
+dialog:has(.form-scroll)>.row {flex:none;padding:14px 22px;margin:0;border-bottom:1px solid var(--line)}
+dialog #body:has(.form-scroll) {display:flex;flex-direction:column;padding:0;min-height:0;overflow:hidden}
+dialog .form-scroll {min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 22px;scroll-padding-block:14px}
+dialog #body .form-actions {position:static;flex:none;flex-wrap:wrap;margin:0;padding:14px 22px;gap:10px;border-top:1px solid var(--line);background:var(--bg-input)}
+dialog #body .form-actions .bar {margin-left:auto}
+dialog #guideError:not(:empty) {margin:0;padding:0 22px 14px;max-height:16vh;overflow:auto}
+dialog #body .form-scroll details[open] {padding-bottom:16px}
+dialog #body .form-scroll #knobs {gap:10px 14px;max-height:none;overflow:visible;margin-bottom:20px}
+dialog #knobs label,dialog #hold label {gap:8px;line-height:1.55;overflow-wrap:anywhere}
+dialog #knobs input[type=checkbox],dialog #hold input[type=checkbox] {margin:0;flex:none}
+dialog #body .form-scroll #knobs small {position:static}
+dialog #body .bar:has(#batchGo,#batchExport,#reload) {margin-top:20px;gap:10px;flex-wrap:wrap}
+dialog #body #hold {margin:15px 0;gap:12px 20px;flex-wrap:wrap}
+dialog #body:has(#batchGo,#batchExport) p {line-height:1.75;margin:12px 0}
+dialog #body:has(#batchGo,#batchExport) p:empty {display:none}
+@media(max-width:740px){
+ #tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 5px;overflow:visible;margin:14px 0 0;padding-bottom:4px}
+ #tabs button {font-size:13px;padding:0;height:42px;min-width:0;text-align:center}
+ #tabs button.active {background:var(--light);border-radius:7px 7px 0 0}
+ dialog:has(.form-scroll)>.row,dialog #body .form-actions {padding:10px 14px}
+ dialog .form-scroll {padding:14px}
+ dialog #body .form-scroll #knobs {gap:12px 8px;grid-template-columns:minmax(0,1fr) repeat(2,minmax(62px,21%))}
+ dialog #body .form-scroll #knobs input[type=number] {padding-inline:6px}
+ dialog #body .form-actions button {padding-inline:7px;font-size:13px}
+}
+@media(max-width:360px){
+ #tabs button {font-size:12px}
+ dialog #body .form-scroll #knobs {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+ dialog #body .form-scroll #knobs label {grid-column:1/-1;padding-top:10px;border-top:1px solid var(--line)}
+ dialog #body .form-scroll #knobs small:first-child {display:none}
+}
+dialog #body #reload {display:block;margin:18px 0 0}
+dialog #body:has(#reload) > p {margin:0 0 16px;line-height:1.7}
