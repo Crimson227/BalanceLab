@@ -2,18 +2,18 @@
 
 **给游戏数值策划和独立开发者的本地模拟工具。** 从一场战斗开始核对伤害，再跑完整条升级路线，看玩家在哪一关停下来、时间花在了哪里，以及一组改动会影响哪些关卡。
 
-[下载 1.6.3](https://github.com/Crimson227/BalanceLab/releases/tag/v1.6.3) · [桌面版说明](desktop/README.md) · [本地运行](docs/OPERATIONS.md) · [实验报告](docs/REPORT.md) · [系统架构](docs/ENGINEERING.md) · [自动化测试](https://github.com/Crimson227/BalanceLab/actions)
+[下载 1.6.4](https://github.com/Crimson227/BalanceLab/releases/tag/v1.6.4) · [桌面版说明](desktop/README.md) · [本地运行](docs/OPERATIONS.md) · [实验报告](docs/REPORT.md) · [系统架构](docs/ENGINEERING.md) · [自动化测试](https://github.com/Crimson227/BalanceLab/actions)
 
 ![数值工坊首页，可检测游戏目录、导入文件、单场验算或新建完整配置](docs/home.png)
 
 ## 下载与运行
 
-| 平台 | 1.6.3 下载 | 启动方式 |
+| 平台 | 1.6.4 下载 | 启动方式 |
 | --- | --- | --- |
-| Mac · Apple 芯片 | [BalanceLab-Mac-arm64.zip](https://github.com/Crimson227/BalanceLab/releases/download/v1.6.3/BalanceLab-Mac-arm64.zip) | 解压，将 BalanceLab 拖入「应用程序」后打开 |
-| Windows · x64 | [BalanceLab-Windows-x64.zip](https://github.com/Crimson227/BalanceLab/releases/download/v1.6.3/BalanceLab-Windows-x64.zip) | 完整解压，双击文件夹中的 `BalanceLab.exe` |
+| Mac · Apple 芯片 | [BalanceLab-Mac-arm64.zip](https://github.com/Crimson227/BalanceLab/releases/download/v1.6.4/BalanceLab-Mac-arm64.zip) | 解压，将 BalanceLab 拖入「应用程序」后打开 |
+| Windows · x64 | [BalanceLab-Windows-x64.zip](https://github.com/Crimson227/BalanceLab/releases/download/v1.6.4/BalanceLab-Windows-x64.zip) | 完整解压，双击文件夹中的 `BalanceLab.exe` |
 
-两版都带有运行环境。Mac 版采用本地临时签名，未经 Apple 公证。Windows 版未签名，首次启动可能出现系统提示。[校验下载文件](https://github.com/Crimson227/BalanceLab/releases/download/v1.6.3/SHA256SUMS.txt)
+两版都带有运行环境。Mac 版采用本地临时签名，未经 Apple 公证。Windows 版未签名，首次启动可能出现系统提示。[校验下载文件](https://github.com/Crimson227/BalanceLab/releases/download/v1.6.4/SHA256SUMS.txt)
 
 项目自动保存在本机。桌面版和浏览器版分别保存项目，跨设备使用时可在「文件 / 更多」中导出项目 JSON。这里也可以试听启动音或关闭界面音效。
 

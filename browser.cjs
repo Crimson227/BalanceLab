@@ -181,6 +181,15 @@ const { chromium } = require('playwright-core'),
     await press('#cgResultsTab');
     await studio.locator('#cgBreakdown .cg-time-key span').first().waitFor();
     assert.match(await studio.locator('.cg-time-key small').first().innerText(),/99[.]5%/);
+    const figures=studio.locator('#cgSolutionOverview h3');
+    assert.match(await figures.first().innerText(), /3 \/ 3 条路线通关/);
+    assert.match(await figures.last().textContent(), /^6\s小时 57\s分 13\s秒$/);
+    for(const title of await figures.all()){
+      const style=await title.evaluate(e=>[getComputedStyle(e).fontFamily,getComputedStyle(e).fontVariantNumeric]);
+      assert(!style[0].includes('Georgia'));
+      assert.match(style[1],/lining-nums/);
+      assert.match(style[1],/tabular-nums/);
+    }
     await capture('repair');
     await inspect(sample,'repair');
     for(const sel of ['#cgSearchSettings','.cg-search-audit','.cg-stability-drawer']){

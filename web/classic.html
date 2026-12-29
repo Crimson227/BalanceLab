@@ -2612,7 +2612,7 @@ body.connected-active #connected.cf-connected:not(.cf-active) {margin-top:36px}
 #connected .cg-time-share {display:flex;gap:0;height:7px;border-radius:4px;overflow:hidden;margin:16px 0 12px}
 #connected .cg-time-share i {flex-basis:0}
 #connected .cg-time-key {display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#514c44}
-#connected .cg-time-key span:before {content:'';display:inline-block;background:var(--dot);width:7px;height:7px;border-radius:50%;margin:0 6px 1px 0}
+#connected .cg-time-key>div>span:before {content:'';display:inline-block;background:var(--dot);width:7px;height:7px;border-radius:50%;margin:0 6px 1px 0}
 @media(max-width:760px){
  #connected #cgSolutionOverview:not([hidden]) {grid-template-columns:1fr;gap:16px;padding:0 0 16px}
  #connected #cgBreakdown {border:0;border-top:1px solid var(--line);padding:16px 0 0}
@@ -2901,6 +2901,24 @@ body.connected-active #connected.cf-connected:not(.cf-active) {margin-top:36px}
  #connected #cgV2Editor .cg-upgrade-columns {grid-template-columns:minmax(0,1fr)}
  #connected #cgV2Editor .cg-upgrade-order input {width:54px}
 }
+
+/* Georgia uses old-style figures. Keep measurements on a common baseline. */
+#connected #cgSolutionOverview h3,
+#connected #cgSolutionOverview b,
+#connected #cgResultTitle,
+#connected #cgGapSummary>p:first-child,
+#connected #cgDay h3,
+#connected .bl-sheet header strong,
+#connected .cg-choice h3 {
+ font-family:system-ui,var(--font-sans);
+ font-variant-numeric:lining-nums tabular-nums;
+ letter-spacing:normal
+}
+#connected #cgSolutionOverview h3 {font-weight:600}
+#connected #cgSolutionOverview .cg-quantity {white-space:nowrap}
+#connected #cgSolutionOverview .cg-unit {font-size:.84em;font-weight:500}
+#connected #cgSolutionOverview h3 .cg-unit {font-size:.76em}
+#connected #cgSolutionOverview .cg-gap-window {grid-template-columns:repeat(2,minmax(0,1fr))}
 </style><script src="/feedback.js"></script>
 </head><body class="growth-page connected-active"><a class="skip-link" href="#workspace">跳到主要内容</a><div class="app-shell"><aside class="sidebar" aria-label="工作台导航"><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 28h30M6 22l8-8 7 4 9-13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M5 22h3m20-17h4v4" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span class="brand-copy"><strong>数值工坊</strong><span>让每次改动有据可查</span></span></a><div class="tool-switch" aria-label="选择工具"></div><nav class="section-nav" aria-label="本页导航"><a href="#start"><span class="nav-index">01</span>推荐与对照</a><a href="#adjustments"><span class="nav-index">02</span>修改设置</a><a href="#results"><span class="nav-index">04</span>本次结果</a><a href="#diagnosis"><span class="nav-index">05</span>卡点与记录</a><a href="#storage"><span class="nav-index">06</span>保存与反馈</a><a href="#attributeFinder"><span class="nav-index">03</span>属性填哪里</a></nav><div class="sidebar-bottom"><span class="local-mark" aria-hidden="true"></span>计算在浏览器完成 · 设置可导出</div></aside><main class="workspace" id="workspace" tabindex="-1">
 <header class="workspace-header"><div><h1>让战斗、升级<br>和过关一起算。</h1><p>同一份游戏数据，查看实际过程，再比较改法。</p></div><figure class="editorial-preview"><svg viewBox="0 0 340 290" width="340" height="290" role="img" aria-label="遗迹守卫五通道示例编号42的实际回访进度"><rect x="38" y="166" width="66" height="84" rx="3" fill="var(--ink,#181a1f)"/><text x="71" y="152" fill="var(--ink,#181a1f)" text-anchor="middle" font-size="22" font-weight="600">24</text><text x="71" y="277" fill="var(--muted,#6f7580)" text-anchor="middle" font-size="13">第1次回访</text><rect x="134" y="78.5" width="66" height="171.5" rx="3" fill="var(--ink,#181a1f)"/><text x="167" y="64.5" fill="var(--ink,#181a1f)" text-anchor="middle" font-size="22" font-weight="600">49</text><text x="167" y="277" fill="var(--muted,#6f7580)" text-anchor="middle" font-size="13">第2次回访</text><rect x="230" y="40" width="66" height="210" rx="3" fill="var(--accent,#b83b2a)"/><text x="263" y="26" fill="var(--ink,#181a1f)" text-anchor="middle" font-size="22" font-weight="600">60</text><text x="263" y="277" fill="var(--muted,#6f7580)" text-anchor="middle" font-size="13">第3次回访</text></svg><figcaption>《遗迹守卫》v2（编号 42）· 0 / 5 / 12 小时回访累计通关</figcaption></figure></header>
@@ -11142,6 +11160,19 @@ function renderOverview(){
  const left=make('div','cgBaseline',''),right=make('div','cgBreakdown','');
  overview.append(left,right);
  const add=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;};
+ const duration=(parent,tag,value)=>{
+   const el=add(parent,tag,'');
+   const text=gapTime(value);
+   const parts=text.match(/[^小时分秒]+(?:小时|分|秒)/g);
+   if(!parts){el.textContent=text;return;}
+   for(const part of parts){
+     const unit=part.endsWith('小时')?'小时':part.slice(-1);
+     if(el.childNodes.length)el.append(' ');
+     const group=add(el,'span',part.slice(0,-unit.length)+'\u00a0');
+     group.className='cg-quantity';
+     add(group,'span',unit).className='cg-unit';
+   }
+ };
  add(left,'small',rows.length?'当前方案 · '+game.world.stageCount+' 关':'待检查 · '+game.name);
  if(!rows.length){
    add(left,'h3',game.world.stageCount+' 关 · '+game.simulation.seeds.length+' 个试算编号');
@@ -11154,19 +11185,20 @@ function renderOverview(){
  prepareBounds();
  const worst=longestRun(rows);
  const gap=ConnectedCore.progressGap(worst);
- add(left,'h3',rows.filter(r=>r.status==='completed').length+' / '+rows.length+' 条路线通关');
+ const count=add(left,'h3',rows.filter(r=>r.status==='completed').length+' / '+rows.length+' ');
+ add(count,'span','条路线通关').className='cg-unit';
  add(left,'p',gap.summary);
  const timing=add(left,'div','');
  timing.className='cg-gap-window';
  for(const [title,value] of [['停留开始',gap.from],[gap.nextProgress?'再次推进':'观察结束',gap.to]]){
    const col=add(timing,'div','');
    add(col,'small',title);
-   add(col,'b',gapTime(value));
+   duration(col,'b',value);
  }
  add(left,'p','').id='cgScopeNote';
  showScope();
  add(right,'small','最长未推进 · 第 '+gap.stage+' 关前 · 编号 '+worst.seed);
- add(right,'h3',gapTime(gap.accounted));
+ duration(right,'h3',gap.accounted);
  const track=add(right,'div','');track.className='cg-time-share';track.setAttribute('aria-hidden','true');
  const key=add(right,'div','');key.className='cg-time-key';
  const colors={plannedOffline:'#45736b',onlineFunding:'#a37435',offlineFunding:'#87623b',
@@ -11178,7 +11210,7 @@ function renderOverview(){
    band.style.flexGrow=part;
    band.style.backgroundColor=colors[k]||colors.unknown;
    add(row,'span',gap.labels[k]);
-   add(row,'b',gapTime(gap.totals[k]));
+   duration(row,'b',gap.totals[k]);
    add(row,'small',share);
    row.style.setProperty('--dot',band.style.backgroundColor);
  });
