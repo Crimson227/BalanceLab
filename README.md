@@ -2,18 +2,18 @@
 
 **给游戏数值策划和独立开发者的本地模拟工具。** 从一场战斗开始核对伤害，再跑完整条升级路线，看玩家在哪一关停下来、时间花在了哪里，以及一组改动会影响哪些关卡。
 
-[下载 1.6.1](https://github.com/Crimson227/BalanceLab/releases/tag/v1.6.1) · [桌面版说明](desktop/README.md) · [本地运行](docs/OPERATIONS.md) · [实验报告](docs/REPORT.md) · [系统架构](docs/ENGINEERING.md) · [自动化测试](https://github.com/Crimson227/BalanceLab/actions)
+[下载 1.6.2](https://github.com/Crimson227/BalanceLab/releases/tag/v1.6.2) · [桌面版说明](desktop/README.md) · [本地运行](docs/OPERATIONS.md) · [实验报告](docs/REPORT.md) · [系统架构](docs/ENGINEERING.md) · [自动化测试](https://github.com/Crimson227/BalanceLab/actions)
 
 ![数值工坊首页，可检测游戏目录、导入文件、单场验算或新建完整配置](docs/home.png)
 
 ## 下载与运行
 
-| 平台 | 1.6.1 下载 | 启动方式 |
+| 平台 | 1.6.2 下载 | 启动方式 |
 | --- | --- | --- |
-| Mac · Apple 芯片 | [BalanceLab-Mac-arm64.zip](https://github.com/Crimson227/BalanceLab/releases/download/v1.6.1/BalanceLab-Mac-arm64.zip) | 解压，将 BalanceLab 拖入「应用程序」后打开 |
-| Windows · x64 | [BalanceLab-Windows-x64.zip](https://github.com/Crimson227/BalanceLab/releases/download/v1.6.1/BalanceLab-Windows-x64.zip) | 完整解压，双击文件夹中的 `BalanceLab.exe` |
+| Mac · Apple 芯片 | [BalanceLab-Mac-arm64.zip](https://github.com/Crimson227/BalanceLab/releases/download/v1.6.2/BalanceLab-Mac-arm64.zip) | 解压，将 BalanceLab 拖入「应用程序」后打开 |
+| Windows · x64 | [BalanceLab-Windows-x64.zip](https://github.com/Crimson227/BalanceLab/releases/download/v1.6.2/BalanceLab-Windows-x64.zip) | 完整解压，双击文件夹中的 `BalanceLab.exe` |
 
-两版都带有运行环境。Mac 版采用本地临时签名，未经 Apple 公证。Windows 版未签名，首次启动可能出现系统提示。[校验下载文件](https://github.com/Crimson227/BalanceLab/releases/download/v1.6.1/SHA256SUMS.txt)
+两版都带有运行环境。Mac 版采用本地临时签名，未经 Apple 公证。Windows 版未签名，首次启动可能出现系统提示。[校验下载文件](https://github.com/Crimson227/BalanceLab/releases/download/v1.6.2/SHA256SUMS.txt)
 
 项目自动保存在本机。桌面版和浏览器版分别保存项目，跨设备使用时可在「文件 / 更多」中导出项目 JSON。这里也可以试听启动音或关闭界面音效。
 
@@ -67,11 +67,13 @@
 
 以上结果来自特定游戏版本下的自动模拟。实验没有使用真实玩家数据，无法据此判断玩家留存率的变化。
 
+第一次使用，点击顶部「使用指南」。选择「看懂示例 → 打开子午线示例」可直接查看已有实验。要调自己的游戏，按「游戏数据 → 整体检查 → 解决方案 → 按目标调优」操作。
+
 在首页打开「示例与实验 → 子午线 · 查看 40 关调参实验」。在「实验概览」里，曲线默认定位到当前指标变化幅度最大的关卡。拖动滑块或按左右方向键，对照原始值、优化后数值和差值。例如第 28 关从 79.973 秒降到 56.869 秒，缩短了 23.104 秒。这里显示的是搜索阶段的结果，和上表的新种子复验分开统计。
 
 ![子午线单关耗时对照，定位至变化幅度最大的第 28 关](docs/overview.png)
 
-在「帕累托前沿」点击散点，或用右侧的编号菜单精确选择方案。表格会列出第 16、28、40 关敌人生命等参数的倍率。选中可行方案后，点击「固定参数复验」即可重新模拟。
+在「方案对比」点击散点，或用右侧的编号菜单精确选择方案。表格会列出第 16、28、40 关敌人生命等参数的倍率。选中可行方案后，点击「固定参数复验」即可重新模拟。
 
 ![子午线实验中不同调参方案的目标取舍](docs/frontier.png)
 

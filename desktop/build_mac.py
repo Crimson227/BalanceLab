@@ -36,12 +36,12 @@ for f in ['LICENSE','LICENSES.chromium.html']:
 info=contents/'Info.plist'
 meta=plistlib.loads(info.read_bytes())
 meta.update(CFBundleDisplayName='BalanceLab',CFBundleName='BalanceLab',CFBundleIdentifier='com.crimson227.balancelab',
-            CFBundleShortVersionString='1.6.1',CFBundleVersion='161',CFBundleExecutable='BalanceLab')
+            CFBundleShortVersionString='1.6.2',CFBundleVersion='162',CFBundleExecutable='BalanceLab')
 info.write_bytes(plistlib.dumps(meta))
 (contents/'MacOS/Electron').rename(contents/'MacOS/BalanceLab')
 (resources/'app').mkdir()
 shutil.copy2('desktop/main.cjs',resources/'app/main.cjs')
-(resources/'app/package.json').write_text(json.dumps({'name':'BalanceLab','version':'1.6.1','main':'main.cjs'}))
+(resources/'app/package.json').write_text(json.dumps({'name':'BalanceLab','version':'1.6.2','main':'main.cjs'}))
 shutil.copytree(out/'bin/BalanceEngine',resources/'BalanceEngine',symlinks=True)
 site=resources/'site'
 for d in ['web','configs','runs','game','source/connected-core']:

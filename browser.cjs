@@ -44,6 +44,20 @@ const { chromium } = require('playwright-core'),
     }
     await p.setViewportSize({width:1440,height:960});
     await shot('home');
+    await frameClick('#manualOpen');
+    await shot('guide');
+    await click('#manual .primary');
+    await click('#expand');
+    await p.selectOption('#trialPicker', '107');
+    assert.match(await p.innerText('#view'), /与推荐方案 #122 相比，最慢关耗时偏差更小/);
+    await p.getByRole('button',{name:'参数影响分析',exact:true}).click();
+    await p.selectOption('#metric','clock');
+    assert.match(await p.innerText('#impact'), /第 40 关敌人生命.*通关时间增加 82.294 秒/);
+    await click('#readGuide');
+    await p.getByRole('button',{name:'按目标调优',exact:true}).click();
+    assert.match(await p.innerText('#manual'), /2 秒和 3 秒都达标/);
+    await click('#close');
+    await click('#back');
     await p.setViewportSize({ width: 390, height: 844 });
     await shot('mobile-home');
     await p.setViewportSize({ width: 1440, height: 960 });

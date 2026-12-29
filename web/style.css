@@ -813,3 +813,40 @@ dialog:has(.report-empty) {width:min(480px,94vw)}
  #view .curve-tools {grid-template-columns:minmax(0,1fr) auto}
  #view .panel .row:has(#trialPicker) {align-items:start}
 }
+
+#view .reading {margin:0 0 16px;padding:9px 14px;border-left:2px solid var(--accent);background:var(--light);color:var(--ink);line-height:1.7}
+#view .panel .reading {margin:0 18px 12px}
+dialog:has(#manual) {
+  --guide-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  overflow:hidden;width:min(740px,96vw);padding:18px 28px 14px;
+  font-family:var(--guide-font);font-synthesis:none;
+}
+dialog[open]:has(#manual) {display:flex;flex-direction:column}
+dialog:has(#manual)>.row {flex:none;margin-bottom:6px}
+dialog:has(#manual) #modalTitle {font:500 18px/1.5 var(--guide-font)}
+dialog:has(#manual) button {font-family:var(--guide-font);font-weight:400}
+#body:has(#manual),#manual {display:flex;flex-direction:column;min-height:0}
+#manual .chapters {display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);flex:none}
+#manual .chapters button {border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:10px 0;box-shadow:none;white-space:nowrap}
+#manual .chapters [aria-pressed=true] {color:var(--accent);border-color:currentColor;font-weight:500}
+#manual section {overflow:auto;overscroll-behavior:contain;padding:0 16px 0 4px;outline-offset:-2px}
+#manual h3 {font:500 23px/1.45 var(--guide-font);margin:22px 0 7px;letter-spacing:0}
+#manual p {margin:6px 0 0;color:#504c45;font:400 15px/1.85 var(--guide-font);text-wrap:pretty}
+#manual ol {list-style:none;counter-reset:step;padding:0;margin:18px 0 24px}
+#manual li {position:relative;counter-increment:step;padding:18px 0 0 36px;border-top:1px solid var(--paper-edge)}
+#manual li+li {margin-top:19px}
+#manual li::before {content:counter(step);position:absolute;left:0;top:19px;width:24px;text-align:center;border-radius:50%;color:#a03624;background:#f7eae3;font:400 14px/24px var(--guide-font)}
+#manual h4 {margin:0;font:500 17px/1.55 var(--guide-font);letter-spacing:0;color:var(--ink)}
+#manual .bar {flex:none;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:12px 0 0;margin:0;border-top:1px solid var(--line)}
+#manual .primary {margin-right:auto}
+@media(max-width:540px){
+  dialog:has(#manual){padding:10px 12px;max-height:95dvh}
+  #manual .chapters button{font-size:12px;min-height:44px}
+  #manual section {padding:0 4px}
+  #manual h3 {font-size:20px;margin-top:16px}
+  #manual h4 {font-size:16px}
+  #manual li {padding-left:30px}
+  #manual li p {margin-left:-30px;margin-top:9px}
+  #manual .bar {gap:4px;padding-top:8px}
+  #manual .bar button {font-size:12px;padding-inline:5px;min-height:40px}
+}

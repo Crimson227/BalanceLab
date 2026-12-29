@@ -44,7 +44,7 @@ const names = {
   snake: '深渊游蛇 · 摄食实验',
   workshop: '经典工坊 · 冰霜案例',
 };
-const tabs = ['实验概览', '帕累托前沿', '参数敏感性', '问题诊断', '留出验证', '算法基准'];
+const tabs = ['实验概览', '方案对比', '参数影响分析', '问题诊断', '稳定性验证', '算法性能对比'];
 const games = { snake: '深渊游蛇', meridian: '子午线 · 星海重制版', workshop: '经典工坊' };
 const fmt = (x) =>
     Number(x.toFixed(Math.abs(x) < 0.01 ? 5 : 3)).toLocaleString('en-US', { maximumFractionDigits: 5 }),
@@ -272,7 +272,7 @@ function scatter(id) {
     },
     legend: { right: 4, top: 0, itemWidth: 9, itemHeight: 9 },
     series: groups.map((g, i) => ({
-      name: ['可行', '前沿', '选中'][i],
+      name: ['可行', '入选', '选中'][i],
       type: 'scatter',
       symbolSize: [7, 9, 16][i],
       itemStyle:{opacity:[.55,.94,1][i],borderWidth:i===2?2:1,borderColor:'#fffefa'},
@@ -346,8 +346,8 @@ function overview() {
       '<select aria-label="曲线指标" id="field">' + opts(keys) + '</select>',
     ) +
     panel(
-      '帕累托前沿',
-      R.front.length + ' 个非支配方案 · 前两目标投影',
+      '方案对比',
+      selectionSummary(),
       chart('points'),
       '<button id="expand">查看方案</button>',
     ) +
@@ -376,23 +376,29 @@ function policies(a, b) {
     ]),
   );
 }
+function selectionSummary() {
+  return R.trials.length + ' 次试验，' + R.front.length + ' 个方案入选。' +
+    (C.budget === 1 ? '本次只验证一组参数。' : '综合推荐 #' + R.best + '。点击散点查看取舍。');
+}
 function frontier() {
   const t = R.trials[selected],
     keys = Object.keys(C.objectives),
     ids = [...R.front, ...R.trials.filter((x) => !R.front.includes(x.id)).map((x) => x.id)];
   el('view').innerHTML =
     '<div class="grid">' +
-    panel('目标空间', '距离越小越接近目标 · 全部 ' + keys.length + ' 维参与支配判断', chart('points', true)) +
+    panel('方案对比', selectionSummary() + (keys.length > 2 ? '图中只显示前两项目标，筛选时考虑全部目标。' : '坐标越接近零，偏差越小。'), chart('points', true)) +
     panel(
       '方案 #' + selected,
-      selected === R.best ? '综合距离最小的可行方案' : '综合距离 ' + fmt(t.score),
+      selected === R.best ? '综合推荐 · 各项目标合起来偏差最小' :
+        (!t.valid ? '未满足约束，无法复验' : '与推荐方案 #' + R.best + ' 相比，' +
+          keys.map((k,i) => (k === 'spread' ? '不同玩法之间的差距' : label(k) + '偏差') + (t.loss[i] < R.trials[R.best].loss[i] ? '更小' : t.loss[i] > R.trials[R.best].loss[i] ? '更大' : '相同')).join('，')),
       table(
         ['变量', '基准', '候选倍率'],
         Object.entries(t.params).map(([k, v]) => [label(k), 1, v.toFixed(5)]),
       ) + '<div class="pad"><button id="replay" class="primary">固定参数复验</button></div>',
       '<select id="trialPicker" aria-label="按编号选择方案">'+
         R.trials.filter(x=>!x.failed).map(x=>'<option value="'+x.id+'"'+(x.id===selected?' selected':'')+'>#'+x.id+
-          (R.front.includes(x.id)?' · 前沿':x.valid?' · 可行':' · 未达标')+'</option>').join('')+'</select>',
+          (R.front.includes(x.id)?' · 入选':x.valid?' · 可行':' · 未达标')+'</option>').join('')+'</select>',
     ) +
     '</div>' +
     panel(
@@ -405,7 +411,7 @@ function frontier() {
           if (x.failed) return ['#' + i, '未通关', ...keys.map(() => '—'), '—'];
           return [
             '<button>#' + i + '</button>',
-            R.front.includes(i) ? tag('前沿') : x.valid ? '可行' : x.violated.join(', '),
+            R.front.includes(i) ? tag('入选') : x.valid ? '可行' : x.violated.join(', '),
             ...keys.map((k) => fmt(x.metrics[k])),
             fmt(x.score),
           ];
@@ -442,9 +448,9 @@ function sensitivity() {
   const keys = Object.keys(B.metrics);
   el('view').innerHTML =
     panel(
-      '单参数敏感性',
+      '一次只改一个参数',
       '固定推荐方案 #' + R.best + ' 的其余参数 · 条形表示上界结果减下界结果，按绝对值排序',
-      chart('sensitivity', true),
+      '<p class="reading" id="impact" aria-live="polite"></p>' + chart('sensitivity', true),
       '<select id="metric">' + opts([...new Set([...Object.keys(C.objectives), ...keys])]) + '</select>',
     ) + '<div id="effects"></div>';
   function update() {
@@ -459,6 +465,13 @@ function sensitivity() {
           h.metrics[k] - l.metrics[k],
         ])
         .sort((a, b) => Math.abs(b[5]) - Math.abs(a[5]));
+    const unit = ['clock','peak','seconds','calendar'].includes(k) || (k === 'spread' && !snake) ? ' 秒' :
+      ['winRate','bossRate','normalRate'].includes(k) ? ' 个百分点' : '';
+    const top = rows[0];
+    el('impact').textContent = !top ? '没有可比较的结果，请检查参数范围和通关情况。' :
+      !top[5] ? '所有可比较参数在上下界的结果相同，区间内仍可能有变化。' :
+      '在当前范围内，' + label(top[0]) + '的两端差异最大。倍率从 ' + fmt(top[1]) + ' 调到 ' +
+      fmt(top[2]) + ' 时，' + label(k) + (top[5] > 0 ? '增加 ' : '减少 ') + fmt(Math.abs(top[5])) + unit + '。';
     const old = echarts.getInstanceByDom(el('sensitivity'));
     if (old) {
       charts = charts.filter((x) => x !== old);
@@ -480,7 +493,7 @@ function sensitivity() {
       ],
     });
     el('effects').innerHTML = panel(
-      '端点复算',
+      '上下界结果对照',
       label(k) + ' · 未通关的端点组已排除 ' + (Object.keys(R.effects).length - rows.length) + ' 组',
       table(
         ['参数', '下界', '上界', '下界结果', '上界结果', '差值'],
@@ -655,6 +668,15 @@ function render() {
     .join('');
   [...el('tabs').children].forEach((b, i) => (b.onclick = () => switchTo(i)));
   [overview, frontier, sensitivity, diagnosis, checks, benchmark][page]();
+  const hints = [
+    '',
+    '入选的方案各有取舍。先比较目标偏差，再看需要改哪些参数。倍率 1 表示保持原值。',
+    '',
+    snake ? '对照不同玩法下的表现，检查调整后是否出现退步。' : '检查哪些关卡变慢了，再看尝试次数是否增加。总用时缩短也可能掩盖局部卡关。',
+    '用搜索时没见过的随机数或玩法重跑。先看是否越界，再比较各玩法的变化。均值达标不保证每条路线都达标。',
+    '这是固定的子午线实验。比较相同试验次数下的曲线，越高越好，再用耗时判断是否值得。'
+  ];
+  if (hints[page]) el('view').insertAdjacentHTML('afterbegin','<p class="reading">'+hints[page]+'</p>');
 }
 function switchTo(i) {
   page = i;
@@ -697,7 +719,7 @@ async function load(key) {
     ' s　/　<span style="white-space:nowrap">种子 ' +
     C.seed +
     '</span>' +
-    '</p></div><div class="bar"><button id="export">导出报告</button><button id="edit" class="primary">配置实验</button></div></div>';
+    '</p></div><div class="bar"><button id="readGuide" aria-haspopup="dialog">使用指南</button><button id="export">导出报告</button><button id="edit" class="primary">配置实验</button></div></div>';
   document.body.classList.remove('editing');
   window.scrollTo(0, 0);
   el('history').value = key;
@@ -708,6 +730,7 @@ async function load(key) {
   describeResult();
   el('edit').textContent = C.game === 'workshop' ? '高级设置' : '配置实验';
   el('edit').onclick = () => edit();
+  el('readGuide').onclick = () => showManual(historyKey === 'robust' && !page ? 0 : 3);
   el('export').onclick = exportReport;
   render();
 }
@@ -770,7 +793,7 @@ function exportReport() {
         ...Object.keys(A.metrics).map(
           (k) => '|' + label(k) + '|' + fmt(A.metrics[k]) + '|' + fmt(B.metrics[k]) + '|',
         ),
-        '## 留出验证',
+        '## 稳定性验证',
         ...Object.entries(R.checks).map(
           ([name, [a, b]]) =>
             name +
@@ -1199,7 +1222,7 @@ function describeResult(box = el('summary'), result = R, key = historyKey) {
       returnToEditor();
     });
   if (Object.values(result.checks).some((pair) => !pair[1].valid))
-    line.textContent += '　复测超出约束，请检查留出验证。';
+    line.textContent += '　复测超出约束，请检查稳定性验证。';
   else if (B.score >= A.score && A.valid)
     line.textContent += '　当前方案没有比原版更接近目标，建议保留原版。';
 }
@@ -1459,6 +1482,113 @@ async function tuneCurrent() {
   await guide(source, workspace().baseline(source.model));
 }
 let showSolution;
+const topics = [
+  ['看懂示例', '第 28 关快了多少？', '用子午线的 40 关实验练习读图。点下方「打开子午线示例」即可查看已有结果，不会修改你的项目。', [
+    ['找到变化最大的关卡',
+      '在「实验概览」找到「关卡曲线」，右上角选「单关耗时」，点「定位最大变化」。',
+      '看图下方的数字。第 28 关原来需要 79.973 秒，调整后需要 56.869 秒，省了 23.104 秒。拖动滑块到第 27、29 关，检查相邻两关有没有变慢。'],
+    ['在两个方案中做选择',
+      '进入「方案对比」，用编号菜单先选 #107，再选 #122。下方「全部试验」可以查到每个方案的具体用时。',
+      '想让最难的一关更快？选 #107，最慢关约 98.75 秒。想让全程接近 600 秒？#122 用了 606.45 秒，比 #107 的 582.39 秒更接近目标。',
+      '切换编号只查看结果。「固定参数复验」会用选中的倍率再跑一次，生成一份独立记录。'],
+    ['找出哪个参数最影响通关时间',
+      '点「参数影响分析」，在第一张图右上角把「最慢关耗时」换成「通关时间」。先看最长的条形，再到「上下界结果对照」查数字。',
+      '其他设置保持不变时，第 40 关敌人生命从原值的 86% 提到 102%，全程平均从 556.54 秒变成 638.83 秒，多用了约 82 秒。想缩短全程，可以先试着降低这项数值。'],
+    ['看看省下的时间有没有在后面花回去',
+      '点「稳定性验证」，先看换一批随机数后是否仍满足要求，再往下看「460 关全程复验」。',
+      '如果前 40 关变快，后面的关卡却变慢了，就比较全程用时，再决定这套改动值不值得保留。']
+  ]],
+  ['自己的游戏', '从哪里开始检查自己的游戏？', '先选一场你知道结果的战斗。用它确认工坊能算出接近实机的结果，再扩大到整条路线。', [
+    ['根据手头的资料选择入口',
+      '只有一场战斗的数据，选「单场验算」。填入双方属性后，对照战报逐击检查。第一击就不同，先核对攻防和取整。从某一击开始不同，再看那一击触发了什么技能。',
+      '已有数值表、项目或战报，选「导入文件」。以后还会反复更新同一批文件，可以用「检测目录」跟踪变化。',
+      '想从零搭建多关游戏，选「新建完整配置」。先填两三关，确认能跑通，再补齐剩余关卡。'],
+    ['在「游戏数据」核对关卡之间的衔接',
+      '检查初始属性、敌人生命、通关奖励和升级费用。尤其要看第一关结束后，玩家买不买得起下一次升级。',
+      '例如玩家初始有 0 金币，首关奖励 10 金币，升级要 11 金币。如果没有其他收入，第二关就得沿用原来的战力。'],
+    ['跑一次原始配置，留作比较',
+      '点「整体检查 → 开始整体检查」。先看能否通关，再记下总用时、最慢的一关和结余金币。',
+      '如果实机能过、模拟却卡住，回到「游戏数据」检查时间单位、奖励发放时机和升级顺序。先让模拟复现问题，再调参数。'],
+    ['在「解决方案」选择下一步',
+      '卡在某一关，先用「自动修复」查看原因和建议。已经知道想达到的时间或金币目标，选「按目标调优」。',
+      '做过调优后，点「深度分析」可重新打开上次报告。没有记录时，先完成一次调优。']
+  ]],
+  ['按目标调优', '让平均通关时间不超过 3 秒', '这里以一条很短的路线为例。打开「解决方案 → 按目标调优」，先看窗口上方的当前用时和剩余金币。', [
+    ['给整条路线设一个时间上限',
+      '在「平均通关时间目标」选「不超过」，在「上限（秒）」填 3。这样 2 秒和 3 秒都达标，4 秒则超出 1 秒。',
+      '如果太快也不好，改选「尽量接近」并填 3，2 秒和 4 秒就会被同等看待。允许 2 到 3 秒，选「落在区间内」。只想避免太快，选「不少于」。'],
+    ['如果你关心的是最慢的一关',
+      '展开「难度要求与玩家行为」，把「最慢一关上限（秒）」填为 3。上方的全程目标仍要按整条路线填写。',
+      '例如两关各用 2 秒，全程就是 4 秒。最慢一关符合 3 秒要求，全程却超过了 3 秒。多次模拟时，工坊会先取每条路线最慢的一关，再求平均。'],
+    ['只允许改动你愿意调整的数值',
+      '在「通关时希望剩多少金币」填希望保留的金额。想维持原来的结余，就填窗口上方显示的当前结余。',
+      '展开「允许修改的参数」，勾选候选项，取消不希望改动的项。假设某项原值为 100，最低倍率填 0.9、最高填 1.1，工坊就会在 90 到 110 之间尝试。',
+      '第一次可以勾选两三项，把「最多修改几项」填 1。这样每套方案最多改一项，容易看出是哪项起了作用。'],
+    ['点「开始调优」，先看复测结果',
+      '工坊会同时考虑时间和金币。即使某个方案排在第一，也要核对复测平均用时是否真的 ≤ 3 秒，以及金币结余是否能接受。',
+      '有参数改动且复测满足约束时，可以「另存为调参副本」，原项目会保留。若仍超时，先看哪项参数影响最大，再稍微放宽它的倍率范围重试。']
+  ]],
+  ['读懂报告', '推荐方案适合我的游戏吗？', '先确认目标有没有达到，再看有没有哪一关或哪种玩法因此变得更难。日常调参读完前四步就够了。', [
+    ['实验概览　先看整体变化',
+      '对照「原始」和「优化后」。差值等于优化后减去原始值。耗时差值为 −5 秒，说明快了 5 秒。金币差值为 −5，说明少剩 5 金币。',
+      '再看「策略对照」。如果均衡玩法快了，防御玩法却慢了，就要判断这是不是你希望出现的差距。'],
+    ['方案对比　为什么会有多个入选方案？',
+      '一个方案通关更快，另一个方案更接近金币目标，两者各有优势。如果找不到另一套可行方案能在每个目标上都不差、至少一项还更好，它就会入选。这些方案合起来叫「帕累托前沿」。',
+      '散点图的横轴和纵轴表示离目标还差多少，越接近零越好。图只画前两个目标，综合推荐会把所有目标的偏差换算到可比较的尺度后一起计算。'],
+    ['参数影响分析　先动哪个数值？',
+      '先选你关心的指标。工坊固定其他参数，把一项参数分别调到最低和最高，比较两次结果。这就是这里的「参数敏感性」。',
+      '条形越长，两端结果相差越大。不同参数允许改动的范围可能不同，所以不能直接推断它们各增加 1% 的效果。两端相同，中间也可能有变化。'],
+    ['问题诊断和稳定性验证　换种玩法还有效吗？',
+      '先看「问题诊断」里哪些关卡变慢了。如果尝试次数也增加，优先检查玩家到达该关前能否完成关键升级。',
+      '「稳定性验证」用没有参加调参的随机数或额外玩法再跑一次，也叫留出验证。看到「越界」时先核对超出的是哪项限制。均值满足要求，仍可能有个别路线失败。'],
+    ['进阶阅读　Morris 和算法性能对比',
+      '子午线示例的 Morris 表会换多组参数组合再测试。μ* 越大，平均影响越强。σ 越大，说明同一项改动在不同情况下的效果差别越大。',
+      '「算法性能对比」展示固定的子午线实验。选相同的试验次数比较，超体积越大，找到的方案覆盖的有利目标区域越广。再看耗时，判断多花的计算时间是否值得。']
+  ]]
+];
+function showManual(index = 0) {
+  modal('使用指南', '<div id="manual"><div class="chapters"></div><section tabindex="0" aria-labelledby="chapterTitle"></section><div class="bar"></div></div>');
+  const root = el('manual'), nav = root.firstElementChild, content = root.querySelector("section"), bar = root.lastElementChild;
+  function read(i) {
+    [...nav.children].forEach((b,j) => b.setAttribute('aria-pressed', String(i === j)));
+    const [, title, intro, steps] = topics[i];
+    content.innerHTML = '<h3 id="chapterTitle">'+title+'</h3><p>'+intro+'</p><ol>'+steps.map(([name,...paragraphs]) =>
+      '<li><h4>'+name+'</h4>'+paragraphs.map(text => '<p>'+text+'</p>').join('')+'</li>').join('')+'</ol>';
+    bar.replaceChildren();
+    if (i === 0) {
+      const open = document.createElement('button');
+      open.className = 'primary';
+      open.textContent = '打开子午线示例';
+      open.onclick = async () => {
+        open.disabled = true;
+        try { await load('robust'); $('dialog').close(); }
+        catch (e) { open.disabled = false; open.textContent = '加载失败，点击重试'; }
+      };
+      bar.append(open);
+    }
+    if (i < topics.length-1) {
+      const next = document.createElement('button');
+      next.textContent = '下一步 · '+topics[i+1][0]+' →';
+      next.onclick = () => { read(i+1); nav.children[i+1].focus(); };
+      bar.append(next);
+    }
+    if (i === topics.length-1) {
+      const done = document.createElement('button');
+      done.textContent = '返回工坊继续操作';
+      done.onclick = () => $('dialog').close();
+      bar.append(done);
+    }
+    content.scrollTop = 0;
+  }
+  topics.forEach(([name],i) => {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.onclick = () => read(i);
+    nav.append(b);
+  });
+  read(index);
+}
+
 function buildWorkspaceHome(doc) {
   const home = doc.getElementById('cgEmpty');
   const entry = home.querySelector('.cg-entry');
@@ -1508,6 +1638,13 @@ function connectStudio() {
   const style = doc.createElement('style');
   style.textContent = `
 
+ #connected #cgTop #manualOpen {color:var(--accent);white-space:nowrap;padding-inline:4px}
+ @media(max-width:510px){
+   #connected #cgTop {column-gap:5px;padding-inline:8px}
+   #connected #cgTop #manualOpen {font-size:12px}
+   #connected #cgTop :is(#cgFiles,#cgProjects){padding-inline:2px}
+ }
+ @media(max-width:380px){#connected #cgTop #cgHome svg{display:none}}
  #connected .cg-wordmark::before{display:none}
  #connected .cg-wordmark{gap:6px}
 
@@ -1649,6 +1786,10 @@ function connectStudio() {
   brand.textContent = 'BalanceLab';
   brand.prepend(el('brand').querySelector('svg').cloneNode(true));
   buildWorkspaceHome(doc);
+  const help = button(doc.getElementById('cgTop'), 'manualOpen', '使用指南', () =>
+    showManual(doc.getElementById('cgEmpty').hidden ? 1 : 0));
+  help.setAttribute('aria-haspopup','dialog');
+  doc.getElementById('cgFiles').before(help);
   doc.getElementById('cgResultsTab').textContent = '解决方案';
   const sol = doc.getElementById('cgSolutions'),
     bar = doc.getElementById('cgSolBar');
