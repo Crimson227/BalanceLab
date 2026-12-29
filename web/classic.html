@@ -2852,12 +2852,12 @@ body.connected-active #connected.cf-connected:not(.cf-active) {margin-top:36px}
  #connected #cgBattleTransport>label {grid-column:1/-1;min-width:0}
  #connected #cgBattleTransport button {padding:8px 2px;min-width:0;font-size:13px;min-height:40px}
  #connected #cgResults #cgGapSummary {row-gap:8px}
- #connected #cgTimeRows table {width:100%;min-width:0}
- #connected #cgTimeRows :is(table,tbody,tr) {display:block}
- #connected #cgTimeRows thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
- #connected #cgTimeRows tr {padding:10px 0;border-bottom:1px solid var(--line)}
- #connected #cgTimeRows td {display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;padding:4px 0;border:0;white-space:normal;overflow-wrap:anywhere}
- #connected #cgTimeRows td::before {content:attr(data-label);font:400 12px/1.8 var(--font-sans);color:var(--muted)}
+ #connected :is(#cgTimeRows,#cgGapSummary .cg-gap-events) table {width:100%;min-width:0}
+ #connected :is(#cgTimeRows,#cgGapSummary .cg-gap-events) :is(table,tbody,tr) {display:block}
+ #connected :is(#cgTimeRows,#cgGapSummary .cg-gap-events) thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ #connected :is(#cgTimeRows,#cgGapSummary .cg-gap-events) tr {padding:10px 0;border-bottom:1px solid var(--line)}
+ #connected :is(#cgTimeRows,#cgGapSummary .cg-gap-events) td {display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;padding:4px 0;border:0;white-space:normal;overflow-wrap:anywhere}
+ #connected :is(#cgTimeRows,#cgGapSummary .cg-gap-events) td::before {content:attr(data-label);font:400 12px/1.8 var(--font-sans);color:var(--muted)}
  #connected #cgRecords .scroll {max-width:100%;overflow-x:auto}
  #connected #cgRecords td:first-child {position:sticky;left:0;background:var(--bg-input)}
  #connected #cgRecords :is(td,th) {padding:10px 8px}
@@ -2880,6 +2880,26 @@ body.connected-active #connected.cf-connected:not(.cf-active) {margin-top:36px}
  #connected .cg-intake-table td:nth-child(2)::before {content:"填到哪里"}
  #connected .cg-intake-table td:nth-child(3)::before {content:"原表单位"}
  #connected .cg-intake-table td:nth-child(4)::before {content:"换算结果"}
+}
+
+#connected #cgStabilityOutput p {line-height:1.75;margin-block:12px;overflow-wrap:anywhere}
+#connected #cgStabilityOutput table {table-layout:fixed;width:100%}
+#connected #cgStabilityOutput :is(th,td) {width:auto;white-space:normal;line-height:1.6;font-variant-numeric:tabular-nums}
+@media(max-width:740px){
+ #connected #cgV2Editor .cg-upgrade-heading {grid-template-columns:minmax(0,1fr) auto;gap:12px 8px}
+ #connected #cgV2Editor .cg-upgrade-heading h3 {grid-column:1/-1;margin-top:10px}
+ #connected #cgV2Editor .cg-upgrade-columns {gap:16px}
+ #connected #cgStabilityOutput :is(table,tbody,tr) {display:block;min-width:0;width:100%}
+ #connected #cgStabilityOutput thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #connected #cgStabilityOutput tr {padding:14px 0;border-bottom:1px solid var(--line)}
+ #connected #cgStabilityOutput tbody th {display:block;background:none;padding:0 0 7px;border:none;color:var(--ink);font-size:14px;text-align:left}
+ #connected #cgStabilityOutput td {display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:4px 0;border:0;text-align:left;font-size:14px}
+ #connected #cgStabilityOutput td::before {color:var(--muted);font-size:13px;content:"修改前"}
+ #connected #cgStabilityOutput td:last-child::before {content:"修改后"}
+}
+@media(max-width:480px){
+ #connected #cgV2Editor .cg-upgrade-columns {grid-template-columns:minmax(0,1fr)}
+ #connected #cgV2Editor .cg-upgrade-order input {width:54px}
 }
 </style><script src="/feedback.js"></script>
 </head><body class="growth-page connected-active"><a class="skip-link" href="#workspace">跳到主要内容</a><div class="app-shell"><aside class="sidebar" aria-label="工作台导航"><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 28h30M6 22l8-8 7 4 9-13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M5 22h3m20-17h4v4" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span class="brand-copy"><strong>数值工坊</strong><span>让每次改动有据可查</span></span></a><div class="tool-switch" aria-label="选择工具"></div><nav class="section-nav" aria-label="本页导航"><a href="#start"><span class="nav-index">01</span>推荐与对照</a><a href="#adjustments"><span class="nav-index">02</span>修改设置</a><a href="#results"><span class="nav-index">04</span>本次结果</a><a href="#diagnosis"><span class="nav-index">05</span>卡点与记录</a><a href="#storage"><span class="nav-index">06</span>保存与反馈</a><a href="#attributeFinder"><span class="nav-index">03</span>属性填哪里</a></nav><div class="sidebar-bottom"><span class="local-mark" aria-hidden="true"></span>计算在浏览器完成 · 设置可导出</div></aside><main class="workspace" id="workspace" tabindex="-1">
