@@ -44,8 +44,56 @@ const { chromium } = require('playwright-core'),
     }
     await p.setViewportSize({width:1440,height:960});
     await shot('home');
+        async function inspect(pg, name, frame=true, anchor='', widths=[1280,780,390,320]){
+      const original=pg.viewportSize(), doc=frame?pg.frameLocator('#studio'):pg;
+      for (const width of widths) {
+        await pg.setViewportSize({width,height:width===780?590:860});
+        const root=doc.locator('body');
+        if(anchor)await doc.locator(anchor).first().evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+        const info=await root.evaluate(async b=>{
+          const d=b.ownerDocument,w=d.defaultView;
+          await d.fonts.ready;
+          await new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r)));
+          const scope=d.querySelector('dialog[open]')||b;
+          const visible=e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0;
+          const key=e=>e.id||e.className||e.textContent.trim().slice(0,12);
+          const controls=[...scope.querySelectorAll('button,input:not([type=hidden]),select,textarea,summary')].filter(visible);
+          let errors=[];
+          for(const c of controls){
+            const r=c.getBoundingClientRect();
+            if(c.matches('button,summary') && (c.scrollWidth>c.clientWidth+3||c.scrollHeight>c.clientHeight+3))errors.push('clip '+key(c));
+            if((r.x< -2||r.right>w.innerWidth+2)&&!c.closest('.table,.cg-table-scroll,table,nav'))errors.push('out '+key(c));
+            if(c.matches('button')){
+              let pre=c.previousElementSibling;
+              if(pre&&visible(pre)&&pre.matches('div,section,details,table,p,button')){
+                const pr=pre.getBoundingClientRect(),gap=r.top-pr.bottom;
+                if(gap>=-1&&gap<6&&r.left<pr.right&&pr.left<r.right)errors.push('tight '+key(c));
+              }
+            }
+            for(const other of controls){
+              if(c===other)break;
+              if(other.contains(c)||c.contains(other))continue;
+              const o=other.getBoundingClientRect();
+              if(Math.min(r.right,o.right)-Math.max(r.left,o.left)>3&&Math.min(r.bottom,o.bottom)-Math.max(r.top,o.top)>3&&r.bottom>0&&r.top<w.innerHeight)errors.push('overlap '+key(c)+'/'+key(other));
+            }
+          }
+          if(d.documentElement.scrollWidth>w.innerWidth+1)errors.push('page '+d.documentElement.scrollWidth);
+          if(scope.tagName==='DIALOG'&&scope.scrollWidth>scope.clientWidth+2)errors.push('dialog');
+          return [...new Set(errors)].slice(0,12);
+        });
+        if(info.length)console.log('LAYOUT',name,width,info.join(', '));
+        if([1280,390].includes(width))await pg.screenshot({path:'docs/check-'+name+'-'+width+'.png',animations:'disabled'});
+      }
+      await pg.setViewportSize(original);
+    }
+
+    await inspect(p,'home');
+    await frameClick('#cgFiles'); await inspect(p,'files'); await frameClick('#cgFileClose');
+    await frameClick('#cgOpenMeridian'); await inspect(p,'meridian'); await frameClick('#cgMeridianClose');
+
     await frameClick('#manualOpen');
     await shot('manual');
+    await inspect(p,'manual',false);
     await click('#manual .primary');
     await click('#expand');
     await p.selectOption('#trialPicker', '107');
@@ -84,6 +132,14 @@ const { chromium } = require('playwright-core'),
     const record=studio.locator('#cgRunSelect');
     assert.match(await record.locator('option:checked').innerText(),/编号43/);
     await capture('results');
+    await inspect(sample,'results');
+    for(const id of ['Evidence','Records','Battle']){
+      const sel='#cgShow'+id;
+      if(await studio.locator(sel).isVisible() && await studio.locator(sel).isEnabled()){
+        await press(sel); await studio.locator('#cgDetailDialog').waitFor({timeout:5000});
+        await inspect(sample,id); await press('#cgDetailBack');
+      }else console.log('LAYOUT skipped',id);
+    }
     await record.selectOption({index:0});
     await press('#cgWorstRecord');
     assert.match(await record.locator('option:checked').innerText(),/编号43/);
@@ -95,6 +151,19 @@ const { chromium } = require('playwright-core'),
     await studio.locator('#cgBreakdown .cg-time-key span').first().waitFor();
     assert.match(await studio.locator('.cg-time-key small').first().innerText(),/99[.]5%/);
     await capture('repair');
+    await inspect(sample,'repair');
+    for(const sel of ['#cgSearchSettings','.cg-search-audit','.cg-stability-drawer']){
+      const node=studio.locator(sel).first();
+      if(await node.isVisible()){
+        await node.evaluate(e=>e.open=true);
+        await inspect(sample,sel.slice(1),true,sel==='#cgSearchSettings'?'#cgRerunSearch':sel);
+        if(sel==='#cgSearchSettings'){
+          await studio.locator('#cgSearchTemplates').evaluate(e=>e.open=true);
+          await inspect(sample,'templates',true,'#cgTemplateSegments');
+        }
+        await node.evaluate(e=>e.open=false);
+      }
+    }
     assert.equal(await studio.locator('.cg-gap-window b').count(),2);
     for(const width of [320,390,768,1024]){
       await sample.setViewportSize({width,height:800});
@@ -102,10 +171,19 @@ const { chromium } = require('playwright-core'),
     }
     await sample.setViewportSize({width:1440,height:960});
     await press('#cgDataTab');
+    for(const id of ['economy','verify','combat']){
+      const sel='[data-subtab="'+id+'"]';
+      if(await studio.locator(sel).isVisible()){
+        await press(sel);await inspect(sample,id);
+        await studio.locator('#cgData details:visible').evaluateAll(ds=>ds.forEach(d=>d.open=true));
+        await inspect(sample,id+'More',true,'#cgData details[open]:visible'.replace(':visible',':visible'),[1280,390]).catch(e=>console.log('LAYOUT no details',id));
+      }
+    }
     await press('#cgDensity');
     await press('#cgCalculateSample');
     await studio.locator('#cgSampleOutput .bl-sheet svg').waitFor();
     await capture('editor');
+    await inspect(sample,'compact');
     // Exercise populated layouts with disposable, long names.
     await press('#cgHome');
     const project=studio.locator('#cgProjectList article').first();
@@ -137,6 +215,7 @@ const { chromium } = require('playwright-core'),
     });
     await frameClick('#cgFolderHome');
     await shot('folder');
+    await inspect(p,'folder',true);
     await frameClick('#cfChoose');
     await editor.locator('#cfList').filter({ hasText: '获胜 · 3 秒' }).waitFor();
     await frameClick('#cfClose');
@@ -161,11 +240,13 @@ const { chromium } = require('playwright-core'),
     await p.waitForSelector('#targetTime');
     assert.equal(await p.inputValue('#targetTime'), '4');
     await shot('guide');
+    await inspect(p,'guide',false);
     await click('#go');
     await editor.locator('#labOutput h2').waitFor();
     assert.match(await editor.locator('#labOutput').innerText(), /5 秒变为 4 秒/);
     assert.match(await editor.locator('#labOutput').innerText(), /组合后快了 1 秒/);
     await shot('solutions');
+    await inspect(p,'solutions',true);
     await p.setViewportSize({ width: 390, height: 844 });
     await shot('mobile-solutions');
     assert(await editor.locator('#labModes').evaluate((e) => e.getBoundingClientRect().top >= 0));
@@ -179,6 +260,7 @@ const { chromium } = require('playwright-core'),
     await p.waitForSelector('#summary h2');
     assert.match(await p.innerText('#summary'), /5 秒变为 4 秒/);
     await shot('compare');
+    await inspect(p,'compare',false);
     assert.equal(await p.locator('#sections button').count(), 3);
     await p.getByText('继续调参', { exact: true }).click();
     await p.waitForSelector('#targetCoins');
@@ -199,11 +281,13 @@ const { chromium } = require('playwright-core'),
     await click('#close');
     await frameClick('#cgRunTab');
     await frameClick('#labBatch');
+    await inspect(p,'batchForm',false);
     await p.selectOption('#batchCount', '10');
     await click('#batchGo');
     await p.waitForSelector('#batchExport');
     assert.match(await p.innerText('dialog'), /10 \/ 10/);
     await shot('batch');
+    await inspect(p,'batch',false);
     await click('#batchSolve');
     await frameClick('#labRepair');
     await editor.locator('#cgSearchState').waitFor();
@@ -215,6 +299,7 @@ const { chromium } = require('playwright-core'),
     await frameClick('#labNative');
     await p.waitForSelector('#points svg');
     await shot('overview');
+    await inspect(p,'overview',false);
     const detail=await p.locator('#curveDetail').innerText();
     assert.match(detail,/第 28 关/);
     const [before,after,diff]=detail.match(/-?\d+\.\d+/g).map(Number);
@@ -255,6 +340,7 @@ const { chromium } = require('playwright-core'),
       await click('nav button:nth-child(' + (i + 2) + ')');
       await p.waitForSelector('nav button:nth-child(' + (i + 2) + ').active');
       await p.waitForSelector(sel);
+    await inspect(p,'report'+i,false);
       if (i === 0) {
         await shot('frontier');
         assert.match(await p.locator('.panel:has(#trialPicker)').innerText(),/第 28 关敌人生命/);
@@ -277,8 +363,10 @@ const { chromium } = require('playwright-core'),
     await p.waitForSelector('h1:has-text("深渊游蛇")');
     await p.setViewportSize({ width: 390, height: 844 });
     await shot('mobile');
+    await inspect(p,'mobile',false);
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await click('#edit');
+    await inspect(p,'advanced',false);
     await p.setInputFiles('#file', 'source/connected-core/冰霜手算案例.json');
     await p.waitForFunction(() => document.querySelector('#f-n').value === '2');
     await p.fill('#f-budget', '0');
@@ -288,6 +376,7 @@ const { chromium } = require('playwright-core'),
     await click('#run');
     await p.waitForSelector('h1:has-text("两关冰霜升级例子")');
     await click('#export');
+    await inspect(p,'export',false);
     const download = p.waitForEvent('download');
     await click('#json');
     const report = JSON.parse(fs.readFileSync(await (await download).path(), 'utf8'));
@@ -301,12 +390,14 @@ const { chromium } = require('playwright-core'),
     await click('#cgExample');
     await click('#cgDataTab');
     await click('[data-entry-mode="battle"]');
+    await inspect(p,'battleForm',false);
     await click('#cgCalculateSample');
     const sheet = p.locator('#cgSample .bl-sheet');
     await sheet.locator('header b').filter({hasText: '2秒'}).waitFor();
     assert.equal(await sheet.locator('svg g path').count(), 2);
     await click('#cgSampleOutput > details > summary');
     await p.locator('#cgSampleOutput .hit-hint').waitFor();
+    await inspect(p,'hits',false,'#cgSampleOutput > details');
     await p.fill('#cg-enemy-hp', '150');
     await p.locator('#cgSample.cg-sample-stale').waitFor();
     await click('#cgCalculateSample');
